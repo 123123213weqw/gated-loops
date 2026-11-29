@@ -1,0 +1,14 @@
+[r3_gate] params=3.20M variant=loop_gated
+  step   500 loss 1.627 copy 0.938 sum 0.062 ptr(h1,4,8) 0.188/0.125/0.000 0.39min
+  step  1000 loss 1.014 copy 1.000 sum 0.062 ptr(h1,4,8) 0.344/0.125/0.010 0.78min
+  step  1500 loss 0.241 copy 0.990 sum 0.062 ptr(h1,4,8) 1.000/0.021/0.010 1.17min
+  step  2000 loss 0.253 copy 0.990 sum 0.104 ptr(h1,4,8) 1.000/0.010/0.000 1.58min
+  step  2500 loss 0.535 copy 1.000 sum 0.021 ptr(h1,4,8) 1.000/0.094/0.000 2.01min
+  step  3000 loss 0.471 copy 1.000 sum 0.062 ptr(h1,4,8) 1.000/0.125/0.021 2.44min
+  step  3500 loss 0.123 copy 1.000 sum 0.104 ptr(h1,4,8) 1.000/0.115/0.000 2.86min
+  step  4000 loss 0.259 copy 1.000 sum 0.094 ptr(h1,4,8) 1.000/0.083/0.000 3.34min
+  step  4500 loss 0.317 copy 1.000 sum 0.104 ptr(h1,4,8) 1.000/0.125/0.000 3.81min
+  step  5000 loss 0.311 copy 1.000 sum 0.083 ptr(h1,4,8) 1.000/0.146/0.000 4.28min
+  step  5500 loss 0.304 copy 1.000 sum 0.052 ptr(h1,4,8) 1.000/0.167/0.000 4.75min
+  step  6000 loss 0.300 copy 1.000 sum 0.042 ptr(h1,4,8) 1.000/0.188/0.000 5.22min
+[r3_gate] done in 5.2 min -> /data/wangyue/runs/loopgate/r3_gate.jsonl

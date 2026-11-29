@@ -1,0 +1,21 @@
+[r4_gate_pen] params=3.20M variant=loop_gated
+/data/wangyue/code/loopgate/loopgate.py:329: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  pen_v = float(pen)
+  step   500 loss 1.648 copy 0.990 sum 0.073 ptr(h1,4,8) 0.219/0.083/0.000 0.4min
+  step  1000 loss 1.007 copy 0.990 sum 0.042 ptr(h1,4,8) 0.417/0.042/0.010 0.8min
+  step  1500 loss 0.171 copy 1.000 sum 0.052 ptr(h1,4,8) 1.000/0.021/0.021 1.19min
+  step  2000 loss 0.022 copy 0.990 sum 0.083 ptr(h1,4,8) 0.990/0.010/0.000 1.59min
+  step  2500 loss 0.161 copy 1.000 sum 0.062 ptr(h1,4,8) 1.000/0.083/0.073 1.99min
+  step  3000 loss 0.545 copy 1.000 sum 0.083 ptr(h1,4,8) 1.000/0.104/0.000 2.4min
+  step  3500 loss 0.522 copy 1.000 sum 0.083 ptr(h1,4,8) 1.000/0.219/0.000 2.84min
+  step  4000 loss 0.512 copy 1.000 sum 0.052 ptr(h1,4,8) 1.000/0.135/0.000 3.27min
+  step  4500 loss 0.505 copy 1.000 sum 0.062 ptr(h1,4,8) 1.000/0.135/0.000 3.71min
+  step  5000 loss 0.572 copy 1.000 sum 0.073 ptr(h1,4,8) 1.000/0.208/0.000 4.16min
+  step  5500 loss 0.662 copy 1.000 sum 0.042 ptr(h1,4,8) 1.000/0.177/0.000 4.63min
+  step  6000 loss 0.659 copy 1.000 sum 0.062 ptr(h1,4,8) 1.000/0.104/0.000 5.11min
+  step  6500 loss 0.657 copy 1.000 sum 0.094 ptr(h1,4,8) 1.000/0.198/0.000 5.59min
+  step  7000 loss 0.652 copy 1.000 sum 0.073 ptr(h1,4,8) 1.000/0.208/0.000 6.07min
+  step  7500 loss 0.648 copy 1.000 sum 0.094 ptr(h1,4,8) 1.000/0.135/0.000 6.54min
+  step  8000 loss 0.648 copy 1.000 sum 0.083 ptr(h1,4,8) 1.000/0.177/0.000 6.99min
+[r4_gate_pen] done in 7.0 min -> /data/wangyue/runs/loopgate/r4_gate_pen.jsonl

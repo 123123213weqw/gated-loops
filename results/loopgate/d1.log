@@ -1,0 +1,12 @@
+[d_gate_L4_last] params=0.81M variant=loop_gated
+  step   250 loss 2.509 copy 0.250 sum 0.042 ptr(h1,4,8) 0.094/0.000/0.031 0.26min
+  step   500 loss 2.120 copy 0.250 sum 0.042 ptr(h1,4,8) 0.167/0.010/0.000 0.54min
+  step   750 loss 2.043 copy 0.271 sum 0.042 ptr(h1,4,8) 0.188/0.146/0.000 0.82min
+  step  1000 loss 2.024 copy 0.260 sum 0.042 ptr(h1,4,8) 0.229/0.156/0.000 1.09min
+  step  1250 loss 2.011 copy 0.271 sum 0.042 ptr(h1,4,8) 0.208/0.135/0.000 1.37min
+  step  1500 loss 2.002 copy 0.271 sum 0.042 ptr(h1,4,8) 0.198/0.115/0.000 1.65min
+  step  1750 loss 1.986 copy 0.281 sum 0.052 ptr(h1,4,8) 0.135/0.135/0.000 1.93min
+  step  2000 loss 1.976 copy 0.260 sum 0.052 ptr(h1,4,8) 0.250/0.146/0.000 2.2min
+  step  2250 loss 1.965 copy 0.281 sum 0.042 ptr(h1,4,8) 0.229/0.125/0.000 2.48min
+  step  2500 loss 1.959 copy 0.292 sum 0.042 ptr(h1,4,8) 0.292/0.115/0.000 2.74min
+[d_gate_L4_last] done in 2.7 min -> /data/wangyue/runs/loopgate/d_gate_L4_last.jsonl

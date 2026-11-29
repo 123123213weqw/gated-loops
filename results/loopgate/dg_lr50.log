@@ -1,0 +1,4 @@
+[dg_lr50] params=3.20M variant=loop_gated
+  step   400 loss 1.910 copy 0.823 sum 0.042 ptr(h1,4,8) 0.135/0.083/0.000 0.35min
+  step   800 loss 1.134 copy 1.000 sum 0.073 ptr(h1,4,8) 0.135/0.115/0.000 0.74min
+[dg_lr50] done in 0.7 min -> /data/wangyue/runs/loopgate/dg_lr50.jsonl

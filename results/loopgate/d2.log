@@ -1,0 +1,12 @@
+[d_plain4_last] params=3.19M variant=plain
+  step   250 loss 2.424 copy 0.229 sum 0.052 ptr(h1,4,8) 0.125/0.062/0.000 0.36min
+  step   500 loss 2.099 copy 0.219 sum 0.031 ptr(h1,4,8) 0.115/0.135/0.000 0.58min
+  step   750 loss 2.049 copy 0.250 sum 0.042 ptr(h1,4,8) 0.083/0.167/0.000 0.81min
+  step  1000 loss 2.031 copy 0.240 sum 0.042 ptr(h1,4,8) 0.219/0.146/0.000 1.03min
+  step  1250 loss 2.013 copy 0.260 sum 0.042 ptr(h1,4,8) 0.177/0.177/0.000 1.26min
+  step  1500 loss 2.002 copy 0.260 sum 0.021 ptr(h1,4,8) 0.156/0.177/0.000 1.48min
+  step  1750 loss 1.987 copy 0.198 sum 0.021 ptr(h1,4,8) 0.115/0.167/0.000 1.71min
+  step  2000 loss 1.975 copy 0.219 sum 0.021 ptr(h1,4,8) 0.177/0.146/0.000 1.94min
+  step  2250 loss 1.964 copy 0.198 sum 0.021 ptr(h1,4,8) 0.177/0.146/0.000 2.16min
+  step  2500 loss 1.958 copy 0.198 sum 0.021 ptr(h1,4,8) 0.167/0.135/0.000 2.39min
+[d_plain4_last] done in 2.4 min -> /data/wangyue/runs/loopgate/d_plain4_last.jsonl

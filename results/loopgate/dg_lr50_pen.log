@@ -1,0 +1,7 @@
+[dg_lr50_pen] params=3.20M variant=loop_gated
+/data/wangyue/code/loopgate/loopgate.py:343: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  pen_v = float(pen)
+  step   400 loss 1.914 copy 0.823 sum 0.031 ptr(h1,4,8) 0.135/0.094/0.000 0.36min
+  step   800 loss 1.138 copy 1.000 sum 0.073 ptr(h1,4,8) 0.125/0.104/0.000 0.77min
+[dg_lr50_pen] done in 0.8 min -> /data/wangyue/runs/loopgate/dg_lr50_pen.jsonl

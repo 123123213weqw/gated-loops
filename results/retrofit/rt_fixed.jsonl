@@ -1,0 +1,5 @@
+{"config": {"model": "/data/wangyue/models/SmolLM-135M", "train": "/data/wangyue/datasets/wikitext103/train.parquet", "valid": "/data/wangyue/datasets/wikitext103/valid.parquet", "variant": "loop_fixed", "loops": 2, "damp": 0.5, "g0": 0.5, "steps": 2400, "bs": 8, "block": 512, "lr": 0.0001, "eval_every": 600, "eval_blocks": 64, "max_train_blocks": 20000, "out": "/data/wangyue/runs/retrofit", "tag": "rt_fixed"}}
+{"step": 600, "loss": 2.978102167447408, "min": 3.15, "val": {"1": 2.9205, "2": 2.6568, "3": 2.9245, "4": 3.3752}}
+{"step": 1200, "loss": 2.7806120347976684, "min": 6.3, "val": {"1": 2.9801, "2": 2.6416, "3": 2.9425, "4": 3.5039}}
+{"step": 1800, "loss": 2.7159455025196078, "min": 9.45, "val": {"1": 3.0336, "2": 2.639, "3": 2.9916, "4": 3.6537}}
+{"step": 2400, "loss": 2.667350631952286, "min": 12.6, "val": {"1": 3.1439, "2": 2.6536, "3": 3.0157, "4": 3.7322}}

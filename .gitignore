@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.pt
+*.safetensors
+*.parquet
+results/**/cache_*
+.DS_Store

@@ -1,0 +1,14 @@
+[s2_fixed] params=3.20M variant=loop_fixed
+  step   500 loss 1.681 copy 0.865 sum 0.073 ptr(h1,4,8) 0.229/0.115/0.000 0.53min
+  step  1000 loss 1.065 copy 1.000 sum 0.073 ptr(h1,4,8) 0.292/0.083/0.000 0.92min
+  step  1500 loss 0.477 copy 1.000 sum 0.094 ptr(h1,4,8) 0.990/0.073/0.021 1.3min
+  step  2000 loss 0.252 copy 1.000 sum 0.083 ptr(h1,4,8) 1.000/0.167/0.021 1.71min
+  step  2500 loss 0.542 copy 0.990 sum 0.083 ptr(h1,4,8) 0.990/0.115/0.000 2.14min
+  step  3000 loss 0.321 copy 1.000 sum 0.083 ptr(h1,4,8) 1.000/0.156/0.010 2.57min
+  step  3500 loss 0.005 copy 1.000 sum 0.052 ptr(h1,4,8) 1.000/0.031/0.010 2.99min
+  step  4000 loss 0.277 copy 1.000 sum 0.115 ptr(h1,4,8) 1.000/0.260/0.000 3.45min
+  step  4500 loss 0.318 copy 1.000 sum 0.073 ptr(h1,4,8) 1.000/0.135/0.010 3.91min
+  step  5000 loss 0.312 copy 1.000 sum 0.083 ptr(h1,4,8) 1.000/0.167/0.000 4.36min
+  step  5500 loss 0.301 copy 1.000 sum 0.073 ptr(h1,4,8) 1.000/0.229/0.000 4.82min
+  step  6000 loss 0.301 copy 1.000 sum 0.052 ptr(h1,4,8) 1.000/0.188/0.000 5.28min
+[s2_fixed] done in 5.3 min -> /data/wangyue/runs/loopgate/s2_fixed.jsonl

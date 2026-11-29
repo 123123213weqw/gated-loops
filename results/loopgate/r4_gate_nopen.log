@@ -1,0 +1,18 @@
+[r4_gate_nopen] params=3.20M variant=loop_gated
+  step   500 loss 1.646 copy 0.979 sum 0.073 ptr(h1,4,8) 0.177/0.125/0.000 0.47min
+  step  1000 loss 0.999 copy 1.000 sum 0.042 ptr(h1,4,8) 0.458/0.083/0.000 0.88min
+  step  1500 loss 0.180 copy 0.990 sum 0.062 ptr(h1,4,8) 1.000/0.010/0.010 1.29min
+  step  2000 loss 0.017 copy 0.958 sum 0.042 ptr(h1,4,8) 1.000/0.000/0.000 1.71min
+  step  2500 loss 0.152 copy 1.000 sum 0.062 ptr(h1,4,8) 1.000/0.052/0.010 2.13min
+  step  3000 loss 0.372 copy 1.000 sum 0.115 ptr(h1,4,8) 1.000/0.042/0.010 2.57min
+  step  3500 loss 0.012 copy 1.000 sum 0.094 ptr(h1,4,8) 1.000/0.000/0.010 3.02min
+  step  4000 loss 0.006 copy 1.000 sum 0.135 ptr(h1,4,8) 1.000/0.010/0.042 3.47min
+  step  4500 loss 0.003 copy 0.990 sum 0.135 ptr(h1,4,8) 1.000/0.073/0.021 3.93min
+  step  5000 loss 0.149 copy 1.000 sum 0.125 ptr(h1,4,8) 1.000/0.135/0.021 4.39min
+  step  5500 loss 0.325 copy 1.000 sum 0.115 ptr(h1,4,8) 1.000/0.125/0.000 4.88min
+  step  6000 loss 0.317 copy 1.000 sum 0.135 ptr(h1,4,8) 1.000/0.188/0.000 5.37min
+  step  6500 loss 0.314 copy 1.000 sum 0.073 ptr(h1,4,8) 1.000/0.156/0.000 5.87min
+  step  7000 loss 0.308 copy 1.000 sum 0.104 ptr(h1,4,8) 1.000/0.146/0.000 6.36min
+  step  7500 loss 0.303 copy 1.000 sum 0.094 ptr(h1,4,8) 1.000/0.208/0.000 6.85min
+  step  8000 loss 0.288 copy 1.000 sum 0.073 ptr(h1,4,8) 1.000/0.135/0.000 7.34min
+[r4_gate_nopen] done in 7.3 min -> /data/wangyue/runs/loopgate/r4_gate_nopen.jsonl

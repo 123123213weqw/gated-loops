@@ -1,0 +1,14 @@
+[r3_fixed] params=3.20M variant=loop_fixed
+  step   500 loss 1.681 copy 0.958 sum 0.094 ptr(h1,4,8) 0.198/0.115/0.042 0.37min
+  step  1000 loss 1.078 copy 0.979 sum 0.052 ptr(h1,4,8) 0.271/0.094/0.000 0.76min
+  step  1500 loss 0.535 copy 0.990 sum 0.052 ptr(h1,4,8) 1.000/0.042/0.000 1.14min
+  step  2000 loss 0.266 copy 1.000 sum 0.031 ptr(h1,4,8) 1.000/0.062/0.000 1.53min
+  step  2500 loss 0.549 copy 1.000 sum 0.042 ptr(h1,4,8) 1.000/0.042/0.000 1.95min
+  step  3000 loss 0.534 copy 1.000 sum 0.042 ptr(h1,4,8) 1.000/0.073/0.000 2.36min
+  step  3500 loss 0.454 copy 1.000 sum 0.052 ptr(h1,4,8) 1.000/0.062/0.000 2.74min
+  step  4000 loss 0.282 copy 1.000 sum 0.052 ptr(h1,4,8) 1.000/0.156/0.000 3.18min
+  step  4500 loss 0.131 copy 1.000 sum 0.083 ptr(h1,4,8) 1.000/0.073/0.000 3.62min
+  step  5000 loss 0.002 copy 1.000 sum 0.073 ptr(h1,4,8) 1.000/0.052/0.031 4.06min
+  step  5500 loss 0.001 copy 1.000 sum 0.052 ptr(h1,4,8) 1.000/0.073/0.010 4.5min
+  step  6000 loss 0.000 copy 1.000 sum 0.094 ptr(h1,4,8) 1.000/0.115/0.021 4.95min
+[r3_fixed] done in 4.9 min -> /data/wangyue/runs/loopgate/r3_fixed.jsonl

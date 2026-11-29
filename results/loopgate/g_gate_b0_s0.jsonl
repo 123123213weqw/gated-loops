@@ -1,0 +1,1 @@
+{"config": {"variant": "loop_gated", "layers": 4, "d": 128, "heads": 4, "ffn": 512, "train_loops": 4, "b_init": 0.0, "steps": 15000, "bs": 256, "lr": 0.0003, "seed": 0, "eval_every": 500, "aux_weight": 1.0, "out": "/data/wangyue/runs/loopgate", "tag": "g_gate_b0_s0"}, "nparam": 812800}

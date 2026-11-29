@@ -1,0 +1,14 @@
+[r8_rope_s1] params=3.19M variant=loop_fixed
+  step   500 loss 1.627 copy 0.990 sum 0.094 ptr(h1,4,8) 0.188/0.083/0.000 0.42min
+  step  1000 loss 0.993 copy 1.000 sum 0.042 ptr(h1,4,8) 0.385/0.031/0.010 0.84min
+  step  1500 loss 0.238 copy 1.000 sum 0.073 ptr(h1,4,8) 1.000/0.000/0.000 1.23min
+  step  2000 loss 0.252 copy 1.000 sum 0.073 ptr(h1,4,8) 1.000/0.125/0.000 1.66min
+  step  2500 loss 0.542 copy 1.000 sum 0.062 ptr(h1,4,8) 1.000/0.156/0.000 2.13min
+  step  3000 loss 0.518 copy 1.000 sum 0.052 ptr(h1,4,8) 1.000/0.146/0.000 2.59min
+  step  3500 loss 0.493 copy 1.000 sum 0.052 ptr(h1,4,8) 1.000/0.062/0.000 3.06min
+  step  4000 loss 0.339 copy 1.000 sum 0.073 ptr(h1,4,8) 1.000/0.229/0.010 3.56min
+  step  4500 loss 0.338 copy 1.000 sum 0.083 ptr(h1,4,8) 1.000/0.229/0.000 4.06min
+  step  5000 loss 0.322 copy 1.000 sum 0.115 ptr(h1,4,8) 1.000/0.250/0.000 4.57min
+  step  5500 loss 0.311 copy 1.000 sum 0.073 ptr(h1,4,8) 1.000/0.302/0.000 5.05min
+  step  6000 loss 0.306 copy 1.000 sum 0.094 ptr(h1,4,8) 1.000/0.188/0.000 5.55min
+[r8_rope_s1] done in 5.6 min -> /data/wangyue/runs/loopgate/r8_rope_s1.jsonl

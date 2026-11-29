@@ -1,0 +1,14 @@
+[s3_fixed] params=3.20M variant=loop_fixed
+  step   500 loss 1.658 copy 0.948 sum 0.042 ptr(h1,4,8) 0.219/0.135/0.000 0.36min
+  step  1000 loss 1.064 copy 0.979 sum 0.062 ptr(h1,4,8) 0.260/0.135/0.010 0.73min
+  step  1500 loss 0.408 copy 0.990 sum 0.062 ptr(h1,4,8) 0.979/0.094/0.021 1.11min
+  step  2000 loss 0.271 copy 0.990 sum 0.052 ptr(h1,4,8) 1.000/0.083/0.021 1.5min
+  step  2500 loss 0.528 copy 1.000 sum 0.062 ptr(h1,4,8) 1.000/0.167/0.010 1.91min
+  step  3000 loss 0.105 copy 1.000 sum 0.062 ptr(h1,4,8) 1.000/0.115/0.031 2.32min
+  step  3500 loss 0.005 copy 1.000 sum 0.062 ptr(h1,4,8) 1.000/0.031/0.031 2.72min
+  step  4000 loss 0.277 copy 1.000 sum 0.073 ptr(h1,4,8) 1.000/0.135/0.000 3.16min
+  step  4500 loss 0.322 copy 1.000 sum 0.042 ptr(h1,4,8) 1.000/0.104/0.000 3.6min
+  step  5000 loss 0.312 copy 1.000 sum 0.062 ptr(h1,4,8) 1.000/0.177/0.000 4.04min
+  step  5500 loss 0.309 copy 1.000 sum 0.062 ptr(h1,4,8) 1.000/0.125/0.000 4.46min
+  step  6000 loss 0.308 copy 1.000 sum 0.062 ptr(h1,4,8) 1.000/0.115/0.000 4.9min
+[s3_fixed] done in 4.9 min -> /data/wangyue/runs/loopgate/s3_fixed.jsonl

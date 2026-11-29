@@ -1,0 +1,7 @@
+Loading weights:   0%|          | 0/272 [00:00<?, ?it/s]Loading weights: 100%|██████████| 272/272 [00:00<00:00, 8569.19it/s]
+[rt_fixed] layers=30 d=576 loops=2 train_blocks=20000 valid_blocks=64 gates=off
+  step   600 train 2.9781 val L1 2.9205 L2 2.6568 L3 2.9245 L4 3.3752 3.15min
+  step  1200 train 2.7806 val L1 2.9801 L2 2.6416 L3 2.9425 L4 3.5039 6.3min
+  step  1800 train 2.7159 val L1 3.0336 L2 2.6390 L3 2.9916 L4 3.6537 9.45min
+  step  2400 train 2.6674 val L1 3.1439 L2 2.6536 L3 3.0157 L4 3.7322 12.6min
+[rt_fixed] done

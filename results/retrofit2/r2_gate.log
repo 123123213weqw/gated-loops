@@ -1,0 +1,7 @@
+Loading weights:   0%|          | 0/272 [00:00<?, ?it/s]Loading weights: 100%|██████████| 272/272 [00:00<00:00, 7634.27it/s]
+[r2_gate] layers=30 middle=11:21 loops=2 passes=40 (+33%) gates=mid_gate
+  step   750 train 2.8195 n=1 2.4357 n=2 2.3388 n=3 2.4347 2.82min
+  step  1500 train 2.6985 n=1 2.4568 n=2 2.3595 n=3 2.4545 5.64min
+  step  2250 train 2.6416 n=1 2.4780 n=2 2.3803 n=3 2.4702 8.45min
+  step  3000 train 2.5869 n=1 2.4977 n=2 2.4027 n=3 2.5003 11.27min
+[r2_gate] done

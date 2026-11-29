@@ -1,0 +1,14 @@
+[r9_none_s1] params=3.19M variant=loop_fixed
+  step  1000 loss 1.309 copy 1.000 sum 0.042 ptr(h1,4,8) 0.375/0.052/0.000 0.76min
+  step  2000 loss 0.101 copy 1.000 sum 0.125 ptr(h1,4,8) 1.000/0.010/0.010 1.57min
+  step  3000 loss 0.003 copy 1.000 sum 0.073 ptr(h1,4,8) 1.000/0.000/0.010 2.38min
+  step  4000 loss 0.273 copy 1.000 sum 0.042 ptr(h1,4,8) 1.000/0.062/0.000 3.24min
+  step  5000 loss 0.524 copy 1.000 sum 0.052 ptr(h1,4,8) 1.000/0.146/0.010 4.14min
+  step  6000 loss 0.246 copy 1.000 sum 0.052 ptr(h1,4,8) 1.000/0.146/0.010 5.02min
+  step  7000 loss 0.004 copy 1.000 sum 0.073 ptr(h1,4,8) 1.000/0.104/0.052 5.92min
+  step  8000 loss 0.001 copy 1.000 sum 0.094 ptr(h1,4,8) 1.000/0.125/0.021 6.8min
+  step  9000 loss 0.000 copy 1.000 sum 0.073 ptr(h1,4,8) 1.000/0.094/0.042 7.71min
+  step 10000 loss 0.000 copy 1.000 sum 0.073 ptr(h1,4,8) 1.000/0.073/0.042 8.56min
+  step 11000 loss 0.000 copy 1.000 sum 0.073 ptr(h1,4,8) 1.000/0.073/0.042 9.47min
+  step 12000 loss 0.000 copy 1.000 sum 0.073 ptr(h1,4,8) 1.000/0.073/0.042 10.37min
+[r9_none_s1] done in 10.4 min -> /data/wangyue/runs/loopgate/r9_none_s1.jsonl

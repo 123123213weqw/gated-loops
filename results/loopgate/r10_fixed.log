@@ -1,0 +1,14 @@
+[r10_fixed] params=3.19M variant=loop_fixed
+  step  1000 loss 1.308 copy 1.000 sum 0.031 ptr(h1,4,8) 0.479/0.083/0.000 0.79min
+  step  2000 loss 0.088 copy 0.990 sum 0.062 ptr(h1,4,8) 1.000/0.042/0.052 1.56min
+  step  3000 loss 0.004 copy 1.000 sum 0.062 ptr(h1,4,8) 1.000/0.042/0.010 2.35min
+  step  4000 loss 0.250 copy 1.000 sum 0.052 ptr(h1,4,8) 1.000/0.104/0.000 3.17min
+  step  5000 loss 0.165 copy 1.000 sum 0.083 ptr(h1,4,8) 1.000/0.115/0.052 4.01min
+  step  6000 loss 0.006 copy 1.000 sum 0.073 ptr(h1,4,8) 1.000/0.146/0.031 4.9min
+  step  7000 loss 0.002 copy 1.000 sum 0.104 ptr(h1,4,8) 1.000/0.104/0.042 5.75min
+  step  8000 loss 0.000 copy 1.000 sum 0.083 ptr(h1,4,8) 1.000/0.083/0.031 6.62min
+  step  9000 loss 0.000 copy 1.000 sum 0.083 ptr(h1,4,8) 1.000/0.115/0.031 7.48min
+  step 10000 loss 0.000 copy 1.000 sum 0.083 ptr(h1,4,8) 1.000/0.094/0.042 8.36min
+  step 11000 loss 0.000 copy 1.000 sum 0.073 ptr(h1,4,8) 1.000/0.104/0.042 9.24min
+  step 12000 loss 0.000 copy 1.000 sum 0.073 ptr(h1,4,8) 1.000/0.104/0.042 10.11min
+[r10_fixed] done in 10.1 min -> /data/wangyue/runs/loopgate/r10_fixed.jsonl

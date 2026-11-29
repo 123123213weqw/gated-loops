@@ -1,0 +1,8 @@
+[d_skip_p00] params=3.23M variant=loop_gated
+  step  2000 loss 0.485 copy 1.000 sum 0.062 ptr(h1,4,8) 1.000/0.010/0.000 1.97min
+  step  4000 loss 0.115 copy 1.000 sum 0.042 ptr(h1,4,8) 0.990/0.073/0.021 3.94min
+  step  6000 loss 0.513 copy 1.000 sum 0.062 ptr(h1,4,8) 1.000/0.115/0.031 5.9min
+  step  8000 loss 0.186 copy 1.000 sum 0.104 ptr(h1,4,8) 1.000/0.052/0.000 7.86min
+  step 10000 loss 0.001 copy 1.000 sum 0.104 ptr(h1,4,8) 1.000/0.010/0.000 9.79min
+  step 12000 loss 0.000 copy 1.000 sum 0.094 ptr(h1,4,8) 1.000/0.031/0.000 11.76min
+[d_skip_p00] done in 11.8 min -> /data/wangyue/runs/loopgate/d_skip_p00.jsonl

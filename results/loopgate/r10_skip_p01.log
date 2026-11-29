@@ -1,0 +1,14 @@
+[r10_skip_p01] params=3.23M variant=loop_gated
+  step  1000 loss 1.328 copy 1.000 sum 0.031 ptr(h1,4,8) 0.521/0.000/0.000 0.85min
+  step  2000 loss 0.045 copy 1.000 sum 0.083 ptr(h1,4,8) 1.000/0.052/0.010 1.67min
+  step  3000 loss 0.001 copy 1.000 sum 0.083 ptr(h1,4,8) 1.000/0.042/0.021 2.5min
+  step  4000 loss 0.227 copy 1.000 sum 0.083 ptr(h1,4,8) 1.000/0.094/0.000 3.36min
+  step  5000 loss 0.515 copy 1.000 sum 0.073 ptr(h1,4,8) 1.000/0.115/0.000 4.28min
+  step  6000 loss 0.296 copy 1.000 sum 0.062 ptr(h1,4,8) 1.000/0.083/0.000 5.2min
+  step  7000 loss 0.007 copy 1.000 sum 0.073 ptr(h1,4,8) 1.000/0.073/0.000 6.08min
+  step  8000 loss 0.001 copy 1.000 sum 0.062 ptr(h1,4,8) 1.000/0.062/0.062 6.97min
+  step  9000 loss 0.000 copy 1.000 sum 0.083 ptr(h1,4,8) 1.000/0.031/0.083 7.87min
+  step 10000 loss 0.000 copy 1.000 sum 0.094 ptr(h1,4,8) 1.000/0.031/0.083 8.76min
+  step 11000 loss 0.000 copy 1.000 sum 0.083 ptr(h1,4,8) 1.000/0.031/0.083 9.67min
+  step 12000 loss 0.000 copy 1.000 sum 0.094 ptr(h1,4,8) 1.000/0.031/0.083 10.56min
+[r10_skip_p01] done in 10.6 min -> /data/wangyue/runs/loopgate/r10_skip_p01.jsonl

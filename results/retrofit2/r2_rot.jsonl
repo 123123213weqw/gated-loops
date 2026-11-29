@@ -1,0 +1,5 @@
+{"config": {"model": "/data/wangyue/models/SmolLM-135M", "train": "/data/wangyue/datasets/wikitext103/train.parquet", "valid": "/data/wangyue/datasets/wikitext103/valid.parquet", "variant": "mid_rot", "loop_start": 11, "loop_end": 21, "loops": 2, "gate_bias": 4.0, "rot_bias": -6.0, "gate_lr_mult": 10.0, "steps": 3000, "bs": 8, "block": 512, "lr": 0.0001, "eval_every": 750, "eval_blocks": 64, "max_train_blocks": 20000, "out": "/data/wangyue/runs/retrofit2", "tag": "r2_rot"}, "passes": 40}
+{"step": 750, "loss": 2.826163585027059, "min": 2.82, "val": {"n1": 2.4368, "n2": 2.3396, "n3": 2.4444}, "gate": {"min": 0.0063, "max": 0.0096}}
+{"step": 1500, "loss": 2.7098075892130535, "min": 5.64, "val": {"n1": 2.4574, "n2": 2.3579, "n3": 2.4617}, "gate": {"min": 0.0128, "max": 0.0159}}
+{"step": 2250, "loss": 2.6576091343561807, "min": 8.46, "val": {"n1": 2.4833, "n2": 2.3777, "n3": 2.4739}, "gate": {"min": 0.0167, "max": 0.0235}}
+{"step": 3000, "loss": 2.608519939104716, "min": 11.27, "val": {"n1": 2.5055, "n2": 2.4037, "n3": 2.5094}, "gate": {"min": 0.0201, "max": 0.029}}

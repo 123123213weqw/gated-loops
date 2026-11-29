@@ -1,0 +1,22 @@
+[g_plain_s0] params=3.19M variant=plain
+  step   500 loss 1.992 copy 0.958 sum 0.052 ptr(h1,4,8) 0.198/0.083/0.010 0.44min
+  step  1000 loss 1.529 copy 0.990 sum 0.094 ptr(h1,4,8) 0.177/0.115/0.021 0.88min
+  step  1500 loss 1.487 copy 1.000 sum 0.062 ptr(h1,4,8) 0.146/0.156/0.010 1.32min
+  step  2000 loss 1.472 copy 1.000 sum 0.083 ptr(h1,4,8) 0.188/0.146/0.000 1.75min
+  step  2500 loss 1.458 copy 1.000 sum 0.042 ptr(h1,4,8) 0.156/0.094/0.000 2.2min
+  step  3000 loss 1.448 copy 1.000 sum 0.104 ptr(h1,4,8) 0.125/0.188/0.000 2.63min
+  step  3500 loss 1.441 copy 1.000 sum 0.073 ptr(h1,4,8) 0.094/0.198/0.000 3.06min
+  step  4000 loss 1.434 copy 1.000 sum 0.073 ptr(h1,4,8) 0.146/0.125/0.000 3.5min
+  step  4500 loss 1.419 copy 1.000 sum 0.135 ptr(h1,4,8) 0.375/0.135/0.000 3.92min
+  step  5000 loss 1.330 copy 1.000 sum 0.062 ptr(h1,4,8) 0.896/0.115/0.000 4.34min
+  step  5500 loss 1.228 copy 1.000 sum 0.115 ptr(h1,4,8) 0.990/0.135/0.000 4.78min
+  step  6000 loss 1.217 copy 1.000 sum 0.104 ptr(h1,4,8) 1.000/0.104/0.000 5.19min
+  step  6500 loss 1.214 copy 1.000 sum 0.094 ptr(h1,4,8) 1.000/0.135/0.000 5.6min
+  step  7000 loss 1.213 copy 1.000 sum 0.073 ptr(h1,4,8) 1.000/0.167/0.000 6.01min
+  step  7500 loss 1.208 copy 1.000 sum 0.073 ptr(h1,4,8) 1.000/0.115/0.000 6.41min
+  step  8000 loss 1.208 copy 1.000 sum 0.083 ptr(h1,4,8) 1.000/0.125/0.000 6.82min
+  step  8500 loss 1.205 copy 1.000 sum 0.135 ptr(h1,4,8) 1.000/0.188/0.000 7.24min
+  step  9000 loss 1.205 copy 1.000 sum 0.073 ptr(h1,4,8) 1.000/0.156/0.000 7.65min
+  step  9500 loss 1.202 copy 1.000 sum 0.094 ptr(h1,4,8) 1.000/0.240/0.000 8.06min
+  step 10000 loss 1.199 copy 1.000 sum 0.073 ptr(h1,4,8) 1.000/0.208/0.000 8.48min
+  step 10500 loss 1.196 copy 1.000 sum 0.083 ptr(h1,4,8) 1.000/0.198/0.000 8.92min

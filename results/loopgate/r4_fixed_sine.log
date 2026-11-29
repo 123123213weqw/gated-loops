@@ -1,0 +1,18 @@
+[r4_fixed_sine] params=3.20M variant=loop_fixed
+  step   500 loss 1.691 copy 0.979 sum 0.083 ptr(h1,4,8) 0.219/0.104/0.000 0.38min
+  step  1000 loss 1.074 copy 0.990 sum 0.073 ptr(h1,4,8) 0.281/0.094/0.010 0.76min
+  step  1500 loss 0.487 copy 0.990 sum 0.083 ptr(h1,4,8) 0.990/0.021/0.031 1.14min
+  step  2000 loss 0.032 copy 0.990 sum 0.052 ptr(h1,4,8) 0.979/0.042/0.010 1.52min
+  step  2500 loss 0.154 copy 1.000 sum 0.073 ptr(h1,4,8) 1.000/0.062/0.010 1.91min
+  step  3000 loss 0.544 copy 1.000 sum 0.052 ptr(h1,4,8) 1.000/0.052/0.000 2.29min
+  step  3500 loss 0.524 copy 1.000 sum 0.062 ptr(h1,4,8) 1.000/0.146/0.000 2.71min
+  step  4000 loss 0.344 copy 1.000 sum 0.062 ptr(h1,4,8) 1.000/0.000/0.021 3.11min
+  step  4500 loss 0.002 copy 1.000 sum 0.052 ptr(h1,4,8) 1.000/0.052/0.000 3.53min
+  step  5000 loss 0.153 copy 1.000 sum 0.052 ptr(h1,4,8) 1.000/0.167/0.000 3.96min
+  step  5500 loss 0.323 copy 1.000 sum 0.042 ptr(h1,4,8) 1.000/0.167/0.000 4.4min
+  step  6000 loss 0.317 copy 1.000 sum 0.062 ptr(h1,4,8) 1.000/0.167/0.000 4.83min
+  step  6500 loss 0.314 copy 1.000 sum 0.094 ptr(h1,4,8) 1.000/0.229/0.000 5.26min
+  step  7000 loss 0.308 copy 1.000 sum 0.083 ptr(h1,4,8) 1.000/0.208/0.000 5.7min
+  step  7500 loss 0.306 copy 1.000 sum 0.115 ptr(h1,4,8) 1.000/0.156/0.000 6.14min
+  step  8000 loss 0.303 copy 1.000 sum 0.104 ptr(h1,4,8) 1.000/0.177/0.000 6.57min
+[r4_fixed_sine] done in 6.6 min -> /data/wangyue/runs/loopgate/r4_fixed_sine.jsonl

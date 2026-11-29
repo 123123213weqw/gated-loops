@@ -1,0 +1,14 @@
+[r3_plain] params=12.68M variant=plain
+  step   500 loss 1.574 copy 0.948 sum 0.073 ptr(h1,4,8) 0.188/0.177/0.000 0.51min
+  step  1000 loss 0.878 copy 0.990 sum 0.073 ptr(h1,4,8) 0.979/0.052/0.031 0.96min
+  step  1500 loss 0.050 copy 1.000 sum 0.115 ptr(h1,4,8) 0.979/0.052/0.010 1.4min
+  step  2000 loss 0.260 copy 1.000 sum 0.073 ptr(h1,4,8) 1.000/0.115/0.000 1.85min
+  step  2500 loss 0.528 copy 1.000 sum 0.042 ptr(h1,4,8) 1.000/0.052/0.000 2.31min
+  step  3000 loss 0.513 copy 1.000 sum 0.062 ptr(h1,4,8) 1.000/0.021/0.000 2.75min
+  step  3500 loss 0.374 copy 1.000 sum 0.094 ptr(h1,4,8) 1.000/0.062/0.021 3.2min
+  step  4000 loss 0.283 copy 1.000 sum 0.125 ptr(h1,4,8) 1.000/0.000/0.010 3.65min
+  step  4500 loss 0.319 copy 1.000 sum 0.125 ptr(h1,4,8) 1.000/0.031/0.010 4.1min
+  step  5000 loss 0.305 copy 1.000 sum 0.094 ptr(h1,4,8) 1.000/0.094/0.010 4.55min
+  step  5500 loss 0.267 copy 1.000 sum 0.073 ptr(h1,4,8) 1.000/0.104/0.000 5.0min
+  step  6000 loss 0.233 copy 1.000 sum 0.083 ptr(h1,4,8) 1.000/0.125/0.010 5.45min
+[r3_plain] done in 5.5 min -> /data/wangyue/runs/loopgate/r3_plain.jsonl

@@ -1,0 +1,8 @@
+[s256] params=3.19M variant=loop_fixed
+  step  2000 loss 0.697 copy 1.000 sum 0.073 ptr(h1,4,8) 1.000/0.052/0.031 1.42min
+  step  4000 loss 0.126 copy 1.000 sum 0.062 ptr(h1,4,8) 1.000/0.146/0.000 2.87min
+  step  6000 loss 0.388 copy 1.000 sum 0.125 ptr(h1,4,8) 1.000/0.125/0.010 4.44min
+  step  8000 loss 0.141 copy 1.000 sum 0.073 ptr(h1,4,8) 1.000/0.146/0.000 6.06min
+  step 10000 loss 0.133 copy 1.000 sum 0.115 ptr(h1,4,8) 1.000/0.146/0.115 7.77min
+  step 12000 loss 0.000 copy 1.000 sum 0.115 ptr(h1,4,8) 1.000/0.146/0.125 9.47min
+[s256] done in 9.5 min -> /data/wangyue/runs/loopgate/s256.jsonl

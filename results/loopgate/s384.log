@@ -1,0 +1,8 @@
+[s384] params=7.15M variant=loop_fixed
+  step  2000 loss 0.543 copy 1.000 sum 0.083 ptr(h1,4,8) 1.000/0.052/0.021 1.66min
+  step  4000 loss 0.124 copy 1.000 sum 0.062 ptr(h1,4,8) 1.000/0.073/0.000 3.22min
+  step  6000 loss 0.210 copy 1.000 sum 0.073 ptr(h1,4,8) 1.000/0.125/0.104 4.9min
+  step  8000 loss 0.110 copy 1.000 sum 0.083 ptr(h1,4,8) 1.000/0.073/0.073 6.63min
+  step 10000 loss 0.004 copy 1.000 sum 0.094 ptr(h1,4,8) 1.000/0.031/0.042 8.44min
+  step 12000 loss 0.000 copy 1.000 sum 0.062 ptr(h1,4,8) 1.000/0.010/0.021 10.25min
+[s384] done in 10.3 min -> /data/wangyue/runs/loopgate/s384.jsonl
