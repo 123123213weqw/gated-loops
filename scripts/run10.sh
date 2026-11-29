@@ -10,7 +10,7 @@ COMMON="--steps 3000 --eval_every 750 --bs 8 --block 512 --lr 1e-4 --eval_blocks
 
 run() {
   gpu=$1; tag=$2; shift 2
-  CUDA_VISIBLE_DEVICES=$gpu "$P" -u retrofit2.py --tag "$tag" $COMMON "$@" \
+  CUDA_VISIBLE_DEVICES=$gpu "$P" -u retrofit2.py --tag "$tag" --out "$OUT" $COMMON "$@" \
     > "$OUT/$tag.log" 2>&1
   echo "DONE $tag $(date +%H:%M:%S)" >> "$OUT/queue.status"
 }

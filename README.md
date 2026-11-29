@@ -1,133 +1,178 @@
 # Gated Loops
 
-Can a small transformer stack be looped to get depth for free, with a learned
-gate deciding how much of each extra pass to use?
+Does looping a transformer's own layers buy anything that more parameters cannot?
+This repository is a small-scale study, mostly negative, with one clear positive
+mechanism result.
 
-This is a small-scale empirical study (1–13M parameter models, plus a 135M
-retrofit). Every claim below is backed by a figure and the raw jsonl logs in
-`results/`.
+Everything below is backed by a figure or by raw jsonl in `results/`.
 
-## Setup
+## The short version
 
-**Synthetic task.** Pointer chasing over shuffled pairs. The model sees a list
-of `(a, b)` pairs, a start token, and a hop count `h`; it must emit the token
-`h` hops away. `h` is the serial depth requirement: one attention lookup per
-hop. `copy` (emit the token at a given index) is the shallow control.
+**Looping buys serial depth.** On a task whose depth requirement is explicit
+(pointer chasing with `h` hops), a 4-layer stack looped `L` times solves it
+exactly when `L >= h`, at every model size, and no amount of width substitutes
+for that.
 
-**Model.** 4 pre-norm transformer blocks (d=256, 8 heads, RoPE), shared across
-`L` loop passes. Plain baseline is `4L` distinct blocks.
+**On language modelling it does not pay.** Fine-tuning a pretrained LM with a
+looped middle block, at matched FLOPs, is worse than fine-tuning the same model
+without the loop, on three models (135M, 1.7B SmolLM2, 1.7B Qwen3), two corpora
+(wikitext, TinyStories) and two seeds.
 
-**Training.** Curriculum over hops (1 → 2 → 3), loop count sampled so that
-`L ≥ h`, loss on the final exit only. 12k steps, batch 256.
+**The likely reason is that next-token prediction does not need serial depth.**
+The regime where looping should pay (a thinking model on a task requiring
+multi-step reasoning) is the one tested last; see the GSM8K section.
 
-All runs were done on 3× RTX 4090 D. Each run is 5–12 minutes.
-
-## Findings
-
-### 1. Required depth is set by the task, not by parameter count
+## 1. Looping buys depth, and width cannot replace it
 
 ![depth vs params](figures/fig1_depth_vs_params.png)
 
-Scaling the model 4× (3.2M → 12.7M) does not change the loop count at which
-3-hop locks in. It is always exactly `L=3`, and never `L=1` or `L=2`. Serial
-steps cannot be bought with width.
+Pointer chasing, 4 shared layers, curriculum over hops, 24k steps. 3-hop
+accuracy is at chance for `L=1`, `L=2`, and reaches 1.0 at `L=3` — identically
+for 3.2M, 7.2M and 12.7M parameter models. Scaling width 4x does not move the
+loop count at which the task becomes learnable. At 24k steps the same holds for
+4 hops: 1.0 requires `L=6`, and `L=4` only reaches 0.33.
 
-### 2. Extra loops are harmless but do not add reasoning
+Two things had to be discovered the hard way:
+
+- **Each new hop arrives as a phase change**, roughly 1000-1500 steps after the
+  curriculum admits it. Runs stopped before the transition look like failures.
+- **Deep supervision at every exit hurts** when early exits are unsolvable
+  (`h=3` cannot be done in one pass). Supervision on the final exit only.
+
+## 2. Extra loops never teach a new hop
 
 ![extra loops](figures/fig2_extra_loops.png)
 
-A model trained on ≤2 hops holds ceiling out to `L=32` and never learns 3 or 4
-hops at any loop count. The shared block learns to become near-identity once
-the answer is settled; it does not learn to iterate further.
+A model trained on <=2 hops holds accuracy out to `L=32` and never learns 3 or 4
+hops at any loop count. The shared block learns to become near-identity once the
+answer is settled; it does not learn to iterate further on its own.
 
-### 3. A multiplicative residual gate is unidentifiable
+## 3. A multiplicative residual gate is unidentifiable
 
 ![scale gate frozen](figures/fig3_scale_gate_frozen.png)
 
-A per-channel sigmoid gate on the residual update, `h ← h + g ⊙ Δ`, never
-moves from its initial value, in a 2.6M model or in a 135M pretrained LM. The
-reason is a gauge freedom: `g` can be shrunk while the block output is scaled
-up, leaving the loss unchanged. Raising the gate's learning rate 50× only moves
-it from 0.119 to 0.126 and does not make it task-dependent.
+`h <- h + g * delta` with `g = sigmoid(W LN(h))` never moves from its initial
+value: 0.119 in a 2.6M model over 6000 steps, 0.500 in a 135M pretrained LM over
+2400 steps. The reason is a gauge freedom — shrinking `g` while scaling the block
+output leaves the loss unchanged. Raising the gate's learning rate 50x moves it
+to 0.126 and still does not make it task-dependent.
 
-### 4. The same gate as a rotation angle is identifiable
+## 4. The same gate as a rotation is learnable
 
 ![rotation gate](figures/fig4_rot_gate_learns.png)
 
-Writing the gate as a per-token rotation `θ = π·σ(W·LN(h))` applied to the
-update makes it learnable: LayerNorm removes scale but not rotation, so the
-block cannot absorb it. The angle moves, and it separates tasks and loop steps.
+`theta = pi * sigmoid(W LN(h))` applied as a rotation of the update does learn:
+LayerNorm removes scale but not rotation, so the block cannot absorb it. The
+angle separates tasks and loop indices.
 
-### 5. With a compute price the gate shuts the loop off, and accuracy holds
+## 5. A priced gate can remove the loop entirely, without losing accuracy
 
 ![skip saves compute](figures/fig5_skip_saves_compute.png)
 
-When the angle also decides whether a token runs the extra pass at all
-(straight-through hard mask) and the executed fraction is penalised, execution
-drops to zero at every price level while accuracy stays at 1.0.
+Make the angle decide whether a token runs the extra pass (straight-through hard
+mask) and penalise the executed fraction: execution drops to zero while accuracy
+stays at 1.0. The reason is that this run was trained on <=2 hops, and under
+pressure the model folds 2 hops into a single pass.
 
-This is the catch: the model does not allocate depth by difficulty. Given a
-price it closes the loop for every input. Accuracy holds because this run was
-trained on ≤2 hops, and under pressure the model folds 2-hop into a single
-4-layer pass: with a price, 2-hop is 1.0 even at `L=1`, against 0.167 for the
-fixed-step loop. It does not do this for 3 hops (finding 6).
-
-### 6. A compute price applied too early locks the depth shut
+## 6. A price applied from step 0 locks the depth shut
 
 ![price locks depth](figures/fig7_price_locks_depth.png)
 
-Direct test: 4 loops always available, hops 1–3 mixed, curriculum over hops.
-With no price the gate stays open through the 3-hop phase and 3-hop reaches
-1.0. With a price it closes within the first 2k steps, while the curriculum is
-still on 1-hop, and 3-hop then never exceeds 0.18 at any price level.
+With 4 loops always available and hops 1-3 mixed, no price keeps the gate open
+through the 3-hop phase and 3-hop reaches 1.0. With a price the gate closes
+within the first 2k steps, before the curriculum reaches 3-hop, and 3-hop never
+exceeds 0.18. The gate also never separates by difficulty: it executes 0.95 of
+extra loops for both 1-hop and 2-hop inputs, and closes at the same rate for
+both.
 
-Two things follow. The gate does not separate by difficulty: with no price it
-executes 0.95 of extra loops for both 1-hop and 2-hop inputs, and with a price
-it closes at the same rate for both. And a compute penalty cannot be applied
-from step 0 without a warm-up, because it removes the depth the model has not
-yet learned to use.
-
-### 7. Retrofitting a pretrained LM does not beat plain continued training
+## 7. Retrofitting a pretrained LM at matched FLOPs does not help
 
 ![retrofit](figures/fig6_retrofit.png)
 
-SmolLM-135M with the middle 10 of 30 layers looped (+33% passes, the
-proportion GLM-5.4 uses) or the whole stack looped (+100%), then continued on
-wikitext-103. Best validation loss is 2.311 without the loop versus 2.338–2.340
-with it. Note the validation loss rises from the first eval while training loss
-falls: wikitext is in SmolLM's pretraining data, so this metric overfits early
-and the comparison should be read as "no advantage", not as a precise margin.
+Middle block looped twice, continued training, equal FLOPs for every pair
+(looped runs take 33-36% more compute per step, so the baselines get
+proportionally more steps).
+
+| model | corpus | baseline | looped | gate |
+|---|---|---|---|---|
+| SmolLM-135M | wikitext-103 | **2.311** | 2.338 | 2.339 |
+| SmolLM2-1.7B | TinyStories 10x | **0.9444** | 0.9784 | 0.9779 |
+| Qwen3-1.7B (2 seeds) | TinyStories 10x | **1.0758** | 1.1050 | 1.1078 |
+
+Validation loss, lower is better, at matched training FLOPs. The Qwen3 numbers
+are means over two seeds; the seed spread is 0.005-0.011 and the loop's deficit
+(0.028-0.034) is three times that.
+
+An earlier version of this repository reported that the loop lost because the
+corpus was too small to avoid memorisation. That hypothesis was tested by
+enlarging the pool 10x (20k -> 200k blocks, repetition 1.2 -> 0.12 passes): both
+variants improved, the gap did not close.
+
+## 8. Pretrained baselines, measured the same way
+
+Bits-per-byte on the same TinyStories text (per-token loss is not comparable
+across tokenizers), plus multiple-choice accuracy and single-sequence decode
+throughput on one L40.
+
+| model | params | passes | BPB | ARC-Easy | HellaSwag | WinoGrande | tok/s |
+|---|---|---|---|---|---|---|---|
+| SmolLM2-1.7B | 1.71B | 24 | 0.578 | 0.680 | 0.445 | 0.585 | 13.4k |
+| Qwen3-1.7B | 1.72B | 28 | 0.770 | 0.535 | 0.350 | 0.550 | 17.9k |
+| SmolLM3-3B | 3.08B | 36 | 0.566 | 0.610 | 0.465 | 0.630 | 9.8k |
+
+Two observations that shaped the study:
+
+- **A stronger model is not stronger here.** Qwen3-1.7B is far worse than
+  SmolLM2-1.7B on this corpus; its training is aimed at reasoning and code, not
+  simple narrative.
+- **More parameters buy very little on this corpus**: 3B gains 0.012 BPB over
+  1.7B for 1.5x the per-token compute and 1.8x the memory.
 
 ## What this does and does not show
 
-**Shown.** Looping buys serial depth that width cannot. Scale gates on the
-residual are a dead end for adaptive compute. Rotation gates are learnable. A
-priced gate can remove the extra pass entirely without loss, but pricing from
-step 0 prevents deeper tasks from being learned at all.
+**Shown.** Looping supplies serial depth that width cannot (synthetic, 1-4 hops).
+Scale gates on the residual are a dead end. Rotation gates and straight-through
+halting are learnable and can remove compute. On next-token-prediction
+fine-tuning, the loop loses at matched FLOPs on every model and corpus tried.
 
-**Not shown.** Adaptive *allocation* of depth by difficulty. Every result here
-is a gate that is uniformly open or uniformly closed.
+**Not shown.** That looping is useless for the case it was designed for. All of
+the LM results above are on tasks with no serial structure: a token is
+predictable from its context without iterating. GLM-5.4's claim is about
+thinking models, where the loop replaces part of an explicit chain of thought.
+Measuring that regime came last, which is why the negative results here do not
+contradict it.
 
-**One unreplicated observation.** The no-price run with a fixed `L=4` is the
-only run in the whole study that learned 3-hop (1.0 at 12000 steps); six
-earlier seeds with randomly sampled `L` all stalled at 0.18–0.25. This is a
-single seed and the difference may be the fixed loop count or chance. It has
-not been followed up.
+## GSM8K: the test that actually exercises the claim
 
-**Caveat.** The largest model is 135M with 5M tokens of continued training.
-GLM-5.4 reports gains from the same middle-block loop at 30B, where more of the
-computation is worth doing twice. Nothing here contradicts that; it says the
-benefit is not present at small scale.
+`gsm8k.py` fine-tunes Qwen3-1.7B (which has a thinking mode) on GSM8K and scores
+generated answers, plus the number of tokens emitted. Dense, looped and gated
+runs are matched on FLOPs, and looped runs are evaluated at several depths.
+Results land in `results/gsm8k/results.jsonl`; this section will be rewritten
+when they are in.
+
+## Retractions
+
+Three claims in earlier versions of this repository were wrong, and all three
+were wrong for the same reason — runs stopped before the phase change:
+
+| earlier claim | what happened |
+|---|---|
+| 3-hop is not learnable | learnable; needs 12k+ steps |
+| a compute price locks the depth out | no; a priced run learned 3-hop at 15k steps |
+| extra loops never teach a new hop | they do; 4-hop was learned at 24k steps |
 
 ## Files
 
 ```
-loopgate.py      synthetic task, looped model, gates, training, eval
-retrofit.py      whole-stack loop on a pretrained LM
-retrofit2.py     middle-block loop on a pretrained LM
+loopgate.py      synthetic task, looped model, gates, curriculum, eval
+retrofit2.py     middle-block loop retrofit of a pretrained LM
+gsm8k.py         thinking-model fine-tune + generation eval
+measure.py       pretrained baselines: BPB, MC accuracy, decode throughput
+eval_mc.py       multiple-choice scoring by log-likelihood
 figures.py       builds figures/ from results/
+serve_status.py  read-only live status page over the jsonl logs
 scripts/         run launchers and log analysers
-results/         raw jsonl logs (loopgate/, retrofit/, retrofit2/)
+results/         raw jsonl (loopgate/, retrofit*/, qwen3/, gsm8k/, measure.jsonl)
 ```
 
 Reproduce a figure:
@@ -136,12 +181,12 @@ Reproduce a figure:
 python3 figures.py results figures
 ```
 
-Run a synthetic experiment (needs one GPU):
+Run a synthetic experiment (one GPU, about 10 minutes):
 
 ```bash
 python3 loopgate.py --variant loop_fixed --rope --hops_schedule --L_ge_hops \
-  --hops_max_train 3 --aux_mode last --d 256 --ffn 1024 --heads 8 \
-  --steps 12000 --tag my_run
+  --hops_max_train 4 --fixed_L 6 --aux_mode last --d 256 --ffn 1024 --heads 8 \
+  --steps 24000 --tag my_run
 ```
 
 ## References

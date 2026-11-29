@@ -1,0 +1,5 @@
+{"config": {"model": "/data/wangyue/models/Qwen_Qwen3-1.7B", "train": "/data/wangyue/datasets/tinystories/train.txt", "valid": "/data/wangyue/datasets/tinystories/valid.txt", "variant": "mid_fixed", "loop_start": 10, "loop_end": 20, "loops": 2, "gate_bias": 4.0, "rot_bias": -6.0, "gate_lr_mult": 10.0, "steps": 6000, "bs": 8, "block": 512, "lr": 0.0001, "eval_every": 1000, "eval_blocks": 128, "optim": "adafactor", "amp": true, "grad_ckpt": false, "accum": 1, "eval_bs": 4, "seed": 1, "eval_depths": 3, "max_train_blocks": 200000, "out": "/data/wangyue/runs/qwen3", "tag": "q3_fixed_s1"}, "passes": 38}
+{"step": 1000, "loss": 1.5443414804935456, "min": 16.27, "val": {"n1": 1.2368, "n2": 1.1931, "n3": 1.2298}}
+{"step": 2000, "loss": 1.4108093913793565, "min": 32.67, "val": {"n1": 1.1709, "n2": 1.1216, "n3": 1.1483}}
+{"step": 3000, "loss": 1.3656729507446288, "min": 49.07, "val": {"n1": 1.1491, "n2": 1.1009, "n3": 1.1264}}
+{"step": 4000, "loss": 1.320809208393097, "min": 65.48, "val": {"n1": 1.1132, "n2": 1.0726, "n3": 1.1021}}

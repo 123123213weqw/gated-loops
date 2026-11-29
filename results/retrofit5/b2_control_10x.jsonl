@@ -1,0 +1,5 @@
+{"config": {"model": "/data/wangyue/models/SmolLM2-1.7B", "train": "/data/wangyue/datasets/tinystories/train.txt", "valid": "/data/wangyue/datasets/tinystories/valid.txt", "variant": "control", "loop_start": 8, "loop_end": 16, "loops": 2, "gate_bias": 4.0, "rot_bias": -6.0, "gate_lr_mult": 10.0, "steps": 4000, "bs": 2, "block": 512, "lr": 0.0001, "eval_every": 1000, "eval_blocks": 128, "optim": "adafactor", "amp": true, "grad_ckpt": true, "accum": 4, "eval_depths": 3, "max_train_blocks": 200000, "out": "/data/wangyue/runs/retrofit5", "tag": "b2_control_10x"}, "passes": 32}
+{"step": 1000, "loss": 1.2935064441114663, "min": 12.39, "val": {"n1": 1.027, "n2": 1.113, "n3": 1.2407}}
+{"step": 2000, "loss": 1.2183639733046294, "min": 26.99, "val": {"n1": 0.9863, "n2": 1.0463, "n3": 1.1815}}
+{"step": 3000, "loss": 1.1915675193220376, "min": 41.59, "val": {"n1": 0.9647, "n2": 1.0352, "n3": 1.1558}}
+{"step": 4000, "loss": 1.166262204915285, "min": 56.18, "val": {"n1": 0.9444, "n2": 0.9962, "n3": 1.1123}}

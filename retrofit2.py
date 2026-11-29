@@ -62,19 +62,39 @@ def load_blocks(path, tokenizer, block=512, limit=None, cache=None):
     if cache and os.path.exists(cache):
         ids = torch.load(cache)
         return ids[:limit] if limit else ids
-    import pyarrow.parquet as pq
-
-    pf = pq.ParquetFile(path)
     chunks, total = [], 0
-    for batch in pf.iter_batches(batch_size=512, columns=["text"]):
-        text = "\n\n".join(t for t in batch.column("text").to_pylist() if t)
+
+    def take(text):
+        nonlocal total
         ids = tokenizer(text, return_tensors="pt").input_ids[0]
         chunks.append(ids)
         total += ids.numel()
-        if limit and total // block >= limit:
-            break
-        if not limit and total >= 200_000_000:
-            break
+
+    if path.endswith(".txt"):
+        # plain corpus: stream it, stories separated by blank lines
+        buf = []
+        with open(path) as f:
+            for line in f:
+                buf.append(line)
+                if sum(len(b) for b in buf) >= 400_000:
+                    take("".join(buf))
+                    buf = []
+                    if limit and total // block >= limit:
+                        break
+                    if not limit and total >= 200_000_000:
+                        break
+        if buf and not (limit and total // block >= limit):
+            take("".join(buf))
+    else:
+        import pyarrow.parquet as pq
+
+        pf = pq.ParquetFile(path)
+        for batch in pf.iter_batches(batch_size=512, columns=["text"]):
+            take("\n\n".join(t for t in batch.column("text").to_pylist() if t))
+            if limit and total // block >= limit:
+                break
+            if not limit and total >= 200_000_000:
+                break
     ids = torch.cat(chunks)
     n = ids.numel() // block
     ids = ids[: n * block].view(n, block)
@@ -105,17 +125,29 @@ def main():
     ap.add_argument("--block", type=int, default=512)
     ap.add_argument("--lr", type=float, default=1e-4)
     ap.add_argument("--eval_every", type=int, default=1000)
-    ap.add_argument("--eval_blocks", type=int, default=64)
+    ap.add_argument("--eval_blocks", type=int, default=256)
+    ap.add_argument("--optim", default="adamw", choices=["adamw", "adafactor"])
+    ap.add_argument("--amp", action="store_true", help="bf16 autocast (fp32 master weights)")
+    ap.add_argument("--grad_ckpt", action="store_true", help="gradient checkpointing")
+    ap.add_argument("--accum", type=int, default=1, help="gradient accumulation steps")
+    ap.add_argument("--eval_bs", type=int, default=4, help="blocks per eval forward")
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--save_final", default="", help="path to save the trained weights")
+    ap.add_argument("--eval_depths", type=int, default=3,
+                    help="how many loop depths to evaluate (1 = training depth only)")
     ap.add_argument("--max_train_blocks", type=int, default=20000)
     ap.add_argument("--out", default="runs/retrofit2")
     ap.add_argument("--tag", default="run")
     args = ap.parse_args()
 
-    torch.manual_seed(0)
+    torch.manual_seed(args.seed)
     os.makedirs(args.out, exist_ok=True)
     dev = "cuda"
     tok = AutoTokenizer.from_pretrained(args.model)
     model = AutoModelForCausalLM.from_pretrained(args.model, dtype=torch.float32).to(dev)
+    if args.grad_ckpt:
+        model.gradient_checkpointing_enable()
+        model.enable_input_require_grads()
     base = list(model.model.layers)
     nlayers = len(base)
     d = model.config.hidden_size
@@ -135,9 +167,17 @@ def main():
     def passes(n):
         return len(seq(n))
 
+    base_types = getattr(model.config, "layer_types", None)
+
     def set_depth(n):
         model.model.layers = nn.ModuleList(seq(n))
         model.config.num_hidden_layers = len(seq(n))
+        # Qwen3-style models index per-layer attention types by position, so the
+        # repeated block needs its types repeated too or the forward runs out.
+        if base_types:
+            model.config.layer_types = (list(base_types[:s])
+                                        + list(base_types[s:e]) * n
+                                        + list(base_types[e:]))
 
     REC = {"on": False, "stats": {}}
 
@@ -174,12 +214,23 @@ def main():
         param_groups.append({"params": list(gates.parameters()),
                              "lr": args.lr * args.gate_lr_mult,
                              "weight_decay": 0.0})
-    opt = torch.optim.AdamW(param_groups, betas=(0.9, 0.95))
+    if args.optim == "adafactor":
+        from transformers.optimization import Adafactor
+        opt = Adafactor(param_groups, lr=args.lr,
+                        scale_parameter=False, relative_step=False,
+                        warmup_init=False, weight_decay=0.01)
+        opt.clip_threshold = 1.0
+    else:
+        opt = torch.optim.AdamW(param_groups, betas=(0.9, 0.95))
 
+    # the tokenizer differs per model, so it has to be part of the cache key
+    mtag = os.path.basename(os.path.normpath(args.model))
+    stem = f"{mtag}_{os.path.splitext(os.path.basename(args.train))[0]}"
+    vstem = f"{mtag}_{os.path.splitext(os.path.basename(args.valid))[0]}"
     train_ids = load_blocks(args.train, tok, args.block, limit=args.max_train_blocks,
-                            cache=f"{args.out}/cache_train_{args.block}.pt")
+                            cache=f"{args.out}/cache_{stem}_{args.block}.pt")
     valid_ids = load_blocks(args.valid, tok, args.block, limit=args.eval_blocks,
-                            cache=f"{args.out}/cache_valid_{args.block}.pt")
+                            cache=f"{args.out}/cache_{vstem}_{args.block}.pt")
     cur = 1 if args.variant == "control" else args.loops
     print(f"[{args.tag}] layers={nlayers} middle={s}:{e} loops={args.loops} "
           f"passes={passes(cur)} (+{100*(passes(cur)/nlayers-1):.0f}%) "
@@ -189,11 +240,11 @@ def main():
     def evaluate():
         model.eval()
         out = {}
-        for n in [1, 2, 3]:
+        for n in ([1] if args.eval_depths == 1 else [1, 2, 3]):
             set_depth(n)
             losses = []
-            for i in range(0, len(valid_ids), 8):
-                b = valid_ids[i:i + 8].to(dev)
+            for i in range(0, len(valid_ids), args.eval_bs):
+                b = valid_ids[i:i + args.eval_bs].to(dev)
                 logits = model(b).logits
                 losses.append(F.cross_entropy(
                     logits[:, :-1].reshape(-1, logits.size(-1)),
@@ -213,18 +264,27 @@ def main():
     log({"config": vars(args), "passes": passes(args.loops)})
     t0 = time.time()
     run = 0.0
-    gen = torch.Generator().manual_seed(0)
+    gen = torch.Generator().manual_seed(args.seed)
     for step in range(1, args.steps + 1):
-        idx = torch.randint(0, len(train_ids), (args.bs,), generator=gen)
-        b = train_ids[idx].to(dev)
-        logits = model(b).logits
-        loss = F.cross_entropy(logits[:, :-1].reshape(-1, logits.size(-1)),
-                               b[:, 1:].reshape(-1))
+        total_loss = 0.0
+        for _ in range(args.accum):
+            idx = torch.randint(0, len(train_ids), (args.bs,), generator=gen)
+            b = train_ids[idx].to(dev)
+            with torch.autocast("cuda", dtype=torch.bfloat16, enabled=args.amp):
+                logits = model(b).logits
+                loss = F.cross_entropy(logits[:, :-1].float().reshape(-1, logits.size(-1)),
+                                       b[:, 1:].reshape(-1))
+            (loss / args.accum).backward()
+            total_loss += loss.item()
+            del loss, logits, b   # free the graph before the next accumulation
+        if args.optim == "adafactor":
+            opt.step()
+        else:
+            torch.nn.utils.clip_grad_norm_(
+                [p for g in param_groups for p in g["params"]], 1.0)
+            opt.step()
         opt.zero_grad(set_to_none=True)
-        loss.backward()
-        torch.nn.utils.clip_grad_norm_([p for g in param_groups for p in g["params"]], 1.0)
-        opt.step()
-        run += loss.item()
+        run += total_loss / args.accum
         if step % args.eval_every == 0 or step == args.steps:
             ev = evaluate()
             rec = {"step": step, "loss": run / args.eval_every,
@@ -240,10 +300,16 @@ def main():
                 rec["gate"] = {"min": round(min(gv), 4), "max": round(max(gv), 4)}
             run = 0.0
             log(rec)
-            print(f"  step {step:5d} train {rec['loss']:.4f} "
-                  f"n=1 {ev[1]:.4f} n=2 {ev[2]:.4f} n=3 {ev[3]:.4f} "
+            evs = " ".join(f"n={k} {v:.4f}" for k, v in ev.items())
+            print(f"  step {step:5d} train {rec['loss']:.4f} {evs} "
                   f"{rec['min']}min", flush=True)
 
+    if args.save_final:
+        sd = {k: v.detach().cpu() for k, v in model.state_dict().items()}
+        torch.save({"state": sd, "config": vars(args),
+                    "loop_start": args.loop_start, "loop_end": args.loop_end,
+                    "loops": args.loops, "variant": args.variant}, args.save_final)
+        print(f"saved {args.save_final}", flush=True)
     for h in handles:
         h.remove()
     logf.close()

@@ -1,0 +1,7 @@
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:   0%|          | 1/311 [00:00<01:30,  3.44it/s]Loading weights:  24%|██▍       | 76/311 [00:00<00:00, 237.56it/s]Loading weights:  41%|████      | 126/311 [00:00<00:00, 317.94it/s]Loading weights:  58%|█████▊    | 180/311 [00:00<00:00, 385.59it/s]Loading weights:  75%|███████▍  | 233/311 [00:00<00:00, 416.86it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 383.93it/s]
+[q3_control_s1] layers=28 middle=10:20 loops=2 passes=28 (+0%) gates=off
+  step  1000 train 1.5361 n=1 1.1883 n=2 1.2560 n=3 1.3872 13.45min
+  step  2000 train 1.4086 n=1 1.1266 n=2 1.1841 n=3 1.3029 27.06min
+  step  3000 train 1.3637 n=1 1.1018 n=2 1.1555 n=3 1.2727 40.66min
+  step  4000 train 1.3207 n=1 1.0781 n=2 1.1407 n=3 1.2640 54.27min
+  step  5000 train 1.2963 n=1 1.0617 n=2 1.1139 n=3 1.2269 67.85min

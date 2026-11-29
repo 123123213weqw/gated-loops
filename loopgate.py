@@ -479,8 +479,10 @@ def main():
         batch_rng = pyrandom.Random(step * 1000003 + args.seed)
         hmax = args.hops_max_train
         if args.hops_schedule:
+            # one curriculum phase per hop count, equal length
             frac = step / args.steps
-            hmax = 1 if frac < 0.3 else (2 if frac < 0.6 else args.hops_max_train)
+            hmax = min(args.hops_max_train,
+                       1 + int(frac * args.hops_max_train))
         hops = [batch_rng.randrange(1, hmax + 1) for _ in range(args.bs)]
         X, Y, _ = batch(tasks, args.bs, device, batch_rng, hops=hops)
         if args.fixed_L > 0:

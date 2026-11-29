@@ -11,7 +11,7 @@ SKIP="$BASE --variant loop_gated --skip --rot_bias 1.0 --gate_lr_mult 10 --gate_
 
 run() {
   gpu=$1; tag=$2; shift 2
-  CUDA_VISIBLE_DEVICES=$gpu "$P" -u loopgate.py --tag "$tag" "$@" \
+  CUDA_VISIBLE_DEVICES=$gpu "$P" -u loopgate.py --tag "$tag" --out "$OUT" "$@" \
     > "$OUT/$tag.log" 2>&1
   echo "DONE $tag $(date +%H:%M:%S)" >> "$OUT/queue13.status"
 }

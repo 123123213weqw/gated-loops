@@ -8,7 +8,7 @@ export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 
 until grep -q "ALL DONE" "$OUT/queue.status" 2>/dev/null; do sleep 20; done
 
-CUDA_VISIBLE_DEVICES=0 "$P" -u retrofit2.py --tag r2_control_4k --variant control \
+CUDA_VISIBLE_DEVICES=0 "$P" -u retrofit2.py --tag r2_control_4k --out "$OUT" --variant control \
   --steps 4000 --eval_every 1000 --bs 8 --block 512 --lr 1e-4 --eval_blocks 64 \
   > "$OUT/r2_control_4k.log" 2>&1
 echo "DONE r2_control_4k $(date +%H:%M:%S)" >> "$OUT/queue.status"

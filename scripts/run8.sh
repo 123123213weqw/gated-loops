@@ -11,7 +11,7 @@ COMMON="--steps 6000 --eval_every 500 --bs 256 --tasks copy,ptr --aux_mode last 
 
 run() {
   gpu=$1; tag=$2; shift 2
-  CUDA_VISIBLE_DEVICES=$gpu "$P" -u loopgate.py --tag "$tag" $COMMON "$@" \
+  CUDA_VISIBLE_DEVICES=$gpu "$P" -u loopgate.py --tag "$tag" --out "$OUT" $COMMON "$@" \
     > "$OUT/$tag.log" 2>&1
   echo "DONE $tag $(date +%H:%M:%S)" >> "$OUT/queue8.status"
 }
