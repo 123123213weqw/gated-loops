@@ -1,0 +1,7 @@
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights:  10%|█         | 22/218 [00:00<00:00, 206.04it/s]Loading weights:  33%|███▎      | 73/218 [00:00<00:00, 379.93it/s]Loading weights:  55%|█████▍    | 119/218 [00:00<00:00, 413.01it/s]Loading weights:  76%|███████▌  | 166/218 [00:00<00:00, 433.48it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 430.07it/s]
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (95270 > 8192). Running this sequence through the model will result in indexing errors
+[sm_dense] layers=24 middle=11:21 loops=2 passes=24 (+0%) gates=off
+  step     3 train 1.5755 n=1 1.3660 0.24min
+[transformers] `use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
+  step     6 train 1.5210 n=1 1.2632 0.49min
+[sm_dense] done

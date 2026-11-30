@@ -154,6 +154,7 @@ def main():
     # stable-correct / unstable / stable-wrong. Only the middle group can be
     # rescued by more compute.
     per_task = {i: 0 for i in range(len(items))}
+    n_trunc = 0
     for rnd in range(args.samples):
         comps = []
         for i in range(0, len(prompts), args.bs):
@@ -164,6 +165,9 @@ def main():
                                  do_sample=args.samples > 1,
                                  temperature=args.temperature if args.samples > 1 else 1.0,
                                  top_p=0.95, pad_token_id=tok.pad_token_id)
+            new = out[:, enc["input_ids"].shape[1]:]
+            done = (new == tok.pad_token_id).any(1) | (new == tok.eos_token_id).any(1)
+            n_trunc += int((~done).sum())      # hit the token cap without finishing
             for j in range(out.size(0)):
                 txt = tok.decode(out[j, enc["input_ids"].shape[1]:],
                                  skip_special_tokens=True)
@@ -182,7 +186,7 @@ def main():
     stable_ok = [i for i, c in per_task.items() if c == k]
     unstable = [i for i, c in per_task.items() if 0 < c < k]
     stable_bad = [i for i, c in per_task.items() if c == 0]
-    rec = {"tag": args.tag, "bench": args.bench, "samples": k,
+    rec = {"tag": args.tag, "bench": args.bench, "samples": k, "truncated": n_trunc,
            "n": len(items), "pass@1": round(sum(per_task.values()) / (k * len(items)), 4),
            "stable_correct": len(stable_ok), "unstable": len(unstable),
            "stable_wrong": len(stable_bad),

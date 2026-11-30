@@ -1,0 +1,5 @@
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights:   2%|▏         | 5/218 [00:00<00:10, 20.98it/s]Loading weights:  33%|███▎      | 72/218 [00:00<00:00, 261.43it/s]Loading weights:  51%|█████▏    | 112/218 [00:00<00:00, 280.77it/s]Loading weights:  68%|██████▊   | 148/218 [00:00<00:00, 294.58it/s]Loading weights:  84%|████████▍ | 183/218 [00:00<00:00, 310.10it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 282.00it/s]
+[r8_dense_s0] layers=24 middle=11:21 loops=2 passes=24 (+0%) gates=off
+  step   250 train 1.3856 n=1 1.0982 3.27min
+[transformers] `use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
+  step   500 train 1.2837 n=1 1.0696 7.17min

@@ -1,0 +1,8 @@
+[v_plain24_s0] params=18.97M variant=plain
+  step  2000 loss 0.525 copy 1.000 sum 0.115 ptr(h1,4,8) 1.000/0.094/0.010 2.35min
+  step  4000 loss 0.000 copy 1.000 sum 0.073 ptr(h1,4,8) 1.000/0.021/0.000 4.71min
+  step  6000 loss 0.002 copy 1.000 sum 0.083 ptr(h1,4,8) 1.000/0.052/0.000 7.01min
+  step  8000 loss 0.530 copy 1.000 sum 0.062 ptr(h1,4,8) 1.000/0.135/0.000 9.3min
+  step 10000 loss 0.256 copy 1.000 sum 0.094 ptr(h1,4,8) 1.000/0.167/0.042 11.62min
+  step 12000 loss 0.001 copy 1.000 sum 0.062 ptr(h1,4,8) 1.000/0.135/0.052 13.96min
+  step 14000 loss 0.311 copy 1.000 sum 0.083 ptr(h1,4,8) 1.000/0.083/0.000 16.26min

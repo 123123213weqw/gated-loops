@@ -1,0 +1,39 @@
+[t24_p00] params=3.23M variant=loop_gated
+  step  1000 loss 1.072 copy 1.000 sum 0.073 ptr(h1,4,8) 1.000/0.010/0.000 1.67min
+  step  2000 loss 0.001 copy 1.000 sum 0.115 ptr(h1,4,8) 1.000/0.000/0.000 3.19min
+  step  3000 loss 0.000 copy 1.000 sum 0.146 ptr(h1,4,8) 1.000/0.000/0.000 4.71min
+  step  4000 loss 0.000 copy 1.000 sum 0.135 ptr(h1,4,8) 1.000/0.000/0.000 6.24min
+  step  5000 loss 0.000 copy 1.000 sum 0.135 ptr(h1,4,8) 1.000/0.000/0.000 7.76min
+  step  6000 loss 0.013 copy 0.990 sum 0.104 ptr(h1,4,8) 1.000/0.000/0.000 9.28min
+  step  7000 loss 0.573 copy 1.000 sum 0.125 ptr(h1,4,8) 1.000/0.062/0.021 10.81min
+  step  8000 loss 0.521 copy 1.000 sum 0.062 ptr(h1,4,8) 1.000/0.104/0.010 12.34min
+  step  9000 loss 0.507 copy 1.000 sum 0.062 ptr(h1,4,8) 1.000/0.021/0.010 13.85min
+  step 10000 loss 0.501 copy 1.000 sum 0.104 ptr(h1,4,8) 1.000/0.073/0.021 15.39min
+  step 11000 loss 0.492 copy 1.000 sum 0.135 ptr(h1,4,8) 0.990/0.052/0.021 16.92min
+  step 12000 loss 0.265 copy 1.000 sum 0.094 ptr(h1,4,8) 0.958/0.021/0.042 18.45min
+  step 13000 loss 0.489 copy 1.000 sum 0.115 ptr(h1,4,8) 0.979/0.031/0.010 19.98min
+  step 14000 loss 0.447 copy 1.000 sum 0.125 ptr(h1,4,8) 0.990/0.062/0.000 21.51min
+  step 15000 loss 0.391 copy 1.000 sum 0.094 ptr(h1,4,8) 0.750/0.052/0.010 23.04min
+  step 16000 loss 0.336 copy 1.000 sum 0.135 ptr(h1,4,8) 0.771/0.083/0.010 24.57min
+  step 17000 loss 0.327 copy 1.000 sum 0.115 ptr(h1,4,8) 0.635/0.104/0.000 26.09min
+  step 18000 loss 0.309 copy 1.000 sum 0.135 ptr(h1,4,8) 0.458/0.062/0.000 27.62min
+  step 19000 loss 0.337 copy 1.000 sum 0.146 ptr(h1,4,8) 0.198/0.188/0.073 29.14min
+  step 20000 loss 0.266 copy 1.000 sum 0.146 ptr(h1,4,8) 0.146/0.115/0.010 30.65min
+  step 21000 loss 0.260 copy 1.000 sum 0.156 ptr(h1,4,8) 0.135/0.156/0.010 32.17min
+  step 22000 loss 0.255 copy 1.000 sum 0.125 ptr(h1,4,8) 0.250/0.177/0.010 33.69min
+  step 23000 loss 0.251 copy 1.000 sum 0.115 ptr(h1,4,8) 0.250/0.208/0.021 35.21min
+  step 24000 loss 0.248 copy 1.000 sum 0.115 ptr(h1,4,8) 0.323/0.208/0.042 36.73min
+Traceback (most recent call last):
+  File "/data/wangyue/code/loopgate/loopgate.py", line 537, in <module>
+    main()
+  File "/data/wangyue/code/loopgate/loopgate.py", line 530, in main
+    torch.save({"cfg": vars(args), "state": net.state_dict()},
+  File "/data/wangyue/venvs/vllm/lib/python3.12/site-packages/torch/serialization.py", line 1002, in save
+    with _open_zipfile_writer(f) as opened_zipfile:
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wangyue/venvs/vllm/lib/python3.12/site-packages/torch/serialization.py", line 864, in _open_zipfile_writer
+    return container(name_or_buffer)  # type: ignore[arg-type]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/wangyue/venvs/vllm/lib/python3.12/site-packages/torch/serialization.py", line 828, in __init__
+    torch._C.PyTorchFileWriter(
+RuntimeError: Parent directory runs/loopgate does not exist.

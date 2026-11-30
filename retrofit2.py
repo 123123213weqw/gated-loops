@@ -136,6 +136,9 @@ def main():
                     help="duplicate the looped block instead of sharing weights")
     ap.add_argument("--loops_random", default="",
                     help="comma list of loop counts to sample per step, e.g. 1,2,3")
+    ap.add_argument("--sched", default="const", choices=["const", "cosine"])
+    ap.add_argument("--warmup", type=int, default=100)
+    ap.add_argument("--min_lr_ratio", type=float, default=0.1)
     ap.add_argument("--save_final", default="", help="path to save the trained weights")
     ap.add_argument("--eval_depths", type=int, default=3,
                     help="how many loop depths to evaluate (1 = training depth only)")
@@ -238,6 +241,15 @@ def main():
         opt.clip_threshold = 1.0
     else:
         opt = torch.optim.AdamW(param_groups, betas=(0.9, 0.95))
+    sched = None
+    if args.sched == "cosine":
+        def lr_lambda(st):
+            if st < args.warmup:
+                return (st + 1) / args.warmup
+            p = (st - args.warmup) / max(1, args.steps - args.warmup)
+            return args.min_lr_ratio + (1 - args.min_lr_ratio) * 0.5 * (
+                1 + math.cos(math.pi * p))
+        sched = torch.optim.lr_scheduler.LambdaLR(opt, lr_lambda)
 
     # the tokenizer differs per model, so it has to be part of the cache key
     mtag = os.path.basename(os.path.normpath(args.model))
@@ -256,16 +268,23 @@ def main():
     def evaluate():
         model.eval()
         out = {}
-        for n in ([1] if args.eval_depths == 1 else [1, 2, 3]):
+        if args.eval_depths == 0:        # the depth this run trains at
+            ns = [1 if args.variant == "control" else args.loops]
+        elif args.eval_depths == 1:
+            ns = [1]
+        else:
+            ns = [1, 2, 3]
+        for n in ns:
             set_depth(n)
-            losses = []
+            per = []
             for i in range(0, len(valid_ids), args.eval_bs):
                 b = valid_ids[i:i + args.eval_bs].to(dev)
                 logits = model(b).logits
-                losses.append(F.cross_entropy(
+                per += F.cross_entropy(
                     logits[:, :-1].reshape(-1, logits.size(-1)),
-                    b[:, 1:].reshape(-1)).item())
-            out[n] = sum(losses) / len(losses)
+                    b[:, 1:].reshape(-1), reduction="none"
+                ).view(b.size(0), -1).mean(1).tolist()
+            out[n] = per                 # per-block, for paired comparisons
         set_depth(1 if args.variant == "control" else args.loops)
         model.train()
         return out
@@ -304,13 +323,16 @@ def main():
             torch.nn.utils.clip_grad_norm_(
                 [p for g in param_groups for p in g["params"]], 1.0)
             opt.step()
+        if sched is not None:
+            sched.step()
         opt.zero_grad(set_to_none=True)
         run += total_loss / args.accum
         if step % args.eval_every == 0 or step == args.steps:
             ev = evaluate()
             rec = {"step": step, "loss": run / args.eval_every,
                    "min": round((time.time() - t0) / 60, 2),
-                   "val": {f"n{k}": round(v, 4) for k, v in ev.items()}}
+                   "val": {f"n{k}": round(sum(v) / len(v), 4) for k, v in ev.items()},
+                   "blocks": {f"n{k}": [round(x, 4) for x in v] for k, v in ev.items()}}
             if gated:
                 REC["stats"] = {}
                 REC["on"] = True
@@ -321,11 +343,13 @@ def main():
                 rec["gate"] = {"min": round(min(gv), 4), "max": round(max(gv), 4)}
             run = 0.0
             log(rec)
-            evs = " ".join(f"n={k} {v:.4f}" for k, v in ev.items())
+            evs = " ".join(f"n={k} {sum(v) / len(v):.4f}" for k, v in ev.items())
             print(f"  step {step:5d} train {rec['loss']:.4f} {evs} "
                   f"{rec['min']}min", flush=True)
 
     if args.save_final:
+        if not args.unshare:
+            set_depth(1)   # store the base layout (see scripts/canonicalize.py)
         sd = {k: v.detach().cpu() for k, v in model.state_dict().items()}
         torch.save({"state": sd, "config": vars(args),
                     "loop_start": args.loop_start, "loop_end": args.loop_end,

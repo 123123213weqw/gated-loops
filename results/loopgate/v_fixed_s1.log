@@ -1,0 +1,9 @@
+[v_fixed_s1] params=3.19M variant=loop_fixed
+  step  2000 loss 0.634 copy 1.000 sum 0.062 ptr(h1,4,8) 0.990/0.010/0.021 2.12min
+  step  4000 loss 0.002 copy 1.000 sum 0.083 ptr(h1,4,8) 1.000/0.000/0.000 4.29min
+  step  6000 loss 0.002 copy 1.000 sum 0.073 ptr(h1,4,8) 1.000/0.000/0.000 6.39min
+  step  8000 loss 0.531 copy 1.000 sum 0.042 ptr(h1,4,8) 1.000/0.188/0.000 8.5min
+  step 10000 loss 0.333 copy 1.000 sum 0.115 ptr(h1,4,8) 1.000/0.135/0.052 10.64min
+  step 12000 loss 0.003 copy 1.000 sum 0.115 ptr(h1,4,8) 1.000/0.125/0.031 12.77min
+  step 14000 loss 0.106 copy 1.000 sum 0.094 ptr(h1,4,8) 1.000/0.094/0.000 14.93min
+  step 16000 loss 0.001 copy 1.000 sum 0.094 ptr(h1,4,8) 1.000/0.062/0.010 17.06min
