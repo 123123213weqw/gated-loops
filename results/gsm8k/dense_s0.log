@@ -1,14 +1,23 @@
-Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:   0%|          | 1/311 [00:00<01:11,  4.32it/s]Loading weights:  33%|███▎      | 103/311 [00:00<00:00, 390.91it/s]Loading weights:  58%|█████▊    | 180/311 [00:00<00:00, 517.92it/s]Loading weights:  82%|████████▏ | 255/311 [00:00<00:00, 594.56it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 509.79it/s]
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:   0%|          | 1/311 [00:00<01:03,  4.85it/s]Loading weights:  37%|███▋      | 114/311 [00:00<00:00, 446.59it/s]Loading weights:  61%|██████▏   | 191/311 [00:00<00:00, 540.43it/s]Loading weights:  86%|████████▌ | 266/311 [00:00<00:00, 604.01it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 532.60it/s]
 [dense_s0] 7473 examples, median len 182, passes 28
-  step  100 loss 0.8216 0.6min
-  step  200 loss 0.7384 1.1min
-  step  300 loss 0.7448 1.7min
-  step  400 loss 0.7216 2.2min
-  step  500 loss 0.7284 2.8min
-  step  600 loss 0.7039 3.3min
-  step  700 loss 0.7745 3.8min
-  step  800 loss 0.6903 4.4min
-  step  900 loss 0.6666 5.0min
-  step 1000 loss 0.6589 5.5min
+  step  100 loss 0.7956 0.6min
+  step  200 loss 0.7811 1.1min
+  step  300 loss 0.7457 1.6min
+  step  400 loss 0.7207 2.2min
+  step  500 loss 0.7237 2.7min
+  step  600 loss 0.7013 3.3min
+  step  700 loss 0.7272 3.8min
+  step  800 loss 0.6886 4.3min
+  step  900 loss 0.6648 4.9min
+  step 1000 loss 0.6649 5.5min
 [dense_s0] saved /data/wangyue/runs/gsm8k/dense_s0.pt
-Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 8714.43it/s]
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 9152.86it/s]
+    [L=1] 12/200 acc 0.083 tok 115
+    [L=1] 24/200 acc 0.083 tok 126
+    [L=1] 36/200 acc 0.083 tok 116
+    [L=1] 48/200 acc 0.125 tok 124
+    [L=1] 60/200 acc 0.150 tok 126
+    [L=1] 72/200 acc 0.153 tok 132
+    [L=1] 84/200 acc 0.143 tok 129
+    [L=1] 96/200 acc 0.156 tok 131
+    [L=1] 108/200 acc 0.157 tok 138

@@ -1,1 +1,6 @@
-{"tag": "smoke_gsm", "variant": "dense", "n": 4, "acc": 0.25, "mean_new_tokens": 512.0, "passes": 28}
+{"tag": "zeroshot", "variant": "dense", "n": 200, "loops": 1, "passes": 28, "acc": 0.145, "mean_new_tokens": 384.0}
+{"tag": "loop_s0d1", "variant": "loop", "n": 100, "loops": 1, "passes": 28, "acc": 0.16, "mean_new_tokens": 384.0}
+{"tag": "loop_s0", "variant": "loop", "n": 200, "loops": 2, "passes": 38, "acc": 0.15, "mean_new_tokens": 134.7}
+{"tag": "gate_s0", "variant": "gate", "n": 200, "loops": 2, "passes": 38, "acc": 0.12, "mean_new_tokens": 152.9}
+{"tag": "loop_d3", "variant": "loop", "n": 100, "loops": 3, "passes": 48, "acc": 0.03, "mean_new_tokens": 384.0}
+{"tag": "loop_d1", "variant": "loop", "n": 100, "loops": 1, "passes": 28, "acc": 0.16, "mean_new_tokens": 384.0}

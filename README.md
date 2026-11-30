@@ -97,7 +97,7 @@ proportionally more steps).
 |---|---|---|---|---|
 | SmolLM-135M | wikitext-103 | **2.311** | 2.338 | 2.339 |
 | SmolLM2-1.7B | TinyStories 10x | **0.9444** | 0.9784 | 0.9779 |
-| Qwen3-1.7B (2 seeds) | TinyStories 10x | **1.0758** | 1.1050 | 1.1078 |
+| Qwen3-1.7B (2 seeds) | TinyStories 10x | **1.0237** | 1.0598 | 1.0652 |
 
 Validation loss, lower is better, at matched training FLOPs. The Qwen3 numbers
 are means over two seeds; the seed spread is 0.005-0.011 and the loop's deficit
@@ -132,23 +132,61 @@ Two observations that shaped the study:
 
 **Shown.** Looping supplies serial depth that width cannot (synthetic, 1-4 hops).
 Scale gates on the residual are a dead end. Rotation gates and straight-through
-halting are learnable and can remove compute. On next-token-prediction
-fine-tuning, the loop loses at matched FLOPs on every model and corpus tried.
+halting are learnable and can remove compute. On next-token prediction over two
+corpora the loop loses at matched FLOPs on every model tried (135M, 1.7B
+SmolLM2, 1.7B Qwen3, two seeds). On GSM8K with a thinking model it neither
+raises accuracy nor shortens the trace, and a looped checkpoint does not work at
+depths other than the one it was trained at.
 
-**Not shown.** That looping is useless for the case it was designed for. All of
-the LM results above are on tasks with no serial structure: a token is
-predictable from its context without iterating. GLM-5.4's claim is about
-thinking models, where the loop replaces part of an explicit chain of thought.
-Measuring that regime came last, which is why the negative results here do not
-contradict it.
+**Not shown.** That the loop cannot pay at a scale where there is real reasoning
+to compress. The negative results here are all at 135M-1.7B, on tasks either
+without serial structure (language modelling) or near the accuracy floor
+(GSM8K at 15%). GLM-5.4 reports its gain from a 30B ablation with the same
+middle-block loop; nothing in this repository contradicts that, and the
+mechanism result in finding 1 is consistent with it.
 
-## GSM8K: the test that actually exercises the claim
+**What a decisive test would need.** A model large enough that a reasoning task
+sits well above its floor (>7B, >50% accuracy), a loop that spans enough layers
+to matter, and enough compute to train it properly. That is out of reach of the
+two machines used here.
 
-`gsm8k.py` fine-tunes Qwen3-1.7B (which has a thinking mode) on GSM8K and scores
-generated answers, plus the number of tokens emitted. Dense, looped and gated
-runs are matched on FLOPs, and looped runs are evaluated at several depths.
-Results land in `results/gsm8k/results.jsonl`; this section will be rewritten
-when they are in.
+## 9. GSM8K: the thinking-model test
+
+Qwen3-1.7B has a thinking mode, so this is the regime the loop was designed for:
+a task where a chain of reasoning has to happen before the answer. Fine-tuned on
+GSM8K train, scored on 200 test problems by exact final number, at matched FLOPs
+(dense 1000 steps x 28 passes, looped/gated 737 steps x 38 passes).
+
+| run | accuracy | tokens generated |
+|---|---|---|
+| pretrained, no fine-tuning | 0.145 | **384 (never stops)** |
+| dense fine-tune | **0.156** | **131** |
+| middle block looped | 0.150 | 135 |
+| looped + GLM-style gate | 0.120 | 153 |
+
+Three things to read here.
+
+**Fine-tuning mostly teaches the model to stop.** Zero-shot it writes until the
+384-token cap; after fine-tuning it answers in 131 tokens at the same accuracy.
+That is where the "shorter traces" effect lives, and it comes from supervision,
+not from looping.
+
+**The loop does not shorten traces.** 135 tokens against 131, and the gated
+variant is worse on both axes (0.120, 153 tokens). GLM-5.4's claim is that the
+loop replaces part of the chain of thought; here it does not.
+
+**Elastic depth fails.** The same looped checkpoint, scored at other depths:
+`L=1` gives 0.16 but never terminates (384 tokens), `L=3` collapses to 0.03. A
+looped model works at its trained depth and nowhere else, which matches the
+depth-specialisation seen in finding 7.
+
+Caveats, because they matter for how much this can carry: 200 problems at 15%
+accuracy has a standard error of 2.5 points, so the 0.006 gap between dense and
+looped is noise and the 0.036 drop for the gate is barely one standard error.
+The real content is the token counts and the depth-specialisation, not the
+accuracy deltas. And 1.7B is small enough that GSM8K sits near the floor;
+nothing here rules out a loop paying at 30B, where there is more reasoning to
+compress.
 
 ## Retractions
 

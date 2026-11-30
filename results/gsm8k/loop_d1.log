@@ -1,0 +1,11 @@
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 8582.84it/s]
+    [L=1] 12/100 acc 0.333 tok 384
+    [L=1] 24/100 acc 0.250 tok 384
+    [L=1] 36/100 acc 0.222 tok 384
+    [L=1] 48/100 acc 0.188 tok 384
+    [L=1] 60/100 acc 0.167 tok 384
+    [L=1] 72/100 acc 0.153 tok 384
+    [L=1] 84/100 acc 0.167 tok 384
+    [L=1] 96/100 acc 0.156 tok 384
+    [L=1] 100/100 acc 0.160 tok 384
+{"tag": "loop_d1", "variant": "loop", "n": 100, "loops": 1, "passes": 28, "acc": 0.16, "mean_new_tokens": 384.0}

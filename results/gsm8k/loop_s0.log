@@ -1,0 +1,29 @@
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:   0%|          | 1/311 [00:00<01:19,  3.91it/s]Loading weights:  43%|████▎     | 134/311 [00:00<00:00, 479.43it/s]Loading weights:  68%|██████▊   | 213/311 [00:00<00:00, 574.73it/s]Loading weights:  93%|█████████▎| 290/311 [00:00<00:00, 632.41it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 536.44it/s]
+[loop_s0] 7473 examples, median len 182, passes 38
+  step  100 loss 0.8147 0.6min
+  step  200 loss 0.7788 1.3min
+  step  300 loss 0.7632 1.9min
+  step  400 loss 0.7256 2.5min
+  step  500 loss 0.7341 3.2min
+  step  600 loss 0.7063 3.8min
+  step  700 loss 0.7318 4.4min
+[loop_s0] saved /data/wangyue/runs/gsm8k/loop_s0.pt
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 8447.50it/s]
+    [L=2] 12/200 acc 0.000 tok 141
+    [L=2] 24/200 acc 0.042 tok 166
+    [L=2] 36/200 acc 0.083 tok 160
+    [L=2] 48/200 acc 0.104 tok 149
+    [L=2] 60/200 acc 0.100 tok 144
+    [L=2] 72/200 acc 0.097 tok 137
+    [L=2] 84/200 acc 0.095 tok 134
+    [L=2] 96/200 acc 0.104 tok 135
+    [L=2] 108/200 acc 0.111 tok 137
+    [L=2] 120/200 acc 0.125 tok 137
+    [L=2] 132/200 acc 0.136 tok 137
+    [L=2] 144/200 acc 0.146 tok 133
+    [L=2] 156/200 acc 0.135 tok 136
+    [L=2] 168/200 acc 0.131 tok 138
+    [L=2] 180/200 acc 0.133 tok 137
+    [L=2] 192/200 acc 0.151 tok 135
+    [L=2] 200/200 acc 0.150 tok 135
+{"tag": "loop_s0", "variant": "loop", "n": 200, "loops": 2, "passes": 38, "acc": 0.15, "mean_new_tokens": 134.7}

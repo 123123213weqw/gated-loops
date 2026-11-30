@@ -1,0 +1,29 @@
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:   0%|          | 1/311 [00:00<01:02,  4.96it/s]Loading weights:  44%|████▎     | 136/311 [00:00<00:00, 559.01it/s]Loading weights:  69%|██████▉   | 215/311 [00:00<00:00, 630.40it/s]Loading weights:  96%|█████████▌| 298/311 [00:00<00:00, 684.60it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 594.14it/s]
+[gate_s0] 7473 examples, median len 182, passes 38
+  step  100 loss 0.8119 0.6min
+  step  200 loss 0.7655 1.3min
+  step  300 loss 0.7522 1.9min
+  step  400 loss 0.7580 2.6min
+  step  500 loss 0.7362 3.3min
+  step  600 loss 0.7042 3.9min
+  step  700 loss 0.7297 4.6min
+[gate_s0] saved /data/wangyue/runs/gsm8k/gate_s0.pt
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 8936.09it/s]
+    [L=2] 12/200 acc 0.167 tok 174
+    [L=2] 24/200 acc 0.083 tok 186
+    [L=2] 36/200 acc 0.111 tok 172
+    [L=2] 48/200 acc 0.125 tok 164
+    [L=2] 60/200 acc 0.133 tok 164
+    [L=2] 72/200 acc 0.111 tok 157
+    [L=2] 84/200 acc 0.131 tok 153
+    [L=2] 96/200 acc 0.125 tok 155
+    [L=2] 108/200 acc 0.120 tok 153
+    [L=2] 120/200 acc 0.117 tok 152
+    [L=2] 132/200 acc 0.129 tok 150
+    [L=2] 144/200 acc 0.125 tok 145
+    [L=2] 156/200 acc 0.115 tok 153
+    [L=2] 168/200 acc 0.113 tok 152
+    [L=2] 180/200 acc 0.106 tok 152
+    [L=2] 192/200 acc 0.109 tok 152
+    [L=2] 200/200 acc 0.120 tok 153
+{"tag": "gate_s0", "variant": "gate", "n": 200, "loops": 2, "passes": 38, "acc": 0.12, "mean_new_tokens": 152.9}

@@ -1,0 +1,55 @@
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 9635.95it/s]
+Traceback (most recent call last):
+  File "/data/wangyue/code/loopgate/gsm8k.py", line 262, in <module>
+    main()
+  File "/data/wangyue/code/loopgate/gsm8k.py", line 255, in main
+    evaluate(args, dev)
+  File "/data/wangyue/code/loopgate/gsm8k.py", line 210, in evaluate
+    acc, mtok = run_eval(model, tok, data, args, dev,
+  File "/home/wangyue/.local/lib/python3.10/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+  File "/data/wangyue/code/loopgate/gsm8k.py", line 173, in run_eval
+    out = model.generate(**enc, max_new_tokens=args.max_new_tokens,
+  File "/home/wangyue/.local/lib/python3.10/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+  File "/home/wangyue/.local/lib/python3.10/site-packages/transformers/generation/utils.py", line 2989, in generate
+    result = decoding_method(
+  File "/home/wangyue/.local/lib/python3.10/site-packages/transformers/generation/utils.py", line 3189, in _sample
+    outputs = self._prefill(
+  File "/home/wangyue/.local/lib/python3.10/site-packages/transformers/generation/utils.py", line 4300, in _prefill
+    return self(**model_inputs, return_dict=True)
+  File "/home/wangyue/.local/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/wangyue/.local/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/wangyue/.local/lib/python3.10/site-packages/transformers/utils/generic.py", line 943, in wrapper
+    output = func(self, *args, **kwargs)
+  File "/home/wangyue/.local/lib/python3.10/site-packages/transformers/models/qwen3/modeling_qwen3.py", line 469, in forward
+    outputs: BaseModelOutputWithPast = self.model(
+  File "/home/wangyue/.local/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/wangyue/.local/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/wangyue/.local/lib/python3.10/site-packages/transformers/utils/generic.py", line 1081, in wrapper
+    output = func(self, *args, **kwargs)
+  File "/home/wangyue/.local/lib/python3.10/site-packages/transformers/utils/output_capturing.py", line 287, in wrapper
+    outputs = func(self, *args, **kwargs)
+  File "/home/wangyue/.local/lib/python3.10/site-packages/transformers/models/qwen3/modeling_qwen3.py", line 405, in forward
+    hidden_states = decoder_layer(
+  File "/home/wangyue/.local/lib/python3.10/site-packages/transformers/modeling_layers.py", line 111, in __call__
+    return super().__call__(*args, **kwargs)
+  File "/home/wangyue/.local/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/wangyue/.local/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/wangyue/.local/lib/python3.10/site-packages/transformers/models/qwen3/modeling_qwen3.py", line 299, in forward
+    hidden_states, _ = self.self_attn(
+  File "/home/wangyue/.local/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/wangyue/.local/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/wangyue/.local/lib/python3.10/site-packages/transformers/models/qwen3/modeling_qwen3.py", line 258, in forward
+    attn_output, attn_weights = attention_interface(
+  File "/home/wangyue/.local/lib/python3.10/site-packages/transformers/integrations/sdpa_attention.py", line 170, in sdpa_attention_forward
+    attn_output = torch.nn.functional.scaled_dot_product_attention(
+RuntimeError: The expanded size of the tensor (238) must match the existing size (119) at non-singleton dimension 3.  Target sizes: [12, 16, 119, 238].  Tensor sizes: [12, 1, 119, 119]

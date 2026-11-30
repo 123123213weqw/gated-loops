@@ -1,0 +1,19 @@
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 9950.71it/s]
+    [L=1] 12/200 acc 0.333 tok 384
+    [L=1] 24/200 acc 0.250 tok 384
+    [L=1] 36/200 acc 0.222 tok 384
+    [L=1] 48/200 acc 0.188 tok 384
+    [L=1] 60/200 acc 0.167 tok 384
+    [L=1] 72/200 acc 0.153 tok 384
+    [L=1] 84/200 acc 0.167 tok 384
+    [L=1] 96/200 acc 0.156 tok 384
+    [L=1] 108/200 acc 0.157 tok 384
+    [L=1] 120/200 acc 0.150 tok 384
+    [L=1] 132/200 acc 0.144 tok 384
+    [L=1] 144/200 acc 0.153 tok 384
+    [L=1] 156/200 acc 0.154 tok 384
+    [L=1] 168/200 acc 0.155 tok 384
+    [L=1] 180/200 acc 0.150 tok 384
+    [L=1] 192/200 acc 0.151 tok 384
+    [L=1] 200/200 acc 0.145 tok 384
+{"tag": "zeroshot", "variant": "dense", "n": 200, "loops": 1, "passes": 28, "acc": 0.145, "mean_new_tokens": 384.0}

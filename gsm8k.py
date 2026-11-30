@@ -53,10 +53,12 @@ class ScaleGate(torch.nn.Module):
         return torch.sigmoid(self.proj(self.ln(h)))
 
 
-def attach_gates(model, loop_start, loop_end, bias=4.0):
+def attach_gates(model, loop_start, loop_end, bias=4.0, dtype=None):
     """register write-back gates on the looped block; returns (module, handles)"""
     d = model.config.hidden_size
-    gates = ScaleGate(d, bias).to(next(model.parameters()).device)
+    ref = next(model.parameters())
+    gates = ScaleGate(d, bias).to(device=ref.device,
+                                  dtype=dtype or ref.dtype)
     handles = []
     for i, layer in enumerate(model.model.layers[loop_start:loop_end]):
         def hook(mod, inp, out, _i=i):
@@ -90,7 +92,14 @@ def chat(tok, question, answer=None, thinking=True):
     if answer is None:
         return tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True,
                                        enable_thinking=thinking)
-    msgs.append({"role": "assistant", "content": answer})
+    # Qwen3 expects the reasoning inside <think> tags. GSM8K answers carry the
+    # chain of thought untagged, so put it inside the tags or the model learns
+    # to emit an empty think block and stops reasoning altogether.
+    content = answer
+    if thinking and "####" in answer:
+        cot, final = answer.rsplit("####", 1)
+        content = f"<think>\n{cot.strip()}\n</think>\n\n#### {final.strip()}"
+    msgs.append({"role": "assistant", "content": content})
     return tok.apply_chat_template(msgs, tokenize=False, enable_thinking=thinking)
 
 
@@ -152,21 +161,34 @@ def train(args, dev):
 
 @torch.no_grad()
 def run_eval(model, tok, data, args, dev, depth_label, loops):
-    """generate on the test set and score the final number"""
+    """batched generation; left padding so every sequence ends at the answer"""
+    old_side = tok.padding_side
+    tok.padding_side = "left"
+    if tok.pad_token_id is None:
+        tok.pad_token = tok.eos_token
     correct, ntokens = 0, 0
-    for i, (q, _, gold) in enumerate(data):
-        prompt = chat(tok, q, None, args.thinking)
-        ids = tok(prompt, return_tensors="pt").input_ids.to(dev)
-        out = model.generate(ids, max_new_tokens=args.max_new_tokens,
-                             do_sample=False, pad_token_id=tok.pad_token_id or 0)
-        text = tok.decode(out[0, ids.size(1):], skip_special_tokens=True)
-        ntokens += out.size(1) - ids.size(1)
-        nums = NUM.findall(text.split("\\boxed")[-1]) or NUM.findall(text)
-        pred = nums[-1].replace(",", "").rstrip(".") if nums else ""
-        correct += int(pred == gold)
-        if (i + 1) % 50 == 0:
-            print(f"    [{depth_label}] {i+1}/{len(data)} acc {correct/(i+1):.3f}",
-                  flush=True)
+    bs = args.gen_bs
+    for i in range(0, len(data), bs):
+        chunk = data[i:i + bs]
+        prompts = [chat(tok, q, None, args.thinking) for q, _, _ in chunk]
+        enc = tok(prompts, return_tensors="pt", padding=True).to(dev)
+        # Weight-shared layers carry a fixed layer_idx, so two passes of the
+        # same module collide in the KV cache. Disable it when the stack is
+        # repeated; accuracy is unaffected, only speed.
+        out = model.generate(**enc, max_new_tokens=args.max_new_tokens,
+                             do_sample=False, pad_token_id=tok.pad_token_id,
+                             use_cache=(loops == 1))
+        new = out[:, enc["input_ids"].shape[1]:]
+        texts = tok.batch_decode(new, skip_special_tokens=True)
+        for (q, _, gold), text in zip(chunk, texts):
+            nums = NUM.findall(text.split("\\boxed")[-1]) or NUM.findall(text)
+            pred = nums[-1].replace(",", "").rstrip(".") if nums else ""
+            correct += int(pred == gold)
+            ntokens += len(tok(text, add_special_tokens=False).input_ids)
+        done = min(i + bs, len(data))
+        print(f"    [{depth_label}] {done}/{len(data)} acc {correct/done:.3f} "
+              f"tok {ntokens/done:.0f}", flush=True)
+    tok.padding_side = old_side
     return correct / len(data), ntokens / len(data)
 
 
@@ -188,9 +210,9 @@ def evaluate(args, dev):
         model.to(dev).eval()
         gates, handles = (None, [])
         if args.variant == "gate" and ckpt.get("gate"):
-            gates, handles = attach_gates(model, args.loop_start, args.loop_end)
+            gates, handles = attach_gates(model, args.loop_start, args.loop_end,
+                                          dtype=next(model.parameters()).dtype)
             gates.load_state_dict(ckpt["gate"])
-            gates.to(dev)
         acc, mtok = run_eval(model, tok, data, args, dev,
                              f"L={depth_loops}", depth_loops)
         rec = {"tag": args.tag, "variant": args.variant, "n": len(data),
@@ -222,6 +244,7 @@ def main():
     ap.add_argument("--eval_only", action="store_true")
     ap.add_argument("--limit", type=int, default=300)
     ap.add_argument("--eval_depths", default="2", help="comma list, only for looped runs")
+    ap.add_argument("--gen_bs", type=int, default=12, help="generation batch size")
     ap.add_argument("--max_new_tokens", type=int, default=512)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--tag", default="run")
