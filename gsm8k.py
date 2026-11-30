@@ -27,48 +27,26 @@ NUM = re.compile(r"-?\d[\d,]*\.?\d*")
 
 
 def load_gsm8k(path):
+    """(question, reasoning, final answer) for gsm8k or orca-math style parquet.
+
+    gsm8k ends the answer with "#### N"; orca-math just ends with the number.
+    Either way the reasoning is kept separate so it can go inside <think>.
+    """
     import pyarrow.parquet as pq
 
     rows = pq.read_table(path).to_pylist()
     out = []
     for r in rows:
         ans = r["answer"]
-        m = ans.rsplit("####", 1)
-        gold = m[1].strip().replace(",", "") if len(m) == 2 else ""
-        out.append((r["question"], ans, gold))
+        if "####" in ans:
+            cot, final = ans.rsplit("####", 1)
+            gold = final.strip().replace(",", "")
+        else:
+            nums = NUM.findall(ans)
+            gold = nums[-1].replace(",", "").rstrip(".") if nums else ""
+            cot = ans
+        out.append((r["question"], cot.strip(), gold))
     return out
-
-
-class ScaleGate(torch.nn.Module):
-    """GLM-style progressive write-back: h <- h + g * (layer(h) - h)."""
-
-    def __init__(self, d, bias=4.0):
-        super().__init__()
-        self.ln = torch.nn.LayerNorm(d, elementwise_affine=False)
-        self.proj = torch.nn.Linear(d, d)
-        torch.nn.init.zeros_(self.proj.weight)
-        torch.nn.init.constant_(self.proj.bias, bias)
-
-    def forward(self, h):
-        return torch.sigmoid(self.proj(self.ln(h)))
-
-
-def attach_gates(model, loop_start, loop_end, bias=4.0, dtype=None):
-    """register write-back gates on the looped block; returns (module, handles)"""
-    d = model.config.hidden_size
-    ref = next(model.parameters())
-    gates = ScaleGate(d, bias).to(device=ref.device,
-                                  dtype=dtype or ref.dtype)
-    handles = []
-    for i, layer in enumerate(model.model.layers[loop_start:loop_end]):
-        def hook(mod, inp, out, _i=i):
-            h_in = inp[0]
-            h_out = out[0] if isinstance(out, tuple) else out
-            g = gates(h_in)
-            new = h_in + g * (h_out - h_in)
-            return (new,) + tuple(out[1:]) if isinstance(out, tuple) else new
-        handles.append(layer.register_forward_hook(hook))
-    return gates, handles
 
 
 def build(model_dir, loop_start, loop_end, loops, dtype=torch.float32):
@@ -87,18 +65,15 @@ def build(model_dir, loop_start, loop_end, loops, dtype=torch.float32):
     return model, tok
 
 
-def chat(tok, question, answer=None, thinking=True):
+def chat(tok, question, cot=None, gold=None, thinking=True):
     msgs = [{"role": "user", "content": question}]
-    if answer is None:
+    if cot is None:
         return tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True,
                                        enable_thinking=thinking)
-    # Qwen3 expects the reasoning inside <think> tags. GSM8K answers carry the
-    # chain of thought untagged, so put it inside the tags or the model learns
-    # to emit an empty think block and stops reasoning altogether.
-    content = answer
-    if thinking and "####" in answer:
-        cot, final = answer.rsplit("####", 1)
-        content = f"<think>\n{cot.strip()}\n</think>\n\n#### {final.strip()}"
+    if thinking:
+        content = f"<think>\n{cot}\n</think>\n\n#### {gold}"
+    else:
+        content = f"{cot}\n\n#### {gold}"
     msgs.append({"role": "assistant", "content": content})
     return tok.apply_chat_template(msgs, tokenize=False, enable_thinking=thinking)
 
@@ -113,8 +88,9 @@ def train(args, dev):
         model.gradient_checkpointing_enable()
         model.enable_input_require_grads()
 
-    data = load_gsm8k(os.path.join(args.data_dir, "train.parquet"))
-    texts = [chat(tok, q, a, args.thinking) for q, a, _ in data]
+    tpath = args.train_file or os.path.join(args.data_dir, "train.parquet")
+    data = load_gsm8k(tpath)
+    texts = [chat(tok, q, cot, gold, args.thinking) for q, cot, gold in data]
     enc = [tok(t, add_special_tokens=False).input_ids[:args.max_len] for t in texts]
     print(f"[{args.tag}] {len(enc)} examples, median len "
           f"{sorted(len(e) for e in enc)[len(enc)//2]}, passes "
@@ -170,7 +146,7 @@ def run_eval(model, tok, data, args, dev, depth_label, loops):
     bs = args.gen_bs
     for i in range(0, len(data), bs):
         chunk = data[i:i + bs]
-        prompts = [chat(tok, q, None, args.thinking) for q, _, _ in chunk]
+        prompts = [chat(tok, q, None, None, args.thinking) for q, _, _ in chunk]
         enc = tok(prompts, return_tensors="pt", padding=True).to(dev)
         # Weight-shared layers carry a fixed layer_idx, so two passes of the
         # same module collide in the KV cache. Disable it when the stack is
@@ -241,6 +217,9 @@ def main():
     ap.add_argument("--amp", action="store_true", default=True)
     ap.add_argument("--grad_ckpt", action="store_true")
     ap.add_argument("--thinking", action="store_true", default=True)
+    ap.add_argument("--no_thinking", action="store_true",
+                    help="train and decode plain answers, no <think> block")
+    ap.add_argument("--train_file", default="", help="override train parquet")
     ap.add_argument("--eval_only", action="store_true")
     ap.add_argument("--limit", type=int, default=300)
     ap.add_argument("--eval_depths", default="2", help="comma list, only for looped runs")
@@ -250,6 +229,8 @@ def main():
     ap.add_argument("--tag", default="run")
     args = ap.parse_args()
 
+    if args.no_thinking:
+        args.thinking = False
     os.makedirs(args.out_dir, exist_ok=True)
     args.ckpt = os.path.join(args.out_dir, f"{args.tag}.pt")
     args.out = os.path.join(args.out_dir, "results.jsonl")

@@ -70,7 +70,7 @@ def load_blocks(path, tokenizer, block=512, limit=None, cache=None):
         chunks.append(ids)
         total += ids.numel()
 
-    if path.endswith(".txt"):
+    if not path.endswith(".parquet"):
         # plain corpus: stream it, stories separated by blank lines
         buf = []
         with open(path) as f:
@@ -132,6 +132,8 @@ def main():
     ap.add_argument("--accum", type=int, default=1, help="gradient accumulation steps")
     ap.add_argument("--eval_bs", type=int, default=4, help="blocks per eval forward")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--unshare", action="store_true",
+                    help="duplicate the looped block instead of sharing weights")
     ap.add_argument("--save_final", default="", help="path to save the trained weights")
     ap.add_argument("--eval_depths", type=int, default=3,
                     help="how many loop depths to evaluate (1 = training depth only)")
@@ -161,7 +163,16 @@ def main():
         for _ in range(e - s)
     ]).to(dev)
 
+    import copy
+    unshared = {}
+    if args.unshare and args.loops > 1:
+        # distinct copies of the middle block: same compute, no weight sharing
+        unshared[args.loops] = base[:s] + [copy.deepcopy(l) for _ in range(args.loops)
+                                           for l in base[s:e]] + base[e:]
+
     def seq(n):
+        if n in unshared:
+            return unshared[n]
         return base[:s] + base[s:e] * n + base[e:]
 
     def passes(n):

@@ -128,28 +128,6 @@ Two observations that shaped the study:
 - **More parameters buy very little on this corpus**: 3B gains 0.012 BPB over
   1.7B for 1.5x the per-token compute and 1.8x the memory.
 
-## What this does and does not show
-
-**Shown.** Looping supplies serial depth that width cannot (synthetic, 1-4 hops).
-Scale gates on the residual are a dead end. Rotation gates and straight-through
-halting are learnable and can remove compute. On next-token prediction over two
-corpora the loop loses at matched FLOPs on every model tried (135M, 1.7B
-SmolLM2, 1.7B Qwen3, two seeds). On GSM8K with a thinking model it neither
-raises accuracy nor shortens the trace, and a looped checkpoint does not work at
-depths other than the one it was trained at.
-
-**Not shown.** That the loop cannot pay at a scale where there is real reasoning
-to compress. The negative results here are all at 135M-1.7B, on tasks either
-without serial structure (language modelling) or near the accuracy floor
-(GSM8K at 15%). GLM-5.4 reports its gain from a 30B ablation with the same
-middle-block loop; nothing in this repository contradicts that, and the
-mechanism result in finding 1 is consistent with it.
-
-**What a decisive test would need.** A model large enough that a reasoning task
-sits well above its floor (>7B, >50% accuracy), a loop that spans enough layers
-to matter, and enough compute to train it properly. That is out of reach of the
-two machines used here.
-
 ## 9. GSM8K: the thinking-model test
 
 Qwen3-1.7B has a thinking mode, so this is the regime the loop was designed for:
@@ -188,6 +166,84 @@ accuracy deltas. And 1.7B is small enough that GSM8K sits near the floor;
 nothing here rules out a loop paying at 30B, where there is more reasoning to
 compress.
 
+## 10. Duplicating any layer makes it worse
+
+Before training, run every layer twice and measure the loss change on Qwen3-1.7B
+(baseline 2.075):
+
+| what is duplicated | best case | worst case |
+|---|---|---|
+| one layer | layer 1: -0.041 | layer 27: +9.06 |
+| a 4-layer window | 2-5: -0.073 | 24-27: +2.33 |
+
+Nothing helps by more than 0.073, which is 3.5% of the baseline. The model has
+no segment whose computation is "unfinished". Note that the best window is 2-5,
+not the semantically rich 23-26, and that duplicating the last layers destroys
+the output distribution.
+
+## 11. The cost of sharing is 0.018, and the cost of looping is another 0.018
+
+Three-way comparison at equal FLOPs on SmolLM-135M (TinyStories, 120k pass-steps):
+
+| run | passes | params | validation loss |
+|---|---|---|---|
+| dense | 30 | 135M | **1.2529** (at 90k passes) |
+| unshared loop | 40 | 155M | 1.2711 |
+| shared loop | 40 | 135M | 1.2888 |
+
+```
+shared -> unshared   -0.018   (gradients no longer accumulate across passes)
+unshared -> dense    -0.018   (the extra 33% compute buys nothing)
+```
+
+Half the loop's deficit is the weight-sharing constraint, half is that the extra
+pass does not pay for itself. Since looping *is* weight sharing, the first half
+is not removable.
+
+## 12. On code, the loop reaches parity but never advantage
+
+A synthetic Python corpus (391k functions with `while` loops, modular
+arithmetic and conditionals — code whose output takes a number of sequential
+steps) at equal FLOPs on Qwen3-1.7B:
+
+| run | steps | passes | val loss at trained depth |
+|---|---|---|---|
+| dense | 1000 x 28 | 28 | **0.2568** |
+| shared loop | 737 x 38 | 38 | **0.2567** |
+
+A dead tie, and the looped model is depth-robust here (n=1 0.2575, n=3 0.2571)
+where on narrative text it collapsed outside its trained depth. So the deficit
+disappears when the task has serial structure — but it does not turn into a
+gain. Paying 36% more compute to match the cheap baseline is not a win.
+
+**This comparison is weaker than it looks.** Fine-tuning Qwen3-1.7B for 1000
+steps at lr 1e-4 on the synthetic corpus destroyed its general coding ability:
+HumanEval pass@1 went from **0.622 to 0.000** (164/164 stable-wrong). Both arms
+were destroyed, so the loss comparison holds, but no capability claim can be
+made from these checkpoints.
+
+## What this does and does not show
+
+**Shown.** Looping supplies serial depth that width cannot (synthetic, 1-4 hops).
+Scale gates on the residual are a dead end. Rotation gates and straight-through
+halting are learnable and can remove compute. On next-token prediction over two
+corpora the loop loses at matched FLOPs on every model tried (135M, 1.7B
+SmolLM2, 1.7B Qwen3, two seeds). On GSM8K with a thinking model it neither
+raises accuracy nor shortens the trace, and a looped checkpoint does not work at
+depths other than the one it was trained at.
+
+**Not shown.** That the loop cannot pay at a scale where there is real reasoning
+to compress. The negative results here are all at 135M-1.7B, on tasks either
+without serial structure (language modelling) or near the accuracy floor
+(GSM8K at 15%). GLM-5.4 reports its gain from a 30B ablation with the same
+middle-block loop; nothing in this repository contradicts that, and the
+mechanism result in finding 1 is consistent with it.
+
+**What a decisive test would need.** A model large enough that a reasoning task
+sits well above its floor (>7B, >50% accuracy), a loop that spans enough layers
+to matter, and enough compute to train it properly. That is out of reach of the
+two machines used here.
+
 ## Retractions
 
 Three claims in earlier versions of this repository were wrong, and all three
@@ -198,6 +254,40 @@ were wrong for the same reason — runs stopped before the phase change:
 | 3-hop is not learnable | learnable; needs 12k+ steps |
 | a compute price locks the depth out | no; a priced run learned 3-hop at 15k steps |
 | extra loops never teach a new hop | they do; 4-hop was learned at 24k steps |
+
+
+## Pitfalls found the hard way
+
+Each of these cost at least an hour, and every one would have been caught by a
+six-step smoke test before the long run.
+
+| symptom | cause |
+|---|---|
+| loss 0.0000, model useless | lr 1e-4 for 1000 steps is enough to destroy a 1.7B model on a narrow corpus (HumanEval 0.62 -> 0.00). Use 1e-5-scale lr and re-check general ability during training, not only at the end. |
+| `IndexError: list index out of range` at layer 28 | Qwen3 indexes `config.layer_types[i]` per layer; a repeated layer list needs `layer_types` repeated too. |
+| generation crashes with shape 238 vs 119 | weight-shared layers carry a fixed `layer_idx`, so two passes collide in the KV cache. Pass `use_cache=False` when the stack is repeated. |
+| launch "succeeds" but nothing runs | zsh does not word-split `set -- $spec`; use `IFS= read` or a script file. |
+| `unrecognized arguments: --seed 1` | the updated script had not been synced to that machine. |
+| `Repo id must be in the form ...` for a local path | the model directory was incomplete (no `config.json` yet) when the run started. |
+| `--eval_depths 1,2` rejected | that flag takes one int in `retrofit2.py` and a comma list in `gsm8k.py`. |
+
+## What to try next
+
+The gate experiments failed because supervised loss carries no signal for "how
+many loops should this example get", and because fixed-depth training makes the
+loop count unusable at any other depth. Both have known fixes:
+
+1. **Train with a random loop count** so the model is depth-robust. This was
+   verified on the synthetic task (L sampled 1..6, model usable at every depth)
+   but never applied to a pretrained-LM retrofit.
+2. **Choose the loop count with a bandit or GRPO**, rewarding `correct - lambda
+   * loops`. With only a handful of actions this needs REINFORCE with a
+   baseline, not token-level policy gradients. The pieces already exist:
+   `eval_code.py` generates and runs tests, `retrofit2.py` builds the loop.
+
+Open question this repository cannot answer: whether looping pays when the
+parameter budget, not the FLOP budget, is the binding constraint. That needs a
+model large enough that a reasoning task sits well above its floor.
 
 ## Files
 
