@@ -119,7 +119,14 @@ def main():
     if tok.pad_token_id is None:
         tok.pad_token = tok.eos_token
     model = AutoModelForCausalLM.from_pretrained(args.model,
-                                                 dtype=torch.bfloat16).cuda().eval()
+                                                 dtype=torch.bfloat16)
+    if args.ckpt:
+        # base layout first: loading into an already-repeated stack writes coda
+        # weights into the shared block. Checkpoints must be in base form.
+        ck = torch.load(args.ckpt, map_location="cpu")
+        model.load_state_dict(ck["state"], strict=True)
+        print(f"ckpt {args.ckpt}: loaded strict", flush=True)
+    model.cuda().eval()
     if args.loop_end > args.loop_start:
         base_layers = list(model.model.layers)
         types = getattr(model.config, "layer_types", None)
@@ -133,11 +140,6 @@ def main():
                                         + list(types[args.loop_start:args.loop_end]) * args.loops
                                         + list(types[args.loop_end:]))
         print(f"looped: {len(model.model.layers)} passes", flush=True)
-    if args.ckpt:
-        ck = torch.load(args.ckpt, map_location="cpu")
-        missing, unexpected = model.load_state_dict(ck["state"], strict=False)
-        print(f"ckpt {args.ckpt}: missing {len(missing)} unexpected {len(unexpected)}",
-              flush=True)
 
     prompts = []
     for prompt, tests, entry in items:

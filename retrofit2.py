@@ -134,6 +134,8 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--unshare", action="store_true",
                     help="duplicate the looped block instead of sharing weights")
+    ap.add_argument("--loops_random", default="",
+                    help="comma list of loop counts to sample per step, e.g. 1,2,3")
     ap.add_argument("--save_final", default="", help="path to save the trained weights")
     ap.add_argument("--eval_depths", type=int, default=3,
                     help="how many loop depths to evaluate (1 = training depth only)")
@@ -217,7 +219,10 @@ def main():
         for i, layer in enumerate(base[s:e]):
             handles.append(layer.register_forward_hook(make_hook(i)))
 
-    set_depth(1 if args.variant == "control" else args.loops)
+    depth_choices = ([int(x) for x in args.loops_random.split(",")]
+                     if args.loops_random else [])
+    set_depth(1 if args.variant == "control" else (depth_choices[0] if depth_choices
+                                                   else args.loops))
 
     other = [p for p in model.parameters() if p.requires_grad]
     param_groups = [{"params": other, "lr": args.lr, "weight_decay": 0.01}]
@@ -276,7 +281,12 @@ def main():
     t0 = time.time()
     run = 0.0
     gen = torch.Generator().manual_seed(args.seed)
+    depth_choices = ([int(x) for x in args.loops_random.split(",")]
+                     if args.loops_random else [])
     for step in range(1, args.steps + 1):
+        if depth_choices and args.variant != "control":
+            set_depth(depth_choices[torch.randint(len(depth_choices), (1,),
+                                                  generator=gen).item()])
         total_loss = 0.0
         for _ in range(args.accum):
             idx = torch.randint(0, len(train_ids), (args.bs,), generator=gen)

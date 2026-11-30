@@ -96,12 +96,14 @@ proportionally more steps).
 | model | corpus | baseline | looped | gate |
 |---|---|---|---|---|
 | SmolLM-135M | wikitext-103 | **2.311** | 2.338 | 2.339 |
-| SmolLM2-1.7B | TinyStories 10x | **0.9444** | 0.9784 | 0.9779 |
-| Qwen3-1.7B (2 seeds) | TinyStories 10x | **1.0237** | 1.0598 | 1.0652 |
+| SmolLM2-1.7B (2 seeds) | TinyStories 10x | **0.9461** | 0.9799 | 0.9784 |
+| Qwen3-1.7B (2 seeds) | TinyStories 10x | **1.0250** | 1.0549 | 1.0577 |
 
-Validation loss, lower is better, at matched training FLOPs. The Qwen3 numbers
-are means over two seeds; the seed spread is 0.005-0.011 and the loop's deficit
-(0.028-0.034) is three times that.
+Validation loss, lower is better, at matched training FLOPs; means over two
+seeds. The seed-to-seed spread is at most 0.003 on SmolLM2 and at most 0.015 on
+Qwen3, and the loop's deficit is 0.034 and 0.030. That is larger than the seed
+noise, but it rests on two seeds per cell, and no confidence interval was
+computed on the validation loss itself.
 
 An earlier version of this repository reported that the loop lost because the
 corpus was too small to avoid memorisation. That hypothesis was tested by
