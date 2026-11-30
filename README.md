@@ -20,7 +20,8 @@ without the loop, on three models (135M, 1.7B SmolLM2, 1.7B Qwen3), two corpora
 
 **The likely reason is that next-token prediction does not need serial depth.**
 The regime where looping should pay (a thinking model on a task requiring
-multi-step reasoning) is the one tested last; see the GSM8K section.
+multi-step reasoning) has **not** been tested properly yet: the first attempt
+was invalidated by a generation cap (see section 9).
 
 ## 1. Looping buys depth, and width cannot replace it
 
@@ -132,6 +133,15 @@ Two observations that shaped the study:
 
 ## 9. GSM8K: the thinking-model test
 
+> **Retracted on re-verification.** Everything in this section was measured with a
+> 384-token generation cap. This model's own thinking traces average about 2000
+> tokens, so the cap cut nearly every trace off before the answer. Given a
+> 3072-token budget, the same zero-shot model scores **0.760** on GSM8K (100
+> problems, mean 2006 tokens), not 0.145. The fine-tuned models below were trained
+> on GSM8K's short hand-written solutions and score 0.15-0.16: the fine-tuning took
+> the model from 0.76 to 0.16. Nothing here supports a claim about looping. The
+> original text is kept for the record.
+
 Qwen3-1.7B has a thinking mode, so this is the regime the loop was designed for:
 a task where a chain of reasoning has to happen before the answer. Fine-tuned on
 GSM8K train, scored on 200 test problems by exact final number, at matched FLOPs
@@ -220,7 +230,8 @@ gain. Paying 36% more compute to match the cheap baseline is not a win.
 
 **This comparison is weaker than it looks.** Fine-tuning Qwen3-1.7B for 1000
 steps at lr 1e-4 on the synthetic corpus destroyed its general coding ability:
-HumanEval pass@1 went from **0.622 to 0.000** (164/164 stable-wrong). Both arms
+HumanEval pass@1 went from **0.622 to 0.000** (164/164 stable-wrong). A rerun
+at lr 1e-5 for 1500 steps gave 0.006, so it is the corpus, not the learning rate. Both arms
 were destroyed, so the loss comparison holds, but no capability claim can be
 made from these checkpoints.
 
@@ -236,8 +247,8 @@ depths other than the one it was trained at.
 
 **Not shown.** That the loop cannot pay at a scale where there is real reasoning
 to compress. The negative results here are all at 135M-1.7B, on tasks either
-without serial structure (language modelling) or near the accuracy floor
-(GSM8K at 15%). GLM-5.4 reports its gain from a 30B ablation with the same
+without serial structure (language modelling). The one attempt in the
+thinking regime was invalid (section 9). GLM-5.4 reports its gain from a 30B ablation with the same
 middle-block loop; nothing in this repository contradicts that, and the
 mechanism result in finding 1 is consistent with it.
 
@@ -256,6 +267,9 @@ were wrong for the same reason — runs stopped before the phase change:
 | 3-hop is not learnable | learnable; needs 12k+ steps |
 | a compute price locks the depth out | no; a priced run learned 3-hop at 15k steps |
 | extra loops never teach a new hop | they do; 4-hop was learned at 24k steps |
+| GSM8K sits near the floor for this model (0.145) | truncation: 0.760 with a 3072-token budget |
+| fine-tuning mostly teaches the model to stop, accuracy held | it took accuracy from 0.76 to 0.16 |
+| lr 1e-5 is safe on the synthetic code corpus | 1500 steps gave HumanEval 0.006 |
 
 
 ## Pitfalls found the hard way
