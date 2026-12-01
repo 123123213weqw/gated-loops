@@ -61,7 +61,11 @@ def rotate_by(x, theta):
 def load_blocks(path, tokenizer, block=512, limit=None, cache=None):
     if cache and os.path.exists(cache):
         ids = torch.load(cache)
-        return ids[:limit] if limit else ids
+        if limit is None or ids.size(0) >= limit:
+            return ids[:limit] if limit else ids
+        # written for a smaller request. A longer one would silently be scored
+        # on fewer blocks than it asked for, so build the cache again.
+        os.remove(cache)
     chunks, total = [], 0
 
     def take(text):

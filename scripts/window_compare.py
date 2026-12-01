@@ -1,122 +1,115 @@
-"""Matched-width window comparison: the same 4-layer loop at three depths.
+"""Matched-width window comparison: the same 4-layer loop at several depths.
 
 The section-13 comparison put a 4-layer loop (2:6) against an 8-layer one
-(9:17), so position and width were confounded. run32 repeats 2:6, 9:13 and
-17:21 at equal width, equal FLOPs and equal tokens, three seeds, and this
-script produces the table: per-seed loss at equal tokens (step 2000) and at
-equal FLOPs (final), with paired bootstrap CIs over validation blocks.
+(9:17), so position and width were confounded. The runs in retrofit8/9 repeat
+2:6, 5:9, 9:13 and 17:21 at equal width, equal FLOPs and equal tokens, three
+seeds. retrofit10 repeats the same five arms, trained identically, scored on a
+validation file with no text shared with the training file.
 
-    python3 scripts/window_compare.py --r8 results/retrofit8 --r9 results/retrofit9
+This prints per-seed loss at equal tokens (step 2000) and at equal FLOPs
+(final), with paired bootstrap intervals over validation blocks. Loss of the
+first named minus the second, so positive means the first is worse.
+
+    python3 scripts/window_compare.py --set r9     # results/retrofit8 + retrofit9
+    python3 scripts/window_compare.py --set r10    # results/retrofit10
 """
 
 import argparse
+import glob
 import json
 import os
 import random
 
-ARMS = [
-    ("dense       24 pass", "retrofit8", "r8_dense_s"),
-    ("2:6   front cheap", "retrofit8", "r8_win25_s"),
-    ("5:9   front costly", "retrofit9", "w5_9_s"),
-    ("9:13  middle cheap", "retrofit9", "w9_13_s"),
-    ("17:21 back costly", "retrofit9", "w17_21_s"),
-]
-SEEDS = (0, 1, 2)
+SETS = {
+    "r9": [("dense", "r8_dense_s"), ("2:6", "r8_win25_s"), ("5:9", "w5_9_s"),
+           ("9:13", "w9_13_s"), ("17:21", "w17_21_s")],
+    "r10": [("dense", "c_dense_s"), ("2:6", "c_2_6_s"), ("5:9", "c_5_9_s"),
+            ("9:13", "c_9_13_s"), ("17:21", "c_17_21_s")],
+}
+CONTRASTS = [("vs dense", "dense"), ("vs 2:6", "2:6")]
 
 
-def rows(dirpath, prefix, seed):
-    path = os.path.join(dirpath, f"{prefix}{seed}.jsonl")
-    if not os.path.exists(path):
+def rows(results, tag):
+    hits = glob.glob(os.path.join(results, "retrofit*", f"{tag}.jsonl"))
+    if not hits:
         return []
-    return [json.loads(l) for l in open(path) if '"blocks"' in l]
+    return [json.loads(l) for l in open(hits[0]) if '"blocks"' in l]
 
 
 def pick(rs, at):
     if at == "final":
         return rs[-1]
     ok = [r for r in rs if r["step"] <= int(at)]
-    return ok[-1]
+    return ok[-1] if ok else None
 
 
 def blocks(rec):
     vals = list(rec["blocks"].values())
-    assert len(vals) == 1
+    assert len(vals) == 1, "run with --eval_depths 0 so only the trained depth is scored"
     return vals[0]
 
 
-def boot(diff, n=4000):
+def boot(d, n=4000):
     rng = random.Random(0)
-    N = len(diff)
-    means = sorted(sum(diff[rng.randrange(N)] for _ in range(N)) / N for _ in range(n))
-    return sum(diff) / N, means[int(0.025 * n)], means[int(0.975 * n)]
+    N = len(d)
+    means = sorted(sum(d[rng.randrange(N)] for _ in range(N)) / N for _ in range(n))
+    return sum(d) / N, means[int(0.025 * n)], means[int(0.975 * n)]
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--r8", default="results/retrofit8")
-    ap.add_argument("--r9", default="results/retrofit9")
-    ap.add_argument("--at", default="2000")
+    ap.add_argument("--results", default="results")
+    ap.add_argument("--set", dest="which", default="r9", choices=sorted(SETS))
+    ap.add_argument("--at", default="2000", help="a step number, or final")
+    ap.add_argument("--seeds", type=int, nargs="*", default=[0, 1, 2])
     args = ap.parse_args()
-    dirs = {"retrofit8": args.r8, "retrofit9": args.r9}
-    label = "equal tokens (step 2000)" if args.at != "final" else "equal FLOPs (final)"
+    arms, seeds = SETS[args.which], args.seeds
+    final = args.at == "final"
+    label = "equal FLOPs (final)" if final else f"equal tokens (step {args.at})"
 
-    got = {}
-    print(f"\n=== {label}")
-    print(f"{'arm':22s} " + " ".join(f"{'seed' + str(s):>10s}" for s in SEEDS) + "     mean")
-    for name, group, prefix in ARMS:
-        means, per_seed, steps = [], [], []
-        for s in SEEDS:
-            rs = rows(dirs[group], prefix, s)
-            if not rs:
-                per_seed.append(None)
+    got, nblocks = {}, {}
+    print(f"\n=== {args.which}: {label}")
+    print(f"{'arm':7s}" + "".join(f"{'seed' + str(s):>13s}" for s in seeds) + f"{'mean':>10s}")
+    for name, prefix in arms:
+        per, means, cells = [], [], []
+        for s in seeds:
+            rs = rows(args.results, f"{prefix}{s}")
+            rec = pick(rs, args.at) if rs else None
+            if rec is None:
+                per.append(None)
+                cells.append(f"{'--':>13s}")
                 continue
-            rec = pick(rs, args.at)
-            if args.at == "final" and rec["step"] < 3000:
-                steps.append(f"@{rec['step']}")
-            else:
-                steps.append("")
             b = blocks(rec)
-            per_seed.append(b)
-            means.append(sum(b) / len(b))
-        got[name] = per_seed
-        cells = [f"{m:10.4f}{st}" if m is not None else f"{'--':>10s}"
-                 for m, st in zip(means, steps)]
-        print(f"{name:22s} " + " ".join(cells)
-              + (f"  {sum(means)/len(means):8.4f}" if means else ""))
+            nblocks[name] = len(b)
+            per.append(b)
+            m = sum(b) / len(b)
+            means.append(m)
+            cells.append(f"{m:10.4f}" + (f" @{rec['step']}" if final and rec["step"] < 3000 else ""))
+        got[name] = per
+        print(f"{name:7s}" + "".join(cells) + (f"{sum(means) / len(means):10.4f}" if means else ""))
+    if nblocks:
+        counts = sorted(set(nblocks.values()))
+        print(f"({counts[0] if len(counts) == 1 else counts} blocks per eval"
+              f"{'' if len(counts) == 1 else ': NOT the same for every arm'})")
 
-    ref = "dense       24 pass"
-    print("\npaired over blocks, arm minus dense (negative is better):")
-    for name, _, _ in ARMS[1:]:
-        diffs = []
-        for s in SEEDS:
-            a, b = got[name][s], got[ref][s]
-            if a is None or b is None:
+    for title, ref in CONTRASTS:
+        print(f"\npaired over blocks, arm minus {ref} (negative is better):")
+        for name, _ in arms:
+            if name == ref:
                 continue
-            m, lo, hi = boot([x - y for x, y in zip(a, b)])
-            diffs.append((m, lo, hi))
-        if diffs:
+            diffs = []
+            for s in seeds:
+                a, b = got[name][s], got[ref][s]
+                if a is None or b is None or len(a) != len(b):
+                    continue
+                diffs.append(boot([x - y for x, y in zip(a, b)]))
+            if not diffs:
+                continue
             mu = sum(d[0] for d in diffs) / len(diffs)
             sd = (sum((d[0] - mu) ** 2 for d in diffs) / max(1, len(diffs) - 1)) ** 0.5
-            stars = "" if any(d[1] * d[2] < 0 for d in diffs) else "  all seeds exclude 0"
-            print(f"  {name:22s} " + " ".join(
-                f"{m:+.4f}[{lo:+.4f},{hi:+.4f}]" for m, lo, hi in diffs)
-                + f"   mean {mu:+.4f} sd {sd:.4f}{stars}")
-
-    print("\npaired over blocks, arm minus front 2:6:")
-    for name in ("5:9   front costly", "9:13  middle cheap", "17:21 back costly"):
-        diffs = []
-        for s in SEEDS:
-            a, b = got[name][s], got["2:6   front cheap"][s]
-            if a is None or b is None:
-                continue
-            m, lo, hi = boot([x - y for x, y in zip(a, b)])
-            diffs.append((m, lo, hi))
-        if diffs:
-            mu = sum(d[0] for d in diffs) / len(diffs)
-            sd = (sum((d[0] - mu) ** 2 for d in diffs) / max(1, len(diffs) - 1)) ** 0.5
-            print(f"  {name:22s} " + " ".join(
-                f"{m:+.4f}[{lo:+.4f},{hi:+.4f}]" for m, lo, hi in diffs)
-                + f"   mean {mu:+.4f} sd {sd:.4f}")
+            excl = sum(1 for m, lo, hi in diffs if lo * hi > 0)
+            print(f"  {name:7s} " + " ".join(f"{m:+.4f}[{lo:+.4f},{hi:+.4f}]" for m, lo, hi in diffs)
+                  + f"   mean {mu:+.4f} sd {sd:.4f}   {excl}/{len(diffs)} seeds exclude 0")
 
 
 if __name__ == "__main__":
