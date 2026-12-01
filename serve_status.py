@@ -17,7 +17,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 REFRESH = 20
 ROOT = "/data/wangyue/runs"
-QUEUE = "/data/wangyue/runs/retrofit3/queue.status"
+QUEUE = None   # newest queue under --runs; see queue_state()
 
 STYLE = """
 body{font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;margin:16px;color:#222}
@@ -178,7 +178,7 @@ def read_cfg(path):
 
 
 def running_tags():
-    """tags of loopgate/retrofit processes that are alive right now"""
+    """tags that are alive: local processes, or a relayed queue from another host"""
     tags = set()
     try:
         for pid in os.listdir("/proc"):
@@ -195,13 +195,35 @@ def running_tags():
                     tags.add(parts[parts.index("--tag") + 1])
     except OSError:
         pass
+    # Runs on another host are relayed here. Their queue has no ALL DONE and
+    # their jsonl keeps being rewritten, so a recent mtime means alive.
+    now = time.time()
+    for queue in glob.glob(os.path.join(ROOT, "*", "queue*.status")):
+        try:
+            if "ALL DONE" in open(queue).read():
+                continue
+        except OSError:
+            continue
+        for path in glob.glob(os.path.join(os.path.dirname(queue), "*.jsonl")):
+            try:
+                if now - os.path.getmtime(path) < 900:
+                    tags.add(os.path.basename(path)[:-6])
+            except OSError:
+                continue
     return tags
 
 
 def queue_state():
-    """(last line, is finished)"""
+    """(last line, is finished) from the newest queue file under ROOT"""
+    path = QUEUE
+    if path is None:
+        cands = [p for p in glob.glob(os.path.join(ROOT, "*", "queue*.status"))
+                 if os.path.getmtime(p) > time.time() - 6 * 3600]
+        if not cands:
+            return None, None
+        path = max(cands, key=os.path.getmtime)
     try:
-        with open(QUEUE) as f:
+        with open(path) as f:
             lines = [l.strip() for l in f if l.strip()]
     except OSError:
         return None, None
@@ -483,7 +505,7 @@ def page():
         "</nav>"
         f"<p class=meta>Updated {time.strftime('%H:%M:%S')} · auto-refresh {REFRESH}s · "
         + (" · ".join(f"<b>{t}</b>" for t in sorted(live)) if live else "nothing running")
-        + (f" · queue: {qlast}" if qlast else "")
+        + (f" · queue: {qlast}" if qlast and not qdone else "")
         + "</p>"
     )
     return (
