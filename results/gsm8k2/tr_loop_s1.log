@@ -1,0 +1,38 @@
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:   0%|          | 1/311 [00:00<01:08,  4.56it/s]Loading weights:  26%|██▋       | 82/311 [00:00<00:00, 315.24it/s]Loading weights:  50%|█████     | 157/311 [00:00<00:00, 462.79it/s]Loading weights:  76%|███████▌  | 235/311 [00:00<00:00, 567.53it/s]Loading weights:  97%|█████████▋| 301/311 [00:00<00:00, 590.95it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 484.99it/s]
+[tr_loop_s1] 3162 traces, 2679 to train on, 200 held out, 38 passes
+  step   20 loss 0.2612 2.3min
+  step   40 loss 0.1982 4.7min
+  held-out loss at step 50: 0.1809
+  step   60 loss 0.1804 7.4min
+  step   80 loss 0.1769 9.8min
+  held-out loss at step 100: 0.1708
+  step  100 loss 0.1751 12.6min
+  step  120 loss 0.1729 15.0min
+  step  140 loss 0.1706 17.4min
+  held-out loss at step 150: 0.1625
+  step  160 loss 0.1641 20.1min
+  step  180 loss 0.1539 22.4min
+  held-out loss at step 200: 0.1630
+  step  200 loss 0.1390 25.1min
+  step  220 loss 0.1270 27.5min
+  step  240 loss 0.1266 29.9min
+  held-out loss at step 250: 0.1609
+  step  260 loss 0.1239 32.6min
+  step  280 loss 0.1220 35.0min
+  held-out loss at step 295: 0.1587
+  step  295 loss 0.1265 37.2min
+[tr_loop_s1] copies+cache match shared no-cache on 24 tokens: True
+    16/200  acc 0.812  tok 1989  capped 2
+    32/200  acc 0.812  tok 1912  capped 5
+    48/200  acc 0.771  tok 1941  capped 10
+    64/200  acc 0.766  tok 1904  capped 14
+    80/200  acc 0.762  tok 1863  capped 17
+    96/200  acc 0.750  tok 1861  capped 21
+    112/200  acc 0.768  tok 1869  capped 23
+    128/200  acc 0.766  tok 1872  capped 27
+    144/200  acc 0.792  tok 1814  capped 27
+    160/200  acc 0.781  tok 1857  capped 32
+    176/200  acc 0.790  tok 1832  capped 34
+    192/200  acc 0.792  tok 1830  capped 37
+    200/200  acc 0.790  tok 1834  capped 39
+{"tag": "tr_loop_s1", "variant": "loop", "loops": 2, "passes": 38, "steps": 295, "eval_min": 68.5, "heldout": [0.3171, 0.1587], "n": 200, "acc": 0.79, "mean_tokens": 1834.2, "capped": 39}

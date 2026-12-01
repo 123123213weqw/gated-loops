@@ -1,0 +1,40 @@
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:   0%|          | 1/311 [00:00<00:55,  5.54it/s]Loading weights:  39%|███▉      | 122/311 [00:00<00:00, 532.48it/s]Loading weights:  68%|██████▊   | 210/311 [00:00<00:00, 659.69it/s]Loading weights:  93%|█████████▎| 288/311 [00:00<00:00, 701.82it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 609.83it/s]
+[tr_dense_s0] 3162 traces, 2679 to train on, 200 held out, 28 passes
+  step   20 loss 0.1421 1.8min
+  step   40 loss 0.1453 3.6min
+  held-out loss at step 50: 0.1438
+  step   60 loss 0.1473 5.7min
+  step   80 loss 0.1468 7.5min
+  held-out loss at step 100: 0.1503
+  step  100 loss 0.1444 9.6min
+  step  120 loss 0.1475 11.4min
+  step  140 loss 0.1435 13.1min
+  held-out loss at step 150: 0.1464
+  step  160 loss 0.1516 15.2min
+  step  180 loss 0.1246 17.0min
+  held-out loss at step 200: 0.1517
+  step  200 loss 0.1251 19.1min
+  step  220 loss 0.1223 21.0min
+  step  240 loss 0.1190 22.8min
+  held-out loss at step 250: 0.1483
+  step  260 loss 0.1164 24.9min
+  step  280 loss 0.1120 26.7min
+  held-out loss at step 300: 0.1449
+  step  300 loss 0.1087 28.7min
+  step  320 loss 0.1104 30.5min
+  step  340 loss 0.1068 32.3min
+  held-out loss at step 350: 0.1465
+  step  360 loss 0.0810 34.4min
+  step  380 loss 0.0826 36.2min
+  held-out loss at step 400: 0.1458
+  step  400 loss 0.0829 38.3min
+    24/200  acc 0.750  tok 1942  capped 6
+    48/200  acc 0.792  tok 1928  capped 10
+    72/200  acc 0.806  tok 1858  capped 14
+    96/200  acc 0.802  tok 1882  capped 20
+    120/200  acc 0.808  tok 1886  capped 25
+    144/200  acc 0.819  tok 1836  capped 27
+    168/200  acc 0.804  tok 1866  capped 34
+    192/200  acc 0.812  tok 1855  capped 36
+    200/200  acc 0.810  tok 1869  capped 39
+{"tag": "tr_dense_s0", "variant": "dense", "loops": 1, "passes": 28, "steps": 400, "eval_min": 49.3, "heldout": [0.1511, 0.1458], "n": 200, "acc": 0.81, "mean_tokens": 1869.0, "capped": 39}

@@ -24,10 +24,15 @@ At equal tokens instead of equal FLOPs the two tie, so the extra pass buys
 nothing that more data would not. Weight sharing itself costs nothing
 detectable: shared against unshared is -0.0025 +- 0.0027.
 
-**The likely reason is that next-token prediction does not need serial depth.**
-The regime where looping should pay (a thinking model on a task requiring
-multi-step reasoning) has **not** been tested properly yet: the first attempt
-was invalidated by a generation cap (see section 9).
+**In the thinking regime the loop is a tie.** Qwen3-1.7B on GSM8K: an untrained
+loop halves the model (0.770 to 0.495). Fine-tuned on its own correct traces it
+is repaired to 0.815 against 0.8075 for the dense arm at equal FLOPs, and the
+trace does not get shorter (section 14).
+
+**Where the block is repeated matters more than anything else tested.** Every
+earlier run repeated a middle band of layers. With the block at the front
+(layers 2-6), the loop beats the dense model by 0.01 nats when both see the same
+tokens, in both seeds (section 13).
 
 ## Second pass: what changed when the holes were closed
 
@@ -45,6 +50,8 @@ generation cap had invalidated a whole section. Everything below was re-run.
 | is one extra pass too few? | 4 passes, 3 seeds | much worse: -0.249 +- 0.036 at equal FLOPs |
 | HumanEval harness unvalidated | canonical solutions through the same sandbox | 164/164 |
 | inference cost never measured | decode benchmark | linear in passes: 32 vs 24 passes is 0.77x |
+| which layers get repeated was never varied | front window 2:6 against middle 9:17, 2 seeds | 0.027 apart; the front loop beats dense at equal tokens |
+| thinking regime never tested properly | self-distillation on 3162 own traces, 2 seeds, equal FLOPs | tie at 0.81, traces not shorter |
 
 Two things did not survive and are retracted below: the GSM8K section and the
 sharing-cost decomposition. One thing did not change: at equal FLOPs the loop
@@ -304,6 +311,72 @@ both arms (HumanEval 0.622 to 0.000 at lr 1e-4, and 0.006 at lr 1e-5 over
 loop-count policy experiments planned on this corpus could not be run. The
 raw logs were lost when another job on that host cleared the directory.
 
+## 13. Where the block is repeated matters more than anything else tested
+
+Every retrofit run above repeated a middle band of layers, chosen by proportion.
+An untrained scan on SmolLM2-1.7B (duplicate a layer or a 4-layer window and
+measure the loss change; `results/scan_smollm2.jsonl`) says that was one of the
+worse choices. Duplicating anything hurts, but the front hurts least and the
+back hurts most:
+
+| repeated, untrained | loss change |
+|---|---|
+| layer 5 alone | +0.011 |
+| layers 2-5 | +0.057 |
+| layers 9-12 | +0.087 |
+| layers 17-20 | +0.265 |
+| layers 20-23 | +0.801 |
+| layer 22 alone | +18.68 |
+
+Training confirms the ranking (paired bootstrap, SmolLM2-1.7B on TinyStories;
+loss of the first named minus the second, negative means the first is better):
+
+| comparison | equal tokens (step 2000) | equal FLOPs (final) |
+|---|---|---|
+| dense - loop x2 on 9:17 (+33% compute), 3 seeds | +0.0003 +- 0.0012 | -0.0364 +- 0.0019 |
+| dense - loop x2 on 2:6 (+14% compute), 2 seeds | **+0.0096 +- 0.0011** | -0.0083 +- 0.0014 |
+| loop 9:17 - loop 2:6, 2 seeds | +0.0092 +- 0.0006 | +0.0272 +- 0.0001 |
+
+With the block at the front, the loop is better than the dense model when both
+see the same tokens, by 0.01 nats, in both seeds with CIs excluding zero. At
+equal FLOPs it is still 0.008 behind. So finding 7 holds as a statement about
+compute (the extra pass does not pay for itself) but not as a statement about
+data (the extra pass adds nothing): given the same tokens it does add something,
+if it sits at the front.
+
+The same scan on Qwen3-1.7B also ranks the front highest (best window 2-5,
+-0.073; the 10-13 window used for its GSM8K runs was about 0), and the same
+pattern shows up before any training: a front-window loop starts with a
+held-out loss of 0.209 on the dense model's traces against 0.316 for a
+middle-window one (section 14).
+
+## 14. Thinking regime, done properly
+
+Qwen3-1.7B with thinking enabled on GSM8K. Test: 200 problems, greedy, 3072-token
+budget. Fine-tuning data: traces the dense model sampled itself on 4000 training
+problems, keeping the 3162 with a correct final answer; 2679 fit in 2560 tokens
+and 200 were held out. AdamW at lr 1e-5, chosen on held-out trace loss, with the
+loss on generated tokens only.
+
+| model | passes | accuracy | tokens | capped |
+|---|---|---|---|---|
+| no fine-tuning, dense | 28 | 0.770 | 1904 | 44 |
+| no fine-tuning, loop x2 on 10:20 | 38 | 0.495 | 2468 | 101 |
+| fine-tuned, dense, 400 steps, 2 seeds | 28 | 0.810, 0.805 | 1869, 1836 | 39, 37 |
+| fine-tuned, loop x2 on 10:20, 295 steps, 2 seeds, equal FLOPs | 38 | 0.840, 0.790 | 1730, 1834 | 31, 39 |
+
+Three readings. Untrained looping halves the model. Fine-tuning on its own
+traces repairs it completely, to 0.815 against the dense arm's 0.8075, which is
+a tie at this sample size (one standard error is about 2.8 points). And the
+trace does not get shorter in any meaningful way: 1782 tokens against 1852,
+less than the spread between the two seeds of the loop arm.
+
+The loop arm's held-out loss was still falling at step 295 (0.159; the dense arm
+plateaued at 0.145 by step 50), so at equal FLOPs the loop arm is the less
+converged of the two. The front-window version (layers 2:6, 32 passes), which
+starts much closer to the dense model, is being run both at equal FLOPs (350
+steps) and at equal steps (400); results to be added.
+
 ## What this does and does not show
 
 **Shown.** Looping supplies serial depth that width cannot (synthetic, 1-4 hops).
@@ -315,16 +388,15 @@ raises accuracy nor shortens the trace, and a looped checkpoint does not work at
 depths other than the one it was trained at.
 
 **Not shown.** That the loop cannot pay at a scale where there is real reasoning
-to compress. The negative results here are all at 135M-1.7B, on tasks either
-without serial structure (language modelling). The one attempt in the
-thinking regime was invalid (section 9). GLM-5.4 reports its gain from a 30B ablation with the same
-middle-block loop; nothing in this repository contradicts that, and the
-mechanism result in finding 1 is consistent with it.
+to compress. The thinking-regime result is a tie at 1.7B with two seeds, and the
+front-window variant is still running. Nor has any gate learned to allocate
+depth by difficulty: findings 3-6 are single-seed synthetic results and were not
+re-run. All of it is at 135M-1.7B; GLM-5.4 reports its gain from a 30B ablation
+with a middle-block loop, and nothing here contradicts that.
 
 **What a decisive test would need.** A model large enough that a reasoning task
-sits well above its floor (>7B, >50% accuracy), a loop that spans enough layers
-to matter, and enough compute to train it properly. That is out of reach of the
-two machines used here.
+sits well above its floor, a loop placed by measurement rather than by proportion,
+and several seeds with per-item scores.
 
 ## Retractions
 
@@ -342,6 +414,7 @@ were wrong for the same reason — runs stopped before the phase change:
 | width cannot replace depth | unlooped 16- and 24-layer stacks solve 4 hops as well as the loop; the loop saves parameters |
 | weight sharing costs 0.018 | three seeds: -0.0025 +- 0.0027, sign not consistent |
 | validation loss tables mixing best and final checkpoints | with cosine, final is best in all 6 runs |
+| which layers are repeated is not the main factor | front against middle differs by 0.027; the front loop beats dense at equal tokens |
 
 
 ## Pitfalls found the hard way

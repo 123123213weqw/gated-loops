@@ -1,0 +1,2 @@
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:   0%|          | 1/311 [00:00<02:02,  2.53it/s]Loading weights:  26%|██▌       | 81/311 [00:00<00:01, 212.10it/s]Loading weights:  46%|████▋     | 144/311 [00:00<00:00, 325.13it/s]Loading weights:  64%|██████▎   | 198/311 [00:00<00:00, 377.22it/s]Loading weights:  80%|████████  | 250/311 [00:00<00:00, 414.16it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 347.39it/s]
+[tf_loop350_s1] 3162 traces, 2679 to train on, 200 held out, 32 passes
