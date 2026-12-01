@@ -62,10 +62,15 @@ def main():
     ap.add_argument("--set", dest="which", default="r9", choices=sorted(SETS))
     ap.add_argument("--at", default="2000", help="a step number, or final")
     ap.add_argument("--seeds", type=int, nargs="*", default=[0, 1, 2])
+    ap.add_argument("--blocks", default="", help="score only these blocks, as start:end, e.g. 0:128")
     args = ap.parse_args()
     arms, seeds = SETS[args.which], args.seeds
+    lo, hi = (0, None) if not args.blocks else (int(x) if x else None for x in args.blocks.split(":"))
+    lo = lo or 0
     final = args.at == "final"
     label = "equal FLOPs (final)" if final else f"equal tokens (step {args.at})"
+    if args.blocks:
+        label += f", blocks {args.blocks}"
 
     got, nblocks = {}, {}
     print(f"\n=== {args.which}: {label}")
@@ -79,7 +84,8 @@ def main():
                 per.append(None)
                 cells.append(f"{'--':>13s}")
                 continue
-            b = blocks(rec)
+            b = blocks(rec)[lo:hi]
+            assert b, "--blocks asks for more than was scored"
             nblocks[name] = len(b)
             per.append(b)
             m = sum(b) / len(b)
