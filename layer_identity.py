@@ -144,9 +144,12 @@ def main():
         # The loop operation itself: run a layer again, keeping the original.
         # This is the cost a looped fine-tune has to start from.
         print("\n[5] run a layer twice (the atom of a loop)")
-        for i in (2, 4, 6, 8, 11, 14, 17, 20, 22):
-            if i < n:
-                show(f"dup {i}", ident[:i + 1] + [i] + ident[i + 1:])
+        # every layer, because the whole argument of this section rests on
+        # which ones are expensive to run twice
+        for i in range(n):
+            show(f"dup {i}", ident[:i + 1] + [i] + ident[i + 1:])
+        for a, b in ((3, 7), (5, 9), (6, 10), (7, 11)):
+            show(f"dup {a}:{b}", ident[:b] + list(range(a, b)) + ident[b:])
         for a, b in ((2, 6), (4, 8), (9, 13), (9, 17), (13, 17), (17, 21)):
             show(f"dup {a}:{b}", ident[:b] + list(range(a, b)) + ident[b:])
         for a, b in ((2, 6), (9, 17)):

@@ -64,17 +64,23 @@ def main():
     print(f"\n=== {label}")
     print(f"{'arm':22s} " + " ".join(f"{'seed' + str(s):>10s}" for s in SEEDS) + "     mean")
     for name, group, prefix in ARMS:
-        means, per_seed = [], []
+        means, per_seed, steps = [], [], []
         for s in SEEDS:
             rs = rows(dirs[group], prefix, s)
             if not rs:
                 per_seed.append(None)
                 continue
-            b = blocks(pick(rs, args.at))
+            rec = pick(rs, args.at)
+            if args.at == "final" and rec["step"] < 3000:
+                steps.append(f"@{rec['step']}")
+            else:
+                steps.append("")
+            b = blocks(rec)
             per_seed.append(b)
             means.append(sum(b) / len(b))
         got[name] = per_seed
-        cells = [f"{m:10.4f}" if m is not None else f"{'--':>10s}" for m in means]
+        cells = [f"{m:10.4f}{st}" if m is not None else f"{'--':>10s}"
+                 for m, st in zip(means, steps)]
         print(f"{name:22s} " + " ".join(cells)
               + (f"  {sum(means)/len(means):8.4f}" if means else ""))
 

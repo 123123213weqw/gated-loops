@@ -12,6 +12,7 @@ import glob
 import json
 import math
 import os
+import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -523,12 +524,33 @@ def page():
     )
 
 
+_CACHE = {"at": 0.0, "body": b""}
+_LOCK = threading.Lock()
+
+
+def cached_page():
+    """Rendering reads every log under ROOT; when the host is loaded that can
+    take longer than a browser is willing to wait, so render at most once per
+    REFRESH and serve the last finished page in between."""
+    with _LOCK:
+        if time.time() - _CACHE["at"] >= REFRESH:
+            _CACHE["body"] = page().encode()
+            _CACHE["at"] = time.time()
+    return _CACHE["body"]
+
+
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path not in ("/", "/index.html"):
             self.send_error(404)
             return
-        body = page().encode()
+        try:
+            body = cached_page()
+        except Exception as e:                       # a half-written jsonl line
+            body = f"<p>render failed: {e}</p>".encode()
+        if not body:
+            self.send_error(503)
+            return
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))

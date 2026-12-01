@@ -30,10 +30,14 @@ lands where the dense arm does: 0.8075 against 0.8075 at equal FLOPs with the
 block at the front, 0.815 against 0.8075 with it in the middle, and the trace
 does not get shorter in either place (section 14).
 
-**Where the block is repeated matters more than anything else tested.** Every
-earlier run repeated a middle band of layers. With the block at the front
-(layers 2-6), the loop beats the dense model by 0.01 nats when both see the same
-tokens, in all three seeds (section 13).
+**A loop at the front can beat the dense model at equal tokens.** Every earlier
+run repeated a middle band of layers. With a 4-layer block at the front (2:6)
+the loop is 0.009 nats better than the dense model when both see the same
+tokens, in all three seeds, and 0.009 worse at equal FLOPs. Holding the width
+fixed, the front beats the middle by 0.004 and the back by 0.007 at equal FLOPs.
+A second front window (5:9), which costs the same as 2:6 to duplicate before
+training, ends up 0.021 worse than it and loses to the dense model: where a loop
+helps is not predicted by how it starts (section 13).
 
 **Is the loop used at all?** Yes, but differently in the two settings. On the
 synthetic task each pass of the shared block performs exactly one step of the
@@ -58,7 +62,7 @@ generation cap had invalidated a whole section. Everything below was re-run.
 | is one extra pass too few? | 4 passes, 3 seeds | much worse: -0.249 +- 0.036 at equal FLOPs |
 | HumanEval harness unvalidated | canonical solutions through the same sandbox | 164/164 |
 | inference cost never measured | decode benchmark | linear in passes: 32 vs 24 passes is 0.77x |
-| which layers get repeated was never varied | front window 2:6 against middle 9:17, 3 seeds | 0.027 apart; the front loop beats dense by 0.009 at equal tokens |
+| which layers get repeated was never varied | four 4-layer windows (2:6, 5:9, 9:13, 17:21), 3 seeds each, equal width | front beats middle by 0.004 and back by 0.007 at equal FLOPs; the earlier 0.027 was mostly window width |
 | thinking regime never tested properly | self-distillation on 3162 own traces, 2 seeds, equal FLOPs, two window placements | tie at 0.81 in both, traces not shorter |
 | is the loop doing anything at all? | pass-by-pass probes | synthetic: one hop per pass; LM: second pass worth 0.016 nats, 40% of the first pass's update |
 
@@ -345,38 +349,69 @@ both arms (HumanEval 0.622 to 0.000 at lr 1e-4, and 0.006 at lr 1e-5 over
 loop-count policy experiments planned on this corpus could not be run. The
 raw logs were lost when another job on that host cleared the directory.
 
-## 13. Where the block is repeated matters more than anything else tested
+## 13. A loop at the front can beat the dense model at equal tokens; where to put it is not predicted by the untrained cost
 
 Every retrofit run above repeated a middle band of layers, chosen by proportion.
-An untrained scan on SmolLM2-1.7B (duplicate a layer or a 4-layer window and
-measure the loss change; `results/scan_smollm2.jsonl`) says that was one of the
-worse choices. Duplicating anything hurts, but the front hurts least and the
-back hurts most:
+**The first version of this section compared a 4-layer loop at the front (2:6)
+with an 8-layer loop in the middle (9:17) and read the 0.027 between them as
+position. That was confounded: the wider loop pays twice the extra compute, so
+at equal FLOPs it sees 25% fewer tokens.** The table below holds the width
+fixed. Four different 4-layer windows, each run twice, each with three seeds on
+SmolLM2-1.7B / TinyStories, at equal FLOPs to the dense arm (3086 steps of 28
+passes against 3600 of 24) and therefore at equal tokens at step 2000.
+Paired bootstrap over validation blocks; loss of the first named minus the
+second, so positive means the loop is worse.
 
-| repeated, untrained | loss change |
-|---|---|
-| layer 5 alone | +0.011 |
-| layers 2-5 | +0.057 |
-| layers 9-12 | +0.087 |
-| layers 17-20 | +0.265 |
-| layers 20-23 | +0.801 |
-| layer 22 alone | +18.68 |
+| loop x2 on | to duplicate, untrained | loop - dense, equal tokens | loop - dense, equal FLOPs |
+|---|---|---|---|
+| 2:6 | +0.079 | **-0.0093 +- 0.0009** | +0.0092 +- 0.0019 |
+| 5:9 | +0.089 | +0.0120 +- 0.0021 | +0.0285 +- 0.0035 |
+| 9:13 | +0.086 | -0.0052 +- 0.0019 | +0.0132 +- 0.0022 |
+| 17:21 | +0.297 | -0.0020 +- 0.0024 | +0.0162 +- 0.0031 |
+| 9:17 (8 layers, for reference) | +0.191 | -0.0003 +- 0.0012 | +0.0364 +- 0.0019 |
 
-Training confirms the ranking (paired bootstrap, SmolLM2-1.7B on TinyStories;
-loss of the first named minus the second, negative means the first is better):
+Three things follow.
 
-| comparison | equal tokens (step 2000) | equal FLOPs (final) |
-|---|---|---|
-| dense - loop x2 on 9:17 (+33% compute), 3 seeds | +0.0003 +- 0.0012 | -0.0364 +- 0.0019 |
-| dense - loop x2 on 2:6 (+14% compute), 3 seeds | **+0.0093 +- 0.0009** | -0.0093 +- 0.0019 |
-| loop 9:17 - loop 2:6, 3 seeds | +0.0090 +- 0.0005 | +0.0271 +- 0.0002 |
+**Position is worth about 0.004-0.007, not 0.027.** At equal width the front
+window beats the middle one by 0.0039 +- 0.0005 at equal FLOPs and the back one
+by 0.0069 +- 0.0012; every seed's CI excludes zero, so the ordering front >
+middle > back is real but small, a fifth of what the confounded comparison
+suggested. The 8-layer loop in the middle is another 0.0232 +- 0.0004 worse than
+the 4-layer one in the same place (paired directly); that is the width effect.
 
-With the block at the front, the loop is better than the dense model when both
-see the same tokens, by 0.01 nats, in all three seeds with CIs excluding zero.
-At equal FLOPs it is still 0.009 behind. So finding 7 holds as a statement about
-compute (the extra pass does not pay for itself) but not as a statement about
-data (the extra pass adds nothing): given the same tokens it does add something,
-if it sits at the front.
+**The untrained duplication cost does not predict the trained result.** 2:6, 5:9
+and 9:13 cost the same to duplicate before training (+0.079, +0.089, +0.086),
+and 2:6 and 5:9 are both at the front, yet 5:9 ends up 0.021 +- 0.0015 worse
+than 2:6 at equal tokens and is the one window that loses to the dense model
+there. So a cheap start is not sufficient. It is not clearly necessary either:
+17:21, the expensive one, is only 0.007 +- 0.0012 behind 2:6 at equal FLOPs.
+Across these four windows the untrained cost ranks none of the trained
+differences; telling 2:6 from 5:9 took three seeds of training each.
+
+**At equal tokens the loop is not a loss, except at 5:9.** Three of the four
+windows match or beat the dense model when both see the same tokens, by 0.002
+to 0.009, and at equal FLOPs all four lose, by 0.009 to 0.029. So finding 7
+holds as a statement about compute (the extra pass does not pay for itself) but
+not as a statement about data: given the same tokens the extra pass can add
+something. The size of that something, 0.009 nats at best, is the honest
+measure of what a single extra pass of four layers is worth here.
+
+![matched windows](figures/fig9_matched_windows.png)
+
+**Where the arms separate.** Each loop starts about 0.013 behind the dense model
+and closes the gap as it trains. 2:6 keeps closing it and is 0.009 ahead by
+step 2000. 9:13 and 17:21 draw level around step 1500-2000, then fall behind
+again as the dense model keeps improving. 5:9 is the odd one: it stops closing
+at step 500 and sits 0.009-0.018 behind for the rest of the run, in all three
+seeds. So the difference between 2:6 and 5:9 is not in where they start, which
+is why the untrained scan cannot see it, but in what happens over the first few
+hundred steps. Why the block at 5:9 does not recover is not established here.
+
+Step 2000 is the right place to read equal tokens and the right end of this
+figure should not be read that way. The dense arm's cosine runs to 3600 steps
+and the loop arms' to 3086, so past about step 2250 the loop arms are already
+annealing while the dense arm is not, and every curve turns up. By 3086 the 2:6
+lead has closed to 0.0017.
 
 **What each pass contributes in the fine-tuned LM** (`probe_lm.py`; SmolLM2-1.7B
 with layers 2:5 trained for two passes, 1000 steps, weights kept):
@@ -395,11 +430,12 @@ It is not the open-ended iteration the synthetic task shows, and its whole
 contribution is of the same order as the 0.009-0.016 nats the loop moves the
 loss by in the table above.
 
-The same scan on Qwen3-1.7B also ranks the front highest (best window 2-5,
--0.073; the 10-13 window used for its GSM8K runs was about 0), and the same
-pattern shows up before any training: a front-window loop starts with a
-held-out loss of 0.209 on the dense model's traces against 0.316 for a
-middle-window one (section 14).
+On Qwen3-1.7B the untrained scan also ranks the front highest (best window
+2-5, -0.073; the 10-13 window used for its GSM8K runs was about 0), and a
+front-window loop starts fine-tuning from a held-out loss of 0.209 on the dense
+model's traces against 0.316 for a middle-window one (section 14). Neither was
+trained at matched width on that model, and given the 5:9 result above the
+starting loss should not be read as a forecast.
 
 ## 14. Thinking regime, done properly
 
@@ -517,34 +553,38 @@ end.** Duplicating a layer in place, or a window, before any training:
 
 | | SmolLM2-1.7B | Qwen3-1.7B | SmolLM-135M |
 |---|---|---|---|
-| dup 2:6 (the front window) | +0.079 | **-0.069** | +0.121 |
+| one layer, median over all layers | +0.10 | +0.06 | +0.06 |
+| dup 2:6 | +0.079 | **-0.069** | +0.121 |
+| dup 5:9 | +0.089 | not run | not run |
 | dup 9:13 | +0.086 | +0.013 | +0.362 |
-| dup 13:17 | +0.145 | +0.090 | +0.132 |
+| dup 17:21 | +0.297 | not run | not run |
 | dup 22 in place | +17.05 | +0.077 | +0.075 |
 | append 2:6 at the end | +0.038 | +0.014 | +0.535 |
 
-A repeated pass costs a few percent of the baseline loss in the front and the
-middle, and is catastrophic only at the very end. The three 4-layer windows the
-matched-width training run compares cost +0.079 (2:6), +0.086 (9:13) and +0.297
-(17:21) to duplicate on SmolLM2 before any training. On Qwen3 the front window
-*improves* the model by 0.07 nats before any training. One window is the
-exception: 4:8 on SmolLM2 costs 0.67, because it spans layer 7, the layer whose
-ablation costs 3.24. This is the mechanism behind section 13: a loop applies a
-block's weights at a later depth, which is the cheap direction, and on Qwen3 the
-front is the only window whose duplicate does not hurt at all. It also says what
-the loop is not: the repeated block is not iterating, it is applying the same
-function to a state it already produced, and the later layers absorb that as a
-damped refinement (the probe in section 13: the second pass is worth 0.016 nats
-and moves the state 40% as much as the first).
+On SmolLM2 every layer from 2 to 21 can be run twice for between +0.014 and
++0.20 nats, one to thirteen percent of the baseline, except layer 6 (+0.41).
+The ends are another matter: layers 0, 1, 23 and 22 cost +1.3, +2.3, +3.7 and
++17.1. On Qwen3 no layer costs more than +0.08, and the front window *improves*
+the model by 0.07 nats before any training.
 
-The other exception is the very end. On SmolLM2, layer 22 duplicated in place
-costs 17 nats, and appending it after layer 23 still costs 0.81; append 2:6 at
-the end costs 0.54 at 135M. Qwen3 has no such layer (dup 22: +0.08). Where the
-cheap band ends is model-specific, and the scan that finds it costs 20 minutes
-of inference. It is the right prior for where to put a loop, but it is not yet a
-prediction of the trained result: on SmolLM2 the front window and 9:13 cost the
-same to duplicate, so the training comparison that separates them has to be run
-at matched window width.
+**The untrained cost is a floor, not a forecast.** The one window that starts
+expensively, 17:21 at +0.297, ends 0.007 +- 0.0012 behind 2:6 at equal FLOPs
+and ties the dense model at equal tokens (-0.002 +- 0.0024, CI includes zero in
+two of three seeds). Meanwhile 2:6, 5:9 and 9:13 all cost about +0.08, and
+after training they finish 0.021 apart, with 5:9 0.012 worse than the dense
+model. So this scan does not rank windows: the window it flags as costly trains
+within 0.007 of two of the three it calls cheap, and the window it calls
+cheapest is not the one that trains best. Telling 2:6 from 5:9 took three seeds
+of training each.
+
+What the scan does explain is the direction. A loop applies a block's weights at
+a later depth, which the move and twin tests above show is the cheap direction:
+a state that has been processed further is close enough to what the weights
+expect, a state processed less is not. That is also what the loop is not. The
+repeated block is not iterating; it applies the same function to a state it has
+already produced once, and the later layers absorb that as a damped refinement
+(the probe in section 13: the second pass is worth 0.016 nats and moves the
+state 40% as much as the first).
 
 ## What this does and does not show
 
@@ -556,14 +596,14 @@ SmolLM2, 1.7B Qwen3, two seeds). On GSM8K with a thinking model it neither
 raises accuracy nor shortens the trace, and a looped checkpoint does not work at
 depths other than the one it was trained at. The middle layers are redundant and
 specialised by depth: a layer can trade places with its neighbour for free but
-not with one eight layers away, and re-running an early block twice costs
-nothing before training — which is the mechanism that makes a front-window loop
-viable at all.
+not with one eight layers away. A 4-layer block run twice is within 0.01 of the
+dense model at equal tokens in three of four placements and loses at equal FLOPs
+in all four.
 
 **Not shown.** That the loop cannot pay at a scale where there is real reasoning
-to compress. The thinking-regime result is a tie at 1.7B with two seeds. The
-training comparison of window placement so far confounds width with position
-(2:6 is four layers, 9:17 is eight) and a matched-width run is in flight. Nor
+to compress. The thinking-regime result is a tie at 1.7B with two seeds. Why
+two front windows with the same untrained cost end 0.021 apart is not
+explained. Nor
 has any gate learned to allocate depth by difficulty: findings 3-6 are
 single-seed synthetic results and were not re-run. All of it is at 135M-1.7B;
 GLM-5.4 reports its gain from a 30B ablation with a middle-block loop, and
@@ -589,7 +629,8 @@ were wrong for the same reason — runs stopped before the phase change:
 | width cannot replace depth | unlooped 16- and 24-layer stacks solve 4 hops as well as the loop; the loop saves parameters |
 | weight sharing costs 0.018 | three seeds: -0.0025 +- 0.0027, sign not consistent |
 | validation loss tables mixing best and final checkpoints | with cosine, final is best in all 6 runs |
-| which layers are repeated is not the main factor | front against middle differs by 0.027; the front loop beats dense at equal tokens |
+| which layers are repeated is not the main factor | at matched width front against middle is 0.004, not 0.027; the front loop beats dense by 0.009 at equal tokens |
+| the untrained duplication cost is a good prior for where to put a loop | 2:6, 5:9 and 9:13 cost the same to duplicate and finish 0.021 apart; 17:21 costs four times as much and trains within 0.007 of 2:6 |
 | after the answer is settled the extra passes become near-identity | they still move the state 10-16% per pass; what is true is that on this task each pass is one step of the chase |
 
 
@@ -639,6 +680,7 @@ measure.py       pretrained baselines: BPB, MC accuracy, decode throughput
 eval_mc.py       multiple-choice scoring by log-likelihood
 figures.py       builds figures/ from results/
 fig_identity.py  builds fig8 from the layer_identity logs
+fig_windows.py   builds fig9 from the matched-window retrofit runs
 serve_status.py  read-only live status page over the jsonl logs
 verify_stats.py  paired bootstrap over per-block validation losses
 oracle_check.py  HumanEval harness check against the canonical solutions
@@ -650,7 +692,8 @@ probe_loop.py     pass-by-pass readout of a looped synthetic model
 probe_lm.py       loss and per-pass update size for 1-4 passes of a fine-tuned LM block
 layer_identity.py is a layer's own weight / order / duplication needed? (ablate, twin, swap, move, dup)
 scripts/identity_summary.py  condense those logs into the README numbers
-scripts/window_compare.py  matched-width window comparison: 2:6 against 9:13 and 17:21
+scripts/window_compare.py  matched-width window comparison: 2:6, 5:9, 9:13 and 17:21 against dense
+scripts/relay_runs.sh  copy a run directory from the training host to the status-page host via this Mac
 scripts/         run launchers and log analysers
 results/         raw jsonl (loopgate/, retrofit*/, qwen3/, gsm8k/, measure.jsonl); results/identity/ has the layer scans
 ```
