@@ -277,7 +277,7 @@ accuracy deltas. And 1.7B is small enough that GSM8K sits near the floor;
 nothing here rules out a loop paying at 30B, where there is more reasoning to
 compress.
 
-## 10. Duplicating any layer makes it worse
+## 10. Duplicating a layer is cheap at the front, destructive at the end
 
 Before training, run every layer twice and measure the loss change on Qwen3-1.7B
 (baseline 2.075):
@@ -290,7 +290,10 @@ Before training, run every layer twice and measure the loss change on Qwen3-1.7B
 Nothing helps by more than 0.073, which is 3.5% of the baseline. The model has
 no segment whose computation is "unfinished". Note that the best window is 2-5,
 not the semantically rich 23-26, and that duplicating the last layers destroys
-the output distribution.
+the output distribution. Section 15 repeats this scan with per-block CIs on
+three models and finds that a repeat is cheap wherever it lands between layers
+2 and 22 (on Qwen3 it helps at 2:6) and expensive only at the last positions —
+on SmolLM2, layer 22 duplicated in place costs 17 nats.
 
 ## 11. Weight sharing costs nothing detectable
 
@@ -434,6 +437,100 @@ scale, in this regime, looping neither helps nor hurts, and it does not move
 thinking into depth: the token counts are within noise of the dense arm, while
 each token costs 14-36% more to decode.
 
+## 15. The layers are specialised by depth, not by function
+
+Removing one middle layer costs almost nothing (section 10). That leaves two
+readings — the layers are interchangeable, or they are specialised but redundant
+— and the difference decides what a loop can mean. `layer_identity.py` asks the
+question directly: inference only, 128 TinyStories validation blocks of 512
+tokens, paired bootstrap over blocks. SmolLM2-1.7B (24 layers, baseline loss
+1.4816), Qwen3-1.7B (28, 2.0614), SmolLM-135M (30, 1.9528).
+
+**A few layers carry the model.** Ablation cost, worst few against the rest:
+
+| | worst layers | everything else |
+|---|---|---|
+| SmolLM2-1.7B | 1: +13.14, 0: +7.98, 7: +3.24, 23: +2.13 | median +0.085, max +0.42 |
+| Qwen3-1.7B | 0: +15.11, 1: +3.05, 2: +2.89 | median +0.093, max +0.28 |
+| SmolLM-135M | 0: +8.12, 11: +1.70, 1: +1.05, 29: +0.65 | median +0.17, max +0.32 |
+
+On Qwen3 the middle is not merely redundant, it is too deep: removing layer 10,
+14, 15 or 27 makes the loss *better* (-0.019, -0.023, -0.026, -0.021), and
+removing 10 and 14 together costs +0.024. No layer of either SmolLM is better
+gone, but none of their middle layers is load-bearing either.
+
+**The weights are not interchangeable — except with the neighbour.** Replace
+layer i by a copy of another layer's weights (layer count unchanged, so this
+measures the cost of losing layer i's own function):
+
+| substitution | SmolLM2-1.7B | Qwen3-1.7B | SmolLM-135M |
+|---|---|---|---|
+| copy of i+1 into slot i | median +0.23 | median +0.16 | median +0.32 |
+| copy of i+8 into slot i | median +1.63 | median +1.91 | median +0.82 |
+| ratio | 7x | 12x | 2.6x |
+
+A neighbouring layer can stand in for a layer; one eight layers away cannot. The
+function changes smoothly with depth, and over eight layers it changes
+completely. The ratio is smallest at 135M — depth specialisation grows with
+model size, though these are three different families, so that is a hint rather
+than a scaling law.
+
+**Order matters globally, not locally.** Swapping two neighbours is free, and
+sometimes helps; permuting the same 12 layers is catastrophic:
+
+| | SmolLM2-1.7B | Qwen3-1.7B | SmolLM-135M |
+|---|---|---|---|
+| swap 3,4 | +0.022 | +0.013 | +0.031 |
+| swap 11,12 | +0.050 | -0.001 | +0.195 |
+| swap 15,16 | +0.094 | -0.067 | +0.124 |
+| shuffle 6:17 (3 seeds) | +2.12, +6.65, +6.52 | +2.07, +3.34, +3.25 | +7.81, +6.26, +6.95 |
+| reverse 6:17 | +5.25 | +4.64 | +8.44 |
+
+Qwen3's neighbour swaps at 3,4 / 7,8 / 11,12 are +0.013, +0.012 and -0.001 with
+CIs that include zero; every other number in the table excludes it.
+
+So the model implements a *sequence* whose consecutive steps are close enough to
+commute, and the sequence as a whole is load-bearing. A block is not portable in
+either direction (move 2:5 after 12: +4.18/+5.93; move 10:13 to position 2:
++9.57/+3.23). A single layer is portable in one direction only: moving layer 5
+to position 15 costs +0.108 on SmolLM2 and +0.007 on Qwen3 (CI includes zero),
+while moving layer 11 back to position 3 costs +5.52 and +2.42. Applying a layer
+to a *more* processed state is nearly harmless; applying it to a *less*
+processed one is not. That is what "each layer is tuned to the statistics of the
+residual stream at its depth" looks like when it is measured.
+
+**Running a layer twice is the atom of a loop, and it costs little until the
+end.** Duplicating a layer in place, or a window, before any training:
+
+| | SmolLM2-1.7B | Qwen3-1.7B | SmolLM-135M |
+|---|---|---|---|
+| dup 2:6 (the front window) | +0.079 | **-0.069** | +0.121 |
+| dup 9:13 | +0.086 | +0.013 | +0.362 |
+| dup 13:17 | +0.145 | +0.090 | +0.132 |
+| dup 22 in place | +17.05 | +0.077 | +0.075 |
+| append 2:6 at the end | +0.038 | +0.014 | +0.535 |
+
+A repeated pass costs a few percent of the baseline loss in the front and the
+middle, and is catastrophic only at the very end. On Qwen3 the front window
+*improves* the model by 0.07 nats before any training. One window is the
+exception: 4:8 on SmolLM2 costs 0.67, because it spans layer 7, the layer whose
+ablation costs 3.24. This is the mechanism behind section 13: a loop applies a
+block's weights at a later depth, which is the cheap direction, and on Qwen3 the
+front is the only window whose duplicate does not hurt at all. It also says what
+the loop is not: the repeated block is not iterating, it is applying the same
+function to a state it already produced, and the later layers absorb that as a
+damped refinement (the probe in section 13: the second pass is worth 0.016 nats
+and moves the state 40% as much as the first).
+
+The other exception is the very end. On SmolLM2, layer 22 duplicated in place
+costs 17 nats, and appending it after layer 23 still costs 0.81; append 2:6 at
+the end costs 0.54 at 135M. Qwen3 has no such layer (dup 22: +0.08). Where the
+cheap band ends is model-specific, and the scan that finds it costs 20 minutes
+of inference. It is the right prior for where to put a loop, but it is not yet a
+prediction of the trained result: on SmolLM2 the front window and 9:13 cost the
+same to duplicate, so the training comparison that separates them has to be run
+at matched window width.
+
 ## What this does and does not show
 
 **Shown.** Looping supplies serial depth that width cannot (synthetic, 1-4 hops).
@@ -442,14 +539,20 @@ halting are learnable and can remove compute. On next-token prediction over two
 corpora the loop loses at matched FLOPs on every model tried (135M, 1.7B
 SmolLM2, 1.7B Qwen3, two seeds). On GSM8K with a thinking model it neither
 raises accuracy nor shortens the trace, and a looped checkpoint does not work at
-depths other than the one it was trained at.
+depths other than the one it was trained at. The middle layers are redundant and
+specialised by depth: a layer can trade places with its neighbour for free but
+not with one eight layers away, and re-running an early block twice costs
+nothing before training — which is the mechanism that makes a front-window loop
+viable at all.
 
 **Not shown.** That the loop cannot pay at a scale where there is real reasoning
-to compress. The thinking-regime result is a tie at 1.7B with two seeds, and the
-front-window variant is still running. Nor has any gate learned to allocate
-depth by difficulty: findings 3-6 are single-seed synthetic results and were not
-re-run. All of it is at 135M-1.7B; GLM-5.4 reports its gain from a 30B ablation
-with a middle-block loop, and nothing here contradicts that.
+to compress. The thinking-regime result is a tie at 1.7B with two seeds. The
+training comparison of window placement so far confounds width with position
+(2:6 is four layers, 9:17 is eight) and a matched-width run is in flight. Nor
+has any gate learned to allocate depth by difficulty: findings 3-6 are
+single-seed synthetic results and were not re-run. All of it is at 135M-1.7B;
+GLM-5.4 reports its gain from a 30B ablation with a middle-block loop, and
+nothing here contradicts that.
 
 **What a decisive test would need.** A model large enough that a reasoning task
 sits well above its floor, a loop placed by measurement rather than by proportion,
@@ -529,8 +632,10 @@ sft_think.py     fine-tune on those traces, dense or looped, then score GSM8K
 scripts/canonicalize.py  rewrite a checkpoint saved at any loop depth into base form
 probe_loop.py     pass-by-pass readout of a looped synthetic model
 probe_lm.py       loss and per-pass update size for 1-4 passes of a fine-tuned LM block
+layer_identity.py is a layer's own weight / order / duplication needed? (ablate, twin, swap, move, dup)
+scripts/identity_summary.py  condense those logs into the README numbers
 scripts/         run launchers and log analysers
-results/         raw jsonl (loopgate/, retrofit*/, qwen3/, gsm8k/, measure.jsonl)
+results/         raw jsonl (loopgate/, retrofit*/, qwen3/, gsm8k/, measure.jsonl); results/identity/ has the layer scans
 ```
 
 Reproduce a figure:

@@ -255,10 +255,15 @@ def main():
     mtag = os.path.basename(os.path.normpath(args.model))
     stem = f"{mtag}_{os.path.splitext(os.path.basename(args.train))[0]}"
     vstem = f"{mtag}_{os.path.splitext(os.path.basename(args.valid))[0]}"
+    # one cache per corpus, not per --out: arms started together would each
+    # tokenise the same file and race on the same cache path
+    cdir = os.environ.get("LOOPGATE_CACHE") or os.path.join(
+        os.path.dirname(os.path.normpath(args.out)), "cache")
+    os.makedirs(cdir, exist_ok=True)
     train_ids = load_blocks(args.train, tok, args.block, limit=args.max_train_blocks,
-                            cache=f"{args.out}/cache_{stem}_{args.block}.pt")
+                            cache=os.path.join(cdir, f"cache_{stem}_{args.block}.pt"))
     valid_ids = load_blocks(args.valid, tok, args.block, limit=args.eval_blocks,
-                            cache=f"{args.out}/cache_{vstem}_{args.block}.pt")
+                            cache=os.path.join(cdir, f"cache_{vstem}_{args.block}.pt"))
     cur = 1 if args.variant == "control" else args.loops
     print(f"[{args.tag}] layers={nlayers} middle={s}:{e} loops={args.loops} "
           f"passes={passes(cur)} (+{100*(passes(cur)/nlayers-1):.0f}%) "

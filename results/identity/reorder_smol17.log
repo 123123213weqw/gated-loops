@@ -1,0 +1,20 @@
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 9421.32it/s]
+SmolLM2-1.7B: 24 layers, 128 validation blocks, baseline loss 1.4816
+per-block sd 0.137, so an unpaired standard error would be 0.0121; the CIs below are paired over blocks
+
+[3] reorder
+  swap 3,4                           +0.0219  [+0.0141, +0.0301]
+  swap 7,8                           +0.1267  [+0.1168, +0.1370]
+  swap 11,12                         +0.0495  [+0.0445, +0.0547]
+  swap 15,16                         +0.0943  [+0.0894, +0.0993]
+  swap 19,20                         +0.0680  [+0.0642, +0.0720]
+  shuffle 6:17 (seed 0)              +2.1192  [+2.0234, +2.2257]
+  shuffle 6:17 (seed 1)              +6.6496  [+6.5075, +6.8252]
+  shuffle 6:17 (seed 2)              +6.5197  [+6.4338, +6.6088]
+  reverse 6:17                       +5.2510  [+5.1922, +5.3120]
+  move 2:5 to after 12               +4.1757  [+4.0961, +4.2557]
+  move 10:13 to position 2           +9.5657  [+9.4620, +9.6684]
+  move 5 to position 15              +0.1082  [+0.1011, +0.1155]
+  move 11 to position 3              +5.5182  [+5.4461, +5.5915]
+  move 16 to position 6              +1.4242  [+1.3988, +1.4477]
+  move 20 to position 10             +2.2857  [+2.2492, +2.3209]
