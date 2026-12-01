@@ -8,12 +8,16 @@
 # when it was scored.
 #
 # The fix is on the training side. Removing the overlapping stories from the
-# validation file selects against the typical ones and leaves text 0.28 nats
-# harder, so it cannot stand for the original distribution. Instead
+# validation file takes out the typical, easier ones (a scored block with a
+# near-duplicate in the pool reads 1.27 at step 250, one without 1.42), so
+# what is left stands for a different distribution. Instead
 # scripts/decontaminate_pool.py replaces every training block that shares a
 # 32-token window with the scored text by its nearest clean neighbour. The pool
 # keeps its size, so a seed draws the same block indices in the same order as in
 # retrofit8/9 and only the flagged positions hold different text.
+#
+# The earlier runs also scored only the first 128 blocks, which are the easiest
+# part of the validation file: 1.11 at step 250 against 1.46 for the next 384.
 #
 # Five arms, three seeds each, equal FLOPs to dense (3600 x 24 = 3086 x 28):
 #   dense, loop x2 on 2:6, 5:9, 9:13, 17:21

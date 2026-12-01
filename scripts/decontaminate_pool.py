@@ -1,14 +1,17 @@
 """Take out of the training pool every block that shares a window with the text
 the runs are scored on.
 
-Removing the overlapping stories from the validation file instead selects
-against the typical stories, which are the ones with near-duplicates in
-training: what is left is 0.28 nats harder at step 250 than the original
-validation text. So the validation text stays as it was and the training pool
-is cleaned. A flagged block is replaced by its nearest unflagged neighbour,
-which keeps the pool at the same size: the sampler's index sequence is
-unchanged, so a run with a given seed draws the same blocks in the same order
-as before, except at the flagged positions.
+Removing the overlapping stories from the validation file instead takes out
+the typical ones: a scored block with a near-duplicate in the pool reads at
+1.27 at step 250 and one without at 1.42, before the model has been trained on
+either. What is left is harder, by about 0.015 over a comparable span. (A
+first reading of 0.28 was mostly another effect: the 128 blocks the earlier
+runs scored are the easiest part of the validation file, 1.11 against 1.46 for
+the next 384 blocks.) Either way the validation text stays as it was and the
+training pool is cleaned. A flagged block is replaced by its nearest unflagged
+neighbour, which keeps the pool at the same size: the sampler's index sequence
+is unchanged, so a run with a given seed draws the same blocks in the same
+order as before, except at the flagged positions.
 
     python3 scripts/decontaminate_pool.py --cache /data/wangyue/runs/cache --tag SmolLM2-1.7B
 """

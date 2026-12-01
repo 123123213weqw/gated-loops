@@ -65,7 +65,8 @@ generation cap had invalidated a whole section. Everything below was re-run.
 | which layers get repeated was never varied | four 4-layer windows (2:6, 5:9, 9:13, 17:21), 3 seeds each, equal width | front beats middle by 0.004 and back by 0.007 at equal FLOPs; the earlier 0.027 was mostly window width |
 | thinking regime never tested properly | self-distillation on 3162 own traces, 2 seeds, equal FLOPs, two window placements | tie at 0.81 in both, traces not shorter |
 | is the loop doing anything at all? | pass-by-pass probes | synthetic: one hop per pass; LM: second pass worth 0.016 nats, 40% of the first pass's update |
-| does the scored text overlap the training file? | replay each run's sampler; build a validation file with no overlap | 30% of the validation stories are in the training file, but a run had drawn only 1.8-2.3% of the scored tokens it was scored on; the old runs cannot be re-scored, new ones should use `valid_clean.txt` |
+| does the scored text overlap the training file? | replay each run's sampler; rerun the five arms with the training pool cleaned | 30% of the validation stories are in the training file, but a run had drawn only 1.8-2.3% of the scored tokens it was scored on, and at step 250 the rerun is no further behind on those blocks than on the others; the old runs cannot be re-scored |
+| every score describes the easiest 65k tokens of the validation file | the first 128 blocks against the next 384, same model, step 250 | 1.11 against 1.46; retrofit10 scores 512 blocks |
 
 Two things did not survive and are retracted below: the GSM8K section and the
 sharing-cost decomposition. One thing did not change: at equal FLOPs the loop
@@ -652,7 +653,8 @@ six-step smoke test before the long run.
 | a looped checkpoint loads silently into the wrong layers | a checkpoint saved at depth L lists the coda at shifted indices. Load into the base layout first (`scripts/canonicalize.py`), then repeat the stack. |
 | looped stack with KV cache gives wrong or crashing output | every position needs its own `layer_idx`, the coda included. Deep-copy the block per pass and renumber all positions. |
 | results and model directories vanished mid-project | another job on the shared host cleared `/data/wangyue/runs`. Keep logs in git; the 135M shared/unshared logs and the HumanEval stability data were not recoverable. |
-| every validation loss is a little optimistic | the TinyStories train and valid files were cut from one stream: 6631 of 21,989 validation stories are in the training file verbatim, and 8.8% of the scored text lies in a 32-token stretch that is also in the training pool. A run samples with replacement from 200,000 blocks and draws 8-13% of them, so it had seen 1.8-2.3% of the scored tokens by the time it was scored. Arms with the same seed draw the same blocks, so a paired contrast is exposed on both sides up to the equal-token point and differs by 0.05-0.10% of scored tokens at equal FLOPs. `scripts/contamination.py` replays a run's sampler; `scripts/make_clean_valid.py` builds `valid_clean.txt`, 12,805 stories and 2.6M tokens with no shared 32-token window, for future runs. |
+| every validation loss is a little optimistic | the TinyStories train and valid files were cut from one stream: 6631 of 21,989 validation stories are in the training file verbatim, and 8.8% of the scored text lies in a 32-token stretch that is also in the training pool. A run samples with replacement from 200,000 blocks and draws 8-13% of them, so it had seen 1.8-2.3% of the scored tokens by the time it was scored. Arms with the same seed draw the same blocks, so a paired contrast is exposed on both sides up to the equal-token point and differs by 0.05-0.10% of scored tokens at equal FLOPs. `scripts/contamination.py` replays a run's sampler. New runs clean the training pool instead of the validation text: `scripts/decontaminate_pool.py` replaces the 3,030 blocks (1.5%) that share a 32-token window with the scored text by their nearest clean neighbour, which keeps the pool size and so the sampler's index sequence; `scripts/scored_overlap.py` checks the result. Taking the overlapping stories out of the validation file instead (`scripts/make_clean_valid.py`) leaves the atypical stories, which are the harder ones: a scored block with a near-duplicate in the pool reads 1.27 at step 250, one without 1.42. |
+| every absolute validation loss is flattering | the runs scored 128 validation blocks, the first 65k tokens of a 4.7M-token file. The same model at step 250 reads 1.11 on them and 1.46 on the next 384 blocks. Absolute losses in retrofit8/9 describe an unusually easy slice; contrasts between arms on it are reported for what they are. Score at least 512 blocks (`--eval_blocks`). |
 
 ## What to try next
 
@@ -697,6 +699,8 @@ scripts/identity_summary.py  condense those logs into the README numbers
 scripts/window_compare.py  matched-width window comparison: 2:6, 5:9, 9:13 and 17:21 against dense
 scripts/relay_runs.sh  copy a run directory from the training host to the status-page host via this Mac
 scripts/contamination.py  replay a run's sampler and measure how much of the scored text it drew
+scripts/decontaminate_pool.py  replace the training blocks that share a window with the scored text
+scripts/scored_overlap.py  which scored blocks have a near-duplicate in a training pool
 scripts/make_clean_valid.py  build a validation file with no text shared with the training file
 scripts/         run launchers and log analysers
 results/         raw jsonl (loopgate/, retrofit*/, qwen3/, gsm8k/, measure.jsonl); results/identity/ has the layer scans
