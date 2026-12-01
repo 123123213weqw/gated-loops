@@ -627,6 +627,7 @@ gsm8k.py         thinking-model fine-tune + generation eval
 measure.py       pretrained baselines: BPB, MC accuracy, decode throughput
 eval_mc.py       multiple-choice scoring by log-likelihood
 figures.py       builds figures/ from results/
+fig_identity.py  builds fig8 from the layer_identity logs
 serve_status.py  read-only live status page over the jsonl logs
 verify_stats.py  paired bootstrap over per-block validation losses
 oracle_check.py  HumanEval harness check against the canonical solutions
@@ -638,6 +639,7 @@ probe_loop.py     pass-by-pass readout of a looped synthetic model
 probe_lm.py       loss and per-pass update size for 1-4 passes of a fine-tuned LM block
 layer_identity.py is a layer's own weight / order / duplication needed? (ablate, twin, swap, move, dup)
 scripts/identity_summary.py  condense those logs into the README numbers
+scripts/window_compare.py  matched-width window comparison: 2:6 against 9:13 and 17:21
 scripts/         run launchers and log analysers
 results/         raw jsonl (loopgate/, retrofit*/, qwen3/, gsm8k/, measure.jsonl); results/identity/ has the layer scans
 ```

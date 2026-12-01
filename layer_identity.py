@@ -105,6 +105,11 @@ def main():
             show(f"twin-next: {i} <- copy of {i + 1}", [i + 1 if k == i else k for k in ident])
         for i in range(3, min(n - 8, 15)):
             show(f"twin-far: {i} <- copy of {i + 8}", [i + 8 if k == i else k for k in ident])
+        # the same distance, the other direction: earlier weights moved later.
+        # if the move tests are telling the truth this should be much cheaper
+        # than twin-far, which moves later weights earlier.
+        for i in range(11, min(n - 1, 23)):
+            show(f"twin-back: {i} <- copy of {i - 8}", [i - 8 if k == i else k for k in ident])
 
     if sec(3):
         print("\n[3] reorder")
