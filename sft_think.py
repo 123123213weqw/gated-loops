@@ -17,9 +17,9 @@ reproduces the shared no-cache generation.
 
 import argparse
 import copy
+import gc
 import json
 import math
-import os
 import random
 import time
 
@@ -136,6 +136,8 @@ def main():
     ap.add_argument("--gen_bs", type=int, default=16)
     ap.add_argument("--zero_shot", action="store_true")
     ap.add_argument("--val_traces", type=int, default=200)
+    ap.add_argument("--val_every", type=int, default=50)
+    ap.add_argument("--optim", default="adamw", choices=["adamw", "adafactor"])
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--tag", default="run")
     ap.add_argument("--out", default="/data/wangyue/runs/gsm8k2/think_results.jsonl")
@@ -166,10 +168,17 @@ def main():
         model.train()
         model.gradient_checkpointing_enable()
         model.enable_input_require_grads()
-        from transformers.optimization import Adafactor
-        opt = Adafactor(model.parameters(), lr=args.lr, scale_parameter=False,
-                        relative_step=False, warmup_init=False, weight_decay=0.0)
-        opt.clip_threshold = 1.0
+        if args.optim == "adamw":
+            # Adafactor's first steps are far too large for fine-tuning on the
+            # model's own outputs: the loss on its own traces jumps from 0.17 to
+            # 0.27 (lr 3e-5) or 0.58 (lr 1e-4) within twenty steps.
+            opt = torch.optim.AdamW(model.parameters(), lr=args.lr,
+                                    betas=(0.9, 0.95), weight_decay=0.0, fused=True)
+        else:
+            from transformers.optimization import Adafactor
+            opt = Adafactor(model.parameters(), lr=args.lr, scale_parameter=False,
+                            relative_step=False, warmup_init=False, weight_decay=0.0)
+            opt.clip_threshold = 1.0
         def lr_lambda(s):
             if s < args.warmup:
                 return (s + 1) / args.warmup
@@ -190,11 +199,21 @@ def main():
             opt.step()
             sched.step()
             run += tot / args.accum
+            if step % args.val_every == 0 or step == args.steps:
+                model.eval()
+                print(f"  held-out loss at step {step}: {held_out(model, val):.4f}",
+                      flush=True)
+                model.train()
             if step % 20 == 0 or step == args.steps:
                 print(f"  step {step:4d} loss {run / (20 if step % 20 == 0 else step % 20):.4f} "
                       f"{(time.time() - t0) / 60:.1f}min", flush=True)
                 run = 0.0
         val_after = held_out(model, val)
+        # free the optimizer state before decoding: AdamW's moments are 13 GB,
+        # which the sampler's KV cache cannot share on a 46 GB card
+        del opt, sched
+        gc.collect()
+        torch.cuda.empty_cache()
 
     model.eval()
     use_cache = True
