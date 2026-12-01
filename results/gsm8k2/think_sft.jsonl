@@ -2,3 +2,7 @@
 {"tag": "tr_dense_s1", "variant": "dense", "loops": 1, "passes": 28, "steps": 400, "eval_min": 49.7, "heldout": [0.1479, 0.1449], "n": 200, "acc": 0.805, "mean_tokens": 1835.9, "capped": 37}
 {"tag": "tr_loop_s1", "variant": "loop", "loops": 2, "passes": 38, "steps": 295, "eval_min": 68.5, "heldout": [0.3171, 0.1587], "n": 200, "acc": 0.79, "mean_tokens": 1834.2, "capped": 39}
 {"tag": "tr_loop_s0", "variant": "loop", "loops": 2, "passes": 38, "steps": 295, "eval_min": 70.7, "heldout": [0.315, 0.1583], "n": 200, "acc": 0.84, "mean_tokens": 1730.1, "capped": 31}
+{"tag": "tf_loop350_s0", "variant": "loop", "loops": 2, "passes": 32, "steps": 350, "eval_min": 58.0, "heldout": [0.2562, 0.1592], "n": 200, "acc": 0.795, "mean_tokens": 1806.7, "capped": 37}
+{"tag": "tf_loop350_s1", "variant": "loop", "loops": 2, "passes": 32, "steps": 350, "eval_min": 58.4, "heldout": [0.251, 0.1563], "n": 200, "acc": 0.82, "mean_tokens": 1850.9, "capped": 34}
+{"tag": "tf_loop400_s0", "variant": "loop", "loops": 2, "passes": 32, "steps": 400, "eval_min": 59.9, "heldout": [0.2562, 0.1656], "n": 200, "acc": 0.8, "mean_tokens": 1897.6, "capped": 37}
+{"tag": "tf_loop400_s1", "variant": "loop", "loops": 2, "passes": 32, "steps": 400, "eval_min": 59.7, "heldout": [0.251, 0.1629], "n": 200, "acc": 0.825, "mean_tokens": 1874.5, "capped": 36}

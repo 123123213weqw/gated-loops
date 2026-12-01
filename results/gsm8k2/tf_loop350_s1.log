@@ -1,2 +1,42 @@
 Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:   0%|          | 1/311 [00:00<02:02,  2.53it/s]Loading weights:  26%|██▌       | 81/311 [00:00<00:01, 212.10it/s]Loading weights:  46%|████▋     | 144/311 [00:00<00:00, 325.13it/s]Loading weights:  64%|██████▎   | 198/311 [00:00<00:00, 377.22it/s]Loading weights:  80%|████████  | 250/311 [00:00<00:00, 414.16it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 347.39it/s]
 [tf_loop350_s1] 3162 traces, 2679 to train on, 200 held out, 32 passes
+  step   20 loss 0.2230 1.9min
+  step   40 loss 0.1818 4.0min
+  held-out loss at step 50: 0.1720
+  step   60 loss 0.1713 6.3min
+  step   80 loss 0.1693 8.3min
+  held-out loss at step 100: 0.1668
+  step  100 loss 0.1726 10.7min
+  step  120 loss 0.1694 12.7min
+  step  140 loss 0.1683 14.7min
+  held-out loss at step 150: 0.1615
+  step  160 loss 0.1626 17.1min
+  step  180 loss 0.1465 19.1min
+  held-out loss at step 200: 0.1613
+  step  200 loss 0.1288 21.3min
+  step  220 loss 0.1197 23.4min
+  step  240 loss 0.1190 25.4min
+  held-out loss at step 250: 0.1596
+  step  260 loss 0.1175 27.7min
+  step  280 loss 0.1151 29.8min
+  held-out loss at step 300: 0.1559
+  step  300 loss 0.1179 32.1min
+  step  320 loss 0.1105 34.1min
+  step  340 loss 0.1103 36.1min
+  held-out loss at step 350: 0.1563
+  step  350 loss 0.0944 37.4min
+[tf_loop350_s1] copies+cache match shared no-cache on 24 tokens: True
+    16/200  acc 0.750  tok 2041  capped 2
+    32/200  acc 0.812  tok 1941  capped 4
+    48/200  acc 0.792  tok 1945  capped 8
+    64/200  acc 0.781  tok 1891  capped 11
+    80/200  acc 0.812  tok 1855  capped 13
+    96/200  acc 0.802  tok 1861  capped 18
+    112/200  acc 0.812  tok 1871  capped 20
+    128/200  acc 0.812  tok 1880  capped 24
+    144/200  acc 0.833  tok 1836  capped 24
+    160/200  acc 0.812  tok 1876  capped 30
+    176/200  acc 0.818  tok 1850  capped 31
+    192/200  acc 0.818  tok 1838  capped 33
+    200/200  acc 0.820  tok 1851  capped 34
+{"tag": "tf_loop350_s1", "variant": "loop", "loops": 2, "passes": 32, "steps": 350, "eval_min": 58.4, "heldout": [0.251, 0.1563], "n": 200, "acc": 0.82, "mean_tokens": 1850.9, "capped": 34}

@@ -413,7 +413,7 @@ loss on generated tokens only.
 | fine-tuned, dense, 400 steps, 2 seeds | 28 | 0.810, 0.805 | 1869, 1836 | 39, 37 |
 | fine-tuned, loop x2 on 10:20, 295 steps, 2 seeds, equal FLOPs | 38 | 0.840, 0.790 | 1730, 1834 | 31, 39 |
 | fine-tuned, loop x2 on 2:6, 350 steps, 2 seeds, equal FLOPs | 32 | 0.795, 0.820 | 1807, 1851 | 37, 34 |
-| fine-tuned, loop x2 on 2:6, 400 steps, 1 seed, equal steps | 32 | 0.800 | 1898 | 37 |
+| fine-tuned, loop x2 on 2:6, 400 steps, 2 seeds, equal steps | 32 | 0.800, 0.825 | 1898, 1874 | 37, 36 |
 
 Three readings. Untrained looping halves the model. Fine-tuning on its own
 traces repairs it completely, to 0.815 against the dense arm's 0.8075, which is
@@ -425,11 +425,11 @@ The loop arm on 10:20 was still improving on held-out loss at step 295 (0.159,
 against 0.145 for the dense arm, which had plateaued by step 50), so it was the
 less converged of the two. Placing the block at the front fixes that starting
 point (held-out 0.256 before training, against 0.316) and changes nothing in
-the outcome: 0.8075 against 0.8075 at equal FLOPs, 0.800 at equal steps, and
-1829 tokens against 1852.
+the outcome: 0.8075 against 0.8075 at equal FLOPs, 0.812 at equal steps,
+and 1829 tokens at equal FLOPs against 1852.
 
-Across the four looped arms, accuracy is 0.790-0.840 and trace length 1730-1898
-tokens; both lie inside the spread of the dense arm's own two seeds. At this
+Across the five looped arms, accuracy is 0.790-0.840 and trace length
+1730-1898 tokens; both lie inside the spread of the dense arm's own two seeds. At this
 scale, in this regime, looping neither helps nor hurts, and it does not move
 thinking into depth: the token counts are within noise of the dense arm, while
 each token costs 14-36% more to decode.

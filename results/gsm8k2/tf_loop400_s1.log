@@ -1,0 +1,45 @@
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:   0%|          | 1/311 [00:00<01:12,  4.27it/s]Loading weights:  44%|████▎     | 136/311 [00:00<00:00, 499.57it/s]Loading weights:  68%|██████▊   | 213/311 [00:00<00:00, 582.09it/s]Loading weights:  92%|█████████▏| 287/311 [00:00<00:00, 623.71it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 543.97it/s]
+[tf_loop400_s1] 3162 traces, 2679 to train on, 200 held out, 32 passes
+  step   20 loss 0.2228 1.9min
+  step   40 loss 0.1818 4.0min
+  held-out loss at step 50: 0.1721
+  step   60 loss 0.1717 6.4min
+  step   80 loss 0.1696 8.4min
+  held-out loss at step 100: 0.1679
+  step  100 loss 0.1732 10.8min
+  step  120 loss 0.1700 12.8min
+  step  140 loss 0.1694 14.9min
+  held-out loss at step 150: 0.1630
+  step  160 loss 0.1640 17.2min
+  step  180 loss 0.1486 19.3min
+  held-out loss at step 200: 0.1654
+  step  200 loss 0.1305 21.6min
+  step  220 loss 0.1230 23.6min
+  step  240 loss 0.1218 25.7min
+  held-out loss at step 250: 0.1634
+  step  260 loss 0.1205 28.0min
+  step  280 loss 0.1171 30.1min
+  held-out loss at step 300: 0.1584
+  step  300 loss 0.1196 32.5min
+  step  320 loss 0.1114 34.5min
+  step  340 loss 0.1112 36.5min
+  held-out loss at step 350: 0.1587
+  step  360 loss 0.0956 38.9min
+  step  380 loss 0.0860 40.9min
+  held-out loss at step 400: 0.1629
+  step  400 loss 0.0864 43.2min
+[tf_loop400_s1] copies+cache match shared no-cache on 24 tokens: True
+    16/200  acc 0.875  tok 1855  capped 2
+    32/200  acc 0.844  tok 1834  capped 5
+    48/200  acc 0.812  tok 1899  capped 9
+    64/200  acc 0.828  tok 1879  capped 11
+    80/200  acc 0.838  tok 1836  capped 12
+    96/200  acc 0.844  tok 1848  capped 16
+    112/200  acc 0.839  tok 1862  capped 19
+    128/200  acc 0.844  tok 1867  capped 22
+    144/200  acc 0.847  tok 1841  capped 24
+    160/200  acc 0.825  tok 1880  capped 29
+    176/200  acc 0.824  tok 1877  capped 32
+    192/200  acc 0.823  tok 1872  capped 35
+    200/200  acc 0.825  tok 1874  capped 36
+{"tag": "tf_loop400_s1", "variant": "loop", "loops": 2, "passes": 32, "steps": 400, "eval_min": 59.7, "heldout": [0.251, 0.1629], "n": 200, "acc": 0.825, "mean_tokens": 1874.5, "capped": 36}
