@@ -459,6 +459,8 @@ On Qwen3 the middle is not merely redundant, it is too deep: removing layer 10,
 removing 10 and 14 together costs +0.024. No layer of either SmolLM is better
 gone, but none of their middle layers is load-bearing either.
 
+![layer identity](figures/fig8_layer_identity.png)
+
 **The weights are not interchangeable — except with the neighbour.** Replace
 layer i by a copy of another layer's weights (layer count unchanged, so this
 measures the cost of losing layer i's own function):
@@ -511,7 +513,9 @@ end.** Duplicating a layer in place, or a window, before any training:
 | append 2:6 at the end | +0.038 | +0.014 | +0.535 |
 
 A repeated pass costs a few percent of the baseline loss in the front and the
-middle, and is catastrophic only at the very end. On Qwen3 the front window
+middle, and is catastrophic only at the very end. The three 4-layer windows the
+matched-width training run compares cost +0.079 (2:6), +0.086 (9:13) and +0.297
+(17:21) to duplicate on SmolLM2 before any training. On Qwen3 the front window
 *improves* the model by 0.07 nats before any training. One window is the
 exception: 4:8 on SmolLM2 costs 0.67, because it spans layer 7, the layer whose
 ablation costs 3.24. This is the mechanism behind section 13: a loop applies a
