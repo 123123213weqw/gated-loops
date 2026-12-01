@@ -15,10 +15,11 @@ import os
 import random
 
 ARMS = [
-    ("dense      24 passes", "retrofit8", "r8_dense_s"),
-    ("front  2:6 28 passes", "retrofit8", "r8_win25_s"),
-    ("middle 9:13 28 passes", "retrofit9", "w9_13_s"),
-    ("back  17:21 28 passes", "retrofit9", "w17_21_s"),
+    ("dense       24 pass", "retrofit8", "r8_dense_s"),
+    ("2:6   front cheap", "retrofit8", "r8_win25_s"),
+    ("5:9   front costly", "retrofit9", "w5_9_s"),
+    ("9:13  middle cheap", "retrofit9", "w9_13_s"),
+    ("17:21 back costly", "retrofit9", "w17_21_s"),
 ]
 SEEDS = (0, 1, 2)
 
@@ -77,7 +78,7 @@ def main():
         print(f"{name:22s} " + " ".join(cells)
               + (f"  {sum(means)/len(means):8.4f}" if means else ""))
 
-    ref = "dense      24 passes"
+    ref = "dense       24 pass"
     print("\npaired over blocks, arm minus dense (negative is better):")
     for name, _, _ in ARMS[1:]:
         diffs = []
@@ -96,10 +97,10 @@ def main():
                 + f"   mean {mu:+.4f} sd {sd:.4f}{stars}")
 
     print("\npaired over blocks, arm minus front 2:6:")
-    for name in ("middle 9:13 28 passes", "back  17:21 28 passes"):
+    for name in ("5:9   front costly", "9:13  middle cheap", "17:21 back costly"):
         diffs = []
         for s in SEEDS:
-            a, b = got[name][s], got["front  2:6 28 passes"][s]
+            a, b = got[name][s], got["2:6   front cheap"][s]
             if a is None or b is None:
                 continue
             m, lo, hi = boot([x - y for x, y in zip(a, b)])
