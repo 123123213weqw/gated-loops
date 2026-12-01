@@ -1,16 +1,24 @@
 #!/bin/bash
-# The matched-window comparison again, scored on a validation file with no
-# overlap with the training file. Training is unchanged (same corpus, same
-# seed, same steps), so the models should match the retrofit9 arms; only the
-# scored text changes, from one where 8.8% of tokens sit in a 32-token stretch
-# that is also in the training pool to one where none do.
+# The matched-window comparison again, scored on validation text the runs have
+# never seen, on four times as much of it.
+#
+# What is wrong with retrofit8/9: the TinyStories train and valid files were cut
+# from one stream, so 8.8% of the scored text lies in a 32-token stretch that is
+# also in the training pool, and each run had drawn 1.8-2.3% of the scored tokens
+# when it was scored.
+#
+# The fix is on the training side. Removing the overlapping stories from the
+# validation file selects against the typical ones and leaves text 0.28 nats
+# harder, so it cannot stand for the original distribution. Instead
+# scripts/decontaminate_pool.py replaces every training block that shares a
+# 32-token window with the scored text by its nearest clean neighbour. The pool
+# keeps its size, so a seed draws the same block indices in the same order as in
+# retrofit8/9 and only the flagged positions hold different text.
 #
 # Five arms, three seeds each, equal FLOPs to dense (3600 x 24 = 3086 x 28):
 #   dense, loop x2 on 2:6, 5:9, 9:13, 17:21
-# One seed of every arm per wave, five GPUs.
-#
-# Scored on 512 blocks (262k tokens) instead of 128, which halves the width of
-# a paired interval; the first eval is slower but training is the same.
+# One seed of every arm per wave, five GPUs. Scored on 512 blocks (262k tokens)
+# instead of 128; the first 128 of them are the blocks retrofit8/9 scored.
 P=python3
 cd /data/wangyue/code/loopgate || exit 1
 OUT=/data/wangyue/runs/retrofit10
@@ -18,7 +26,8 @@ mkdir -p "$OUT"
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 D="--model /data/wangyue/models/SmolLM2-1.7B \
    --train /data/wangyue/datasets/tinystories/train.txt \
-   --valid /data/wangyue/datasets/tinystories/valid_clean.txt --out $OUT \
+   --train_cache /data/wangyue/runs/cache/cache_SmolLM2-1.7B_train_512_decontam.pt \
+   --valid /data/wangyue/datasets/tinystories/valid.txt --out $OUT \
    --max_train_blocks 200000 --optim adafactor --amp --grad_ckpt --accum 1 \
    --lr 1e-4 --bs 8 --block 512 --eval_blocks 512 --eval_bs 4 --eval_every 250 \
    --sched cosine --warmup 100 --eval_depths 0"

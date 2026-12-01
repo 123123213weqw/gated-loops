@@ -147,6 +147,9 @@ def main():
     ap.add_argument("--eval_depths", type=int, default=3,
                     help="how many loop depths to evaluate (1 = training depth only)")
     ap.add_argument("--max_train_blocks", type=int, default=20000)
+    ap.add_argument("--train_cache", default="",
+                    help="use this file as the training-block cache instead of the one derived "
+                         "from the model and corpus names, e.g. a decontaminated pool")
     ap.add_argument("--out", default="runs/retrofit2")
     ap.add_argument("--tag", default="run")
     args = ap.parse_args()
@@ -265,7 +268,7 @@ def main():
         os.path.dirname(os.path.normpath(args.out)), "cache")
     os.makedirs(cdir, exist_ok=True)
     train_ids = load_blocks(args.train, tok, args.block, limit=args.max_train_blocks,
-                            cache=os.path.join(cdir, f"cache_{stem}_{args.block}.pt"))
+                            cache=args.train_cache or os.path.join(cdir, f"cache_{stem}_{args.block}.pt"))
     valid_ids = load_blocks(args.valid, tok, args.block, limit=args.eval_blocks,
                             cache=os.path.join(cdir, f"cache_{vstem}_{args.block}.pt"))
     cur = 1 if args.variant == "control" else args.loops
