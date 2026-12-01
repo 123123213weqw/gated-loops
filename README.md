@@ -291,9 +291,9 @@ Nothing helps by more than 0.073, which is 3.5% of the baseline. The model has
 no segment whose computation is "unfinished". Note that the best window is 2-5,
 not the semantically rich 23-26, and that duplicating the last layers destroys
 the output distribution. Section 15 repeats this scan with per-block CIs on
-three models and finds that a repeat is cheap wherever it lands between layers
-2 and 22 (on Qwen3 it helps at 2:6) and expensive only at the last positions —
-on SmolLM2, layer 22 duplicated in place costs 17 nats.
+three models: a repeat is cheap in the front and the middle — on Qwen3, 2:6
+even helps by 0.07 nats before any training — and expensive only at the last
+positions, where on SmolLM2 layer 22 duplicated in place costs 17 nats.
 
 ## 11. Weight sharing costs nothing detectable
 

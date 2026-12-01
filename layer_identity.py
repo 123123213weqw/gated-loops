@@ -142,7 +142,7 @@ def main():
         for i in (2, 4, 6, 8, 11, 14, 17, 20, 22):
             if i < n:
                 show(f"dup {i}", ident[:i + 1] + [i] + ident[i + 1:])
-        for a, b in ((2, 6), (4, 8), (9, 13), (9, 17), (13, 17)):
+        for a, b in ((2, 6), (4, 8), (9, 13), (9, 17), (13, 17), (17, 21)):
             show(f"dup {a}:{b}", ident[:b] + list(range(a, b)) + ident[b:])
         for a, b in ((2, 6), (9, 17)):
             show(f"append {a}:{b} at end", ident + list(range(a, b)))
