@@ -50,7 +50,7 @@ generation cap had invalidated a whole section. Everything below was re-run.
 | is one extra pass too few? | 4 passes, 3 seeds | much worse: -0.249 +- 0.036 at equal FLOPs |
 | HumanEval harness unvalidated | canonical solutions through the same sandbox | 164/164 |
 | inference cost never measured | decode benchmark | linear in passes: 32 vs 24 passes is 0.77x |
-| which layers get repeated was never varied | front window 2:6 against middle 9:17, 2 seeds | 0.027 apart; the front loop beats dense at equal tokens |
+| which layers get repeated was never varied | front window 2:6 against middle 9:17, 3 seeds | 0.027 apart; the front loop beats dense by 0.009 at equal tokens |
 | thinking regime never tested properly | self-distillation on 3162 own traces, 2 seeds, equal FLOPs | tie at 0.81, traces not shorter |
 
 Two things did not survive and are retracted below: the GSM8K section and the
@@ -96,6 +96,28 @@ its trained depth (mean of 3 seeds at L=4: 0.396 on 4 hops, L=2: 0.667 on
 A model trained on <=2 hops holds accuracy out to `L=32` and never learns 3 or 4
 hops at any loop count. The shared block learns to become near-identity once the
 answer is settled; it does not learn to iterate further on its own.
+
+**Correction from a pass-by-pass probe.** The explanation just given, that the
+block becomes near-identity once the answer is settled, is wrong about the
+mechanism. A linear probe on the state after each pass of the 4-layer block
+(`probe_loop.py`), on problems that need 4 hops, reads off the node reached
+after k hops at pass k+1 and not before:
+
+| readable after pass | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| start node | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| after 1 hop | 0.17 | **1.00** | 1.00 | 1.00 | 1.00 |
+| after 2 hops | 0.17 | 0.17 | **1.00** | 1.00 | 1.00 |
+| after 3 hops | 0.17 | 0.20 | 0.20 | **0.99** | 1.00 |
+| after 4 hops | 0.17 | 0.19 | 0.25 | 0.25 | **1.00** |
+
+Each pass of the same block performs exactly one step of the chase. Passes
+beyond what a problem needs still move the state by 10-16% per pass; they are
+not identity, they merely stop changing the answer. The unlooped 24-layer model
+reaches the same four nodes after 12, 16, 16 and 20 layers: it solves the task
+with an uneven, one-off allocation of layers. Weight sharing is what produces
+the reusable step. (One unexplained detail: on problems that need exactly 3
+hops the final answer only becomes readable at pass 5, one pass late.)
 
 ## 3. A multiplicative residual gate is unidentifiable
 
@@ -334,12 +356,12 @@ loss of the first named minus the second, negative means the first is better):
 | comparison | equal tokens (step 2000) | equal FLOPs (final) |
 |---|---|---|
 | dense - loop x2 on 9:17 (+33% compute), 3 seeds | +0.0003 +- 0.0012 | -0.0364 +- 0.0019 |
-| dense - loop x2 on 2:6 (+14% compute), 2 seeds | **+0.0096 +- 0.0011** | -0.0083 +- 0.0014 |
-| loop 9:17 - loop 2:6, 2 seeds | +0.0092 +- 0.0006 | +0.0272 +- 0.0001 |
+| dense - loop x2 on 2:6 (+14% compute), 3 seeds | **+0.0093 +- 0.0009** | -0.0093 +- 0.0019 |
+| loop 9:17 - loop 2:6, 3 seeds | +0.0090 +- 0.0005 | +0.0271 +- 0.0002 |
 
 With the block at the front, the loop is better than the dense model when both
-see the same tokens, by 0.01 nats, in both seeds with CIs excluding zero. At
-equal FLOPs it is still 0.008 behind. So finding 7 holds as a statement about
+see the same tokens, by 0.01 nats, in all three seeds with CIs excluding zero.
+At equal FLOPs it is still 0.009 behind. So finding 7 holds as a statement about
 compute (the extra pass does not pay for itself) but not as a statement about
 data (the extra pass adds nothing): given the same tokens it does add something,
 if it sits at the front.
@@ -415,6 +437,7 @@ were wrong for the same reason — runs stopped before the phase change:
 | weight sharing costs 0.018 | three seeds: -0.0025 +- 0.0027, sign not consistent |
 | validation loss tables mixing best and final checkpoints | with cosine, final is best in all 6 runs |
 | which layers are repeated is not the main factor | front against middle differs by 0.027; the front loop beats dense at equal tokens |
+| after the answer is settled the extra passes become near-identity | they still move the state 10-16% per pass; what is true is that on this task each pass is one step of the chase |
 
 
 ## Pitfalls found the hard way
