@@ -1,0 +1,2 @@
+{"tag": "t_zs_dense", "variant": "dense", "loops": 1, "passes": 28, "steps": 0, "eval_min": 48.0, "n": 200, "acc": 0.77, "mean_tokens": 1904.2, "capped": 44}
+{"tag": "t_zs_loop", "variant": "loop", "loops": 2, "passes": 38, "steps": 0, "eval_min": 66.4, "heldout": null, "n": 200, "acc": 0.495, "mean_tokens": 2468.5, "capped": 101}

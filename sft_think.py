@@ -27,6 +27,7 @@ import torch
 import torch.nn.functional as F
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
+import gen_traces_fast as GTF
 import gsm8k as G
 
 
@@ -47,14 +48,12 @@ def build(model_dir, lo, hi, loops, dtype=torch.float32):
 
 
 def to_copies(model):
-    """replace the shared block by deep copies, one per pass, each with its own
-    layer_idx so the KV cache has a slot per pass"""
+    """replace the shared block by deep copies, one per pass, and renumber every
+    position in the stack: the KV cache is indexed by layer_idx, so the coda's
+    original numbers would otherwise collide with the second pass's"""
     pre, mid, post, loops = model._parts
     seq = pre + [copy.deepcopy(l) for _ in range(loops) for l in mid] + post
-    known = {id(m) for m in pre} | {id(m) for m in post}
     for i, l in enumerate(seq):
-        if id(l) in known:
-            continue
         for mod in l.modules():
             if hasattr(mod, "layer_idx"):
                 mod.layer_idx = i
@@ -63,7 +62,7 @@ def to_copies(model):
 
 def step_loss(model, ids, w, amp=True):
     with torch.autocast("cuda", dtype=torch.bfloat16, enabled=amp):
-        logits = model(ids).logits
+        logits = model(ids, use_cache=False).logits
     sl = logits[:, :-1].float()
     ce = F.cross_entropy(sl.reshape(-1, sl.size(-1)), ids[:, 1:].reshape(-1),
                          reduction="none")
@@ -72,7 +71,20 @@ def step_loss(model, ids, w, amp=True):
 
 
 @torch.no_grad()
-def evaluate(model, tok, data, max_new, gen_bs, use_cache):
+def held_out(model, val):
+    """mean loss on generated tokens of traces never trained on"""
+    if not val:
+        return float("nan")
+    model.eval()
+    tot = 0.0
+    for ids, w in val:
+        tot += step_loss(model, ids.view(1, -1).cuda(), w.view(1, -1).cuda()).item()
+    return tot / len(val)
+
+
+@torch.no_grad()
+def evaluate(model, tok, data, max_new, gen_bs, use_cache=True):
+    """greedy decoding through the fast sampler: HF generate is ~60 ms per step"""
     tok.padding_side = "left"
     if tok.pad_token_id is None:
         tok.pad_token = tok.eos_token
@@ -80,12 +92,10 @@ def evaluate(model, tok, data, max_new, gen_bs, use_cache):
     for i in range(0, len(data), gen_bs):
         chunk = data[i:i + gen_bs]
         prompts = [G.chat(tok, q, None, None, True) for q, _, _ in chunk]
-        enc = tok(prompts, return_tensors="pt", padding=True).to("cuda")
-        out = model.generate(**enc, max_new_tokens=max_new, do_sample=False,
-                             pad_token_id=tok.pad_token_id, use_cache=use_cache)
-        for (q, _, gold), ids in zip(chunk, out[:, enc["input_ids"].shape[1]:]):
-            text = tok.decode(ids, skip_special_tokens=True)
-            n = int((ids != tok.pad_token_id).sum())
+        gen = GTF.sample(model, tok, prompts, max_new, 0.0, 1.0, 1)
+        texts = tok.batch_decode(gen, skip_special_tokens=True)
+        for (q, _, gold), row, text in zip(chunk, gen.tolist(), texts):
+            n = sum(1 for t in row if t != tok.pad_token_id)
             ntok += n
             trunc += int(n >= max_new)
             nums = G.NUM.findall(text.split("\\boxed")[-1]) or G.NUM.findall(text)
@@ -125,6 +135,7 @@ def main():
     ap.add_argument("--max_new_tokens", type=int, default=3072)
     ap.add_argument("--gen_bs", type=int, default=16)
     ap.add_argument("--zero_shot", action="store_true")
+    ap.add_argument("--val_traces", type=int, default=200)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--tag", default="run")
     ap.add_argument("--out", default="/data/wangyue/runs/gsm8k2/think_results.jsonl")
@@ -145,10 +156,14 @@ def main():
                 w = [0.0] * len(p) + [1.0] * (len(r["gen_ids"]) + 1)
                 ex.append((torch.tensor(ids), torch.tensor(w)))
         random.Random(args.seed).shuffle(ex)
-        print(f"[{args.tag}] {len(rows)} traces, {len(ex)} within {args.max_len} tokens, "
+        n_val = min(args.val_traces, len(ex) // 5)
+        val, ex = ex[:n_val], ex[n_val:]
+        print(f"[{args.tag}] {len(rows)} traces, {len(ex)} to train on, {n_val} held out, "
               f"{len(model.model.layers)} passes", flush=True)
 
-        model.cuda().train()
+        model.cuda()
+        val_before = held_out(model, val)
+        model.train()
         model.gradient_checkpointing_enable()
         model.enable_input_require_grads()
         from transformers.optimization import Adafactor
@@ -179,6 +194,7 @@ def main():
                 print(f"  step {step:4d} loss {run / (20 if step % 20 == 0 else step % 20):.4f} "
                       f"{(time.time() - t0) / 60:.1f}min", flush=True)
                 run = 0.0
+        val_after = held_out(model, val)
 
     model.eval()
     use_cache = True
@@ -191,7 +207,9 @@ def main():
     res = evaluate(model, tok, test, args.max_new_tokens, args.gen_bs, use_cache)
     rec = {"tag": args.tag, "variant": args.variant, "loops": loops,
            "passes": len(model.model.layers), "steps": 0 if args.zero_shot else args.steps,
-           "eval_min": round((time.time() - t0) / 60, 1), **res}
+           "eval_min": round((time.time() - t0) / 60, 1),
+           "heldout": None if args.zero_shot else [round(val_before, 4), round(val_after, 4)],
+           **res}
     print(json.dumps(rec), flush=True)
     with open(args.out, "a") as f:
         f.write(json.dumps(rec) + "\n")

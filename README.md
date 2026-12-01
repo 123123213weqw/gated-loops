@@ -8,22 +8,49 @@ Everything below is backed by a figure or by raw jsonl in `results/`.
 
 ## The short version
 
-**Looping buys serial depth.** On a task whose depth requirement is explicit
-(pointer chasing with `h` hops), a 4-layer stack looped `L` times solves it
-exactly when `L >= h`, at every model size, and no amount of width substitutes
-for that.
+**Looping buys serial depth, and it saves parameters, not compute.** On a task
+whose depth requirement is explicit (pointer chasing with `h` hops), a 4-layer
+stack looped `L` times solves it exactly when `L >= h`. But unlooped stacks of
+distinct layers solve the same task just as well at 24k steps (16 distinct
+layers: 0.997 on 4 hops, the loop: 1.000). What the loop saves is parameters
+(3.2M against 12.7M-19M) at equal or higher compute.
 
 **On language modelling it does not pay.** Fine-tuning a pretrained LM with a
 looped middle block, at matched FLOPs, is worse than fine-tuning the same model
 without the loop, on three models (135M, 1.7B SmolLM2, 1.7B Qwen3), two corpora
-(wikitext, TinyStories) and two seeds.
+(wikitext, TinyStories); with three seeds on SmolLM2-1.7B the deficit is
+0.036 +- 0.002 nats and the paired-bootstrap CI excludes zero in every seed.
+At equal tokens instead of equal FLOPs the two tie, so the extra pass buys
+nothing that more data would not. Weight sharing itself costs nothing
+detectable: shared against unshared is -0.0025 +- 0.0027.
 
 **The likely reason is that next-token prediction does not need serial depth.**
 The regime where looping should pay (a thinking model on a task requiring
 multi-step reasoning) has **not** been tested properly yet: the first attempt
 was invalidated by a generation cap (see section 9).
 
-## 1. Looping buys depth, and width cannot replace it
+## Second pass: what changed when the holes were closed
+
+A first audit of this repository found that most numbers rested on one seed,
+none had an error bar, several tasks could not have shown an effect, and one
+generation cap had invalidated a whole section. Everything below was re-run.
+
+| hole | how it was closed | result |
+|---|---|---|
+| GSM8K "at the floor" (0.145) | same model, 3072-token budget | **0.770** on 200 problems at 1904 tokens; the floor was the cap |
+| no error bars, one seed | 3 seeds, per-block losses, paired bootstrap | every retrofit comparison below has a CI |
+| sharing "costs 0.018" | shared vs unshared, 3 seeds | -0.0025 +- 0.0027, sign not consistent: no cost |
+| best checkpoint vs final | warmup + cosine | final is the best checkpoint in all 6 runs |
+| "width cannot replace depth" | unlooped 16- and 24-layer stacks, 3 seeds, 24k steps | both match the loop; the loop saves parameters |
+| is one extra pass too few? | 4 passes, 3 seeds | much worse: -0.249 +- 0.036 at equal FLOPs |
+| HumanEval harness unvalidated | canonical solutions through the same sandbox | 164/164 |
+| inference cost never measured | decode benchmark | linear in passes: 32 vs 24 passes is 0.77x |
+
+Two things did not survive and are retracted below: the GSM8K section and the
+sharing-cost decomposition. One thing did not change: at equal FLOPs the loop
+loses on next-token prediction, by about the same margin as before.
+
+## 1. Looping buys depth; what it saves is parameters
 
 ![depth vs params](figures/fig1_depth_vs_params.png)
 
@@ -39,6 +66,21 @@ Two things had to be discovered the hard way:
   curriculum admits it. Runs stopped before the transition look like failures.
 - **Deep supervision at every exit hurts** when early exits are unsolvable
   (`h=3` cannot be done in one pass). Supervision on the final exit only.
+
+**Second pass (3 seeds, 24k steps, each model at its own trained depth).**
+
+| run | params | 1-3 hops | 4 hops | 5-8 hops |
+|---|---|---|---|---|
+| 4 layers looped 6x (L=6) | 3.2M | 1.000 | 1.000 | chance |
+| 24 distinct layers (L=1), equal compute | 19.0M | 1.000 | 0.986 | chance |
+| 16 distinct layers (L=1), two thirds of the compute | 12.7M | 1.000 | 0.997 | chance |
+
+So unlooped depth solves the task as well as looped depth, and it does not
+need one layer per hop. The loop's advantage is parameters, not compute. The
+earlier claim that width cannot replace depth rested on 12k-step single-seed
+runs and is not established at this budget. The looped model is also tied to
+its trained depth (mean of 3 seeds at L=4: 0.396 on 4 hops, L=2: 0.667 on
+2 hops), which the unlooped stacks are not subject to.
 
 ## 2. Extra loops never teach a new hop
 
@@ -110,6 +152,25 @@ An earlier version of this repository reported that the loop lost because the
 corpus was too small to avoid memorisation. That hypothesis was tested by
 enlarging the pool 10x (20k -> 200k blocks, repetition 1.2 -> 0.12 passes): both
 variants improved, the gap did not close.
+
+**Second pass** (`results/retrofit8`): SmolLM2-1.7B on TinyStories, three
+seeds per arm, warmup + cosine, 128 validation blocks scored per block so the
+two arms of a comparison can be differenced block by block. Loss of the first
+named arm minus the second; negative means the first is better. Mean +- sd
+over seeds.
+
+| comparison | equal tokens (step 2000) | equal FLOPs (final) |
+|---|---|---|
+| dense - loop x2 (layers 9:17) | +0.0003 +- 0.0012 | -0.0364 +- 0.0019 |
+| dense - loop x4 (layers 7:13) | -0.1885 +- 0.0413 | -0.2493 +- 0.0357 |
+| dense - unshared x2 | +0.0020 +- 0.0036 | -0.0339 +- 0.0039 |
+| unshared x2 - shared x2 | -0.0017 +- 0.0025 | -0.0025 +- 0.0027 |
+
+Three readings. At equal tokens the loop x2 arm ties the dense arm, so the
+extra pass adds nothing that more data would not. At equal FLOPs it loses by
+0.036, which is the price of having seen 25% fewer tokens. And looping harder
+is worse, not better: four passes over a six-layer block is 0.19 nats behind
+even before the FLOPs accounting.
 
 ## 8. Pretrained baselines, measured the same way
 
@@ -193,24 +254,25 @@ no segment whose computation is "unfinished". Note that the best window is 2-5,
 not the semantically rich 23-26, and that duplicating the last layers destroys
 the output distribution.
 
-## 11. The cost of sharing is 0.018, and the cost of looping is another 0.018
+## 11. Weight sharing costs nothing detectable
 
-Three-way comparison at equal FLOPs on SmolLM-135M (TinyStories, 120k pass-steps):
+**The first version of this section reported a sharing cost of 0.018 and split
+the loop's deficit evenly between sharing and the extra pass. That does not
+replicate.** The first number came from one seed at 135M with 64 evaluation
+blocks, where a difference of 0.018 is about two standard errors.
 
-| run | passes | params | validation loss |
-|---|---|---|---|
-| dense | 30 | 135M | **1.2529** (at 90k passes) |
-| unshared loop | 40 | 155M | 1.2711 |
-| shared loop | 40 | 135M | 1.2888 |
+With three seeds on SmolLM2-1.7B and a paired bootstrap:
 
-```
-shared -> unshared   -0.018   (gradients no longer accumulate across passes)
-unshared -> dense    -0.018   (the extra 33% compute buys nothing)
-```
+| | loss |
+|---|---|
+| shared block, two passes | 0.9190 +- 0.0010 |
+| deep-copied block per pass (about 15% more parameters, same compute) | 0.9165 +- 0.0031 |
+| unshared - shared, per seed | +0.0004, -0.0050, -0.0029 |
 
-Half the loop's deficit is the weight-sharing constraint, half is that the extra
-pass does not pay for itself. Since looping *is* weight sharing, the first half
-is not removable.
+The sign is not consistent across seeds and the mean (-0.0025 +- 0.0027) is
+indistinguishable from zero. If anything the shared block is marginally better,
+with fewer parameters. So the whole deficit of the loop in finding 7 is the
+extra pass not paying for itself, and none of it is the sharing constraint.
 
 ## 12. On code, the loop reaches parity but never advantage
 
@@ -234,6 +296,13 @@ HumanEval pass@1 went from **0.622 to 0.000** (164/164 stable-wrong). A rerun
 at lr 1e-5 for 1500 steps gave 0.006, so it is the corpus, not the learning rate. Both arms
 were destroyed, so the loss comparison holds, but no capability claim can be
 made from these checkpoints.
+
+**Status after the second pass: treat this section as void.** The synthetic
+corpus is four function templates. Fine-tuning on it destroyed the model in
+both arms (HumanEval 0.622 to 0.000 at lr 1e-4, and 0.006 at lr 1e-5 over
+1500 steps), so the loss parity above describes two damaged models, and the
+loop-count policy experiments planned on this corpus could not be run. The
+raw logs were lost when another job on that host cleared the directory.
 
 ## What this does and does not show
 
@@ -270,6 +339,9 @@ were wrong for the same reason — runs stopped before the phase change:
 | GSM8K sits near the floor for this model (0.145) | truncation: 0.760 with a 3072-token budget |
 | fine-tuning mostly teaches the model to stop, accuracy held | it took accuracy from 0.76 to 0.16 |
 | lr 1e-5 is safe on the synthetic code corpus | 1500 steps gave HumanEval 0.006 |
+| width cannot replace depth | unlooped 16- and 24-layer stacks solve 4 hops as well as the loop; the loop saves parameters |
+| weight sharing costs 0.018 | three seeds: -0.0025 +- 0.0027, sign not consistent |
+| validation loss tables mixing best and final checkpoints | with cosine, final is best in all 6 runs |
 
 
 ## Pitfalls found the hard way
@@ -286,6 +358,9 @@ six-step smoke test before the long run.
 | `unrecognized arguments: --seed 1` | the updated script had not been synced to that machine. |
 | `Repo id must be in the form ...` for a local path | the model directory was incomplete (no `config.json` yet) when the run started. |
 | `--eval_depths 1,2` rejected | that flag takes one int in `retrofit2.py` and a comma list in `gsm8k.py`. |
+| a looped checkpoint loads silently into the wrong layers | a checkpoint saved at depth L lists the coda at shifted indices. Load into the base layout first (`scripts/canonicalize.py`), then repeat the stack. |
+| looped stack with KV cache gives wrong or crashing output | every position needs its own `layer_idx`, the coda included. Deep-copy the block per pass and renumber all positions. |
+| results and model directories vanished mid-project | another job on the shared host cleared `/data/wangyue/runs`. Keep logs in git; the 135M shared/unshared logs and the HumanEval stability data were not recoverable. |
 
 ## What to try next
 
@@ -315,6 +390,12 @@ measure.py       pretrained baselines: BPB, MC accuracy, decode throughput
 eval_mc.py       multiple-choice scoring by log-likelihood
 figures.py       builds figures/ from results/
 serve_status.py  read-only live status page over the jsonl logs
+verify_stats.py  paired bootstrap over per-block validation losses
+oracle_check.py  HumanEval harness check against the canonical solutions
+decode_bench.py  decode throughput, cache handling for a repeated stack
+gen_traces_fast.py  sample the model's own thinking traces (KV-cached loop)
+sft_think.py     fine-tune on those traces, dense or looped, then score GSM8K
+scripts/canonicalize.py  rewrite a checkpoint saved at any loop depth into base form
 scripts/         run launchers and log analysers
 results/         raw jsonl (loopgate/, retrofit*/, qwen3/, gsm8k/, measure.jsonl)
 ```

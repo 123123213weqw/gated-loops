@@ -1,1 +1,17 @@
 START 23:11:52
+DONE r8_loop4_s0 00:05:01
+DONE r8_loop2_s0 00:05:41
+DONE r8_unsh2_s0 00:07:32
+DONE r8_dense_s0 00:07:35
+ROUND 0 done 00:07:35
+DONE r8_loop4_s1 01:00:41
+DONE r8_loop2_s1 01:01:24
+DONE r8_unsh2_s1 01:03:21
+DONE r8_dense_s1 01:03:24
+ROUND 1 done 01:03:24
+DONE r8_loop4_s2 01:56:28
+DONE r8_loop2_s2 01:57:14
+DONE r8_dense_s2 01:59:13
+DONE r8_unsh2_s2 01:59:14
+ROUND 2 done 01:59:14
+ALL DONE 01:59:14
