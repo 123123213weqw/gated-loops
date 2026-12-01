@@ -469,13 +469,24 @@ measures the cost of losing layer i's own function):
 |---|---|---|---|
 | copy of i+1 into slot i | median +0.23 | median +0.16 | median +0.32 |
 | copy of i+8 into slot i | median +1.63 | median +1.91 | median +0.82 |
-| ratio | 7x | 12x | 2.6x |
+| copy of i-8 into slot i | median +0.18 | median +0.04 | not run |
+| far/next ratio | 7x | 12x | 2.6x |
 
 A neighbouring layer can stand in for a layer; one eight layers away cannot. The
 function changes smoothly with depth, and over eight layers it changes
 completely. The ratio is smallest at 135M — depth specialisation grows with
 model size, though these are three different families, so that is a hint rather
 than a scaling law.
+
+**What matters is the direction, not the distance.** Copying layer i-8 into slot
+i leaves layer i-8 where it was and runs its weights again later; that costs a
+median +0.18 on SmolLM2 (range +0.09..+0.23) and +0.04 on Qwen3 (-0.04..+0.14),
+as cheap as the neighbour swap and 9x and 50x cheaper than the twin-far test,
+which moves the same weights in the other direction. The sharpest pair: on
+SmolLM2, putting a copy of layer 3 into slot 11 costs +0.086, while moving layer
+11 back to position 3 costs +5.52. A layer's weights are matched to the state
+they will see; a state that has been processed further is close enough, one that
+has been processed less is not.
 
 **Order matters globally, not locally.** Swapping two neighbours is free, and
 sometimes helps; permuting the same 12 layers is catastrophic:
