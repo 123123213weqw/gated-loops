@@ -62,30 +62,46 @@ def main():
         install(L)
         print(f"  {L} pass(es) of the block ({n + (hi - lo) * (L - 1)} layer passes): loss {loss():.4f}")
 
-    # update size per layer with 3 passes
+    # update size per layer with 3 passes. A shared module is called once per
+    # pass, in stack order, so each call consumes the next position it occupies;
+    # the hook is registered once per distinct module.
+    from collections import defaultdict, deque
+
     install(3)
-    b = ids[:8]
-    updates, h = [], None
-    hooks = []
-    for k, layer in enumerate(model.model.layers):
-        def hook(mod, inp, out, k=k):
-            x, y = inp[0], (out[0] if isinstance(out, tuple) else out)
-            updates.append(((y - x).norm(dim=-1) / (x.norm(dim=-1) + 1e-6)).mean(-1))
-        hooks.append(layer.register_forward_hook(hook))
-    model(b, use_cache=False)
-    for h_ in hooks:
-        h_.remove()
     seq = list(range(lo)) + list(range(lo, hi)) * 3 + list(range(hi, n))
-    by = {}
-    for k, u in enumerate(updates):
-        by.setdefault(label(k), []).append(float(u.mean()))
+    positions = defaultdict(list)
+    for pos, layer in enumerate(model.model.layers):
+        positions[id(layer)].append(pos)
+    pending = {i: deque(p) for i, p in positions.items()}
+    seen, handles = {}, []
+
+    def hook(mod, inp, out):
+        x, y = inp[0], (out[0] if isinstance(out, tuple) else out)
+        rel = ((y - x).norm(dim=-1) / (x.norm(dim=-1) + 1e-6)).mean()
+        seen[pending[id(mod)].popleft()] = float(rel)
+
+    done = set()
+    for layer in model.model.layers:
+        if id(layer) not in done:
+            handles.append(layer.register_forward_hook(hook))
+            done.add(id(layer))
+    model(ids[:8], use_cache=False)
+    for h_ in handles:
+        h_.remove()
+
+    per = hi - lo
+    by = defaultdict(list)
+    for pos in range(len(seq)):
+        grp = "pre" if pos < lo else ("mid" if pos < lo + 3 * per else "post")
+        by[grp].append(seen.get(pos, float("nan")))
     print("  relative update per layer with 3 passes (mean over tokens):")
     for grp in ("pre", "mid", "post"):
         print(f"    {grp:4s}: " + " ".join(f"{v:.3f}" for v in by[grp]))
     mid = by["mid"]
-    per = hi - lo
-    print("  mean update of the block's layer in pass 1 / 2 / 3: "
-          + " / ".join(f"{sum(mid[i * per:(i + 1) * per]) / per:.3f}" for i in range(3)))
+    print("  mean update of one block layer in pass 1 / 2 / 3: "
+          + " / ".join(f"{sum(mid[i * per:(i + 1) * per]) / per:.3f}" for i in range(3))
+          + f"   | mean of the {n - hi} layers after the block: "
+          f"{sum(by['post']) / len(by['post']):.3f}")
 
 
 if __name__ == "__main__":
