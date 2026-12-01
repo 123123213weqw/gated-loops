@@ -20,19 +20,27 @@ looped middle block, at matched FLOPs, is worse than fine-tuning the same model
 without the loop, on three models (135M, 1.7B SmolLM2, 1.7B Qwen3), two corpora
 (wikitext, TinyStories); with three seeds on SmolLM2-1.7B the deficit is
 0.036 +- 0.002 nats and the paired-bootstrap CI excludes zero in every seed.
-At equal tokens instead of equal FLOPs the two tie, so the extra pass buys
-nothing that more data would not. Weight sharing itself costs nothing
-detectable: shared against unshared is -0.0025 +- 0.0027.
+With the block in the middle the two tie at equal tokens; with it at the
+front the loop is 0.009 better (section 13). Weight sharing itself costs
+nothing detectable: shared against unshared is -0.0025 +- 0.0027.
 
 **In the thinking regime the loop is a tie.** Qwen3-1.7B on GSM8K: an untrained
 loop halves the model (0.770 to 0.495). Fine-tuned on its own correct traces it
-is repaired to 0.815 against 0.8075 for the dense arm at equal FLOPs, and the
-trace does not get shorter (section 14).
+lands where the dense arm does: 0.8075 against 0.8075 at equal FLOPs with the
+block at the front, 0.815 against 0.8075 with it in the middle, and the trace
+does not get shorter in either place (section 14).
 
 **Where the block is repeated matters more than anything else tested.** Every
 earlier run repeated a middle band of layers. With the block at the front
 (layers 2-6), the loop beats the dense model by 0.01 nats when both see the same
-tokens, in both seeds (section 13).
+tokens, in all three seeds (section 13).
+
+**Is the loop used at all?** Yes, but differently in the two settings. On the
+synthetic task each pass of the shared block performs exactly one step of the
+chase. In the fine-tuned LM the second pass is worth 0.016 nats and its update
+is about 40% of the first pass's: a damped refinement the network is
+calibrated to apply exactly twice, not an open-ended iteration (sections 2 and
+13).
 
 ## Second pass: what changed when the holes were closed
 
@@ -51,7 +59,8 @@ generation cap had invalidated a whole section. Everything below was re-run.
 | HumanEval harness unvalidated | canonical solutions through the same sandbox | 164/164 |
 | inference cost never measured | decode benchmark | linear in passes: 32 vs 24 passes is 0.77x |
 | which layers get repeated was never varied | front window 2:6 against middle 9:17, 3 seeds | 0.027 apart; the front loop beats dense by 0.009 at equal tokens |
-| thinking regime never tested properly | self-distillation on 3162 own traces, 2 seeds, equal FLOPs | tie at 0.81, traces not shorter |
+| thinking regime never tested properly | self-distillation on 3162 own traces, 2 seeds, equal FLOPs, two window placements | tie at 0.81 in both, traces not shorter |
+| is the loop doing anything at all? | pass-by-pass probes | synthetic: one hop per pass; LM: second pass worth 0.016 nats, 40% of the first pass's update |
 
 Two things did not survive and are retracted below: the GSM8K section and the
 sharing-cost decomposition. One thing did not change: at equal FLOPs the loop
@@ -366,6 +375,23 @@ compute (the extra pass does not pay for itself) but not as a statement about
 data (the extra pass adds nothing): given the same tokens it does add something,
 if it sits at the front.
 
+**What each pass contributes in the fine-tuned LM** (`probe_lm.py`; SmolLM2-1.7B
+with layers 2:5 trained for two passes, 1000 steps, weights kept):
+
+| passes of the block | 1 | 2 (trained) | 3 | 4 |
+|---|---|---|---|---|
+| validation loss | 0.9828 | 0.9669 | 0.9950 | 1.0739 |
+
+The second pass is worth 0.016 nats, and no pass can be added or removed
+without cost. Its update to the residual stream is about 40% of the first
+pass's (relative norm 0.175 against 0.455) and under half that of an ordinary
+later layer (mean 0.388 over the 18 layers after the block); a third pass moves
+it less again (0.120). In the LM, then, the repeated block is a damped
+refinement that the rest of the network is calibrated to apply exactly twice.
+It is not the open-ended iteration the synthetic task shows, and its whole
+contribution is of the same order as the 0.009-0.016 nats the loop moves the
+loss by in the table above.
+
 The same scan on Qwen3-1.7B also ranks the front highest (best window 2-5,
 -0.073; the 10-13 window used for its GSM8K runs was about 0), and the same
 pattern shows up before any training: a front-window loop starts with a
@@ -386,6 +412,8 @@ loss on generated tokens only.
 | no fine-tuning, loop x2 on 10:20 | 38 | 0.495 | 2468 | 101 |
 | fine-tuned, dense, 400 steps, 2 seeds | 28 | 0.810, 0.805 | 1869, 1836 | 39, 37 |
 | fine-tuned, loop x2 on 10:20, 295 steps, 2 seeds, equal FLOPs | 38 | 0.840, 0.790 | 1730, 1834 | 31, 39 |
+| fine-tuned, loop x2 on 2:6, 350 steps, 2 seeds, equal FLOPs | 32 | 0.795, 0.820 | 1807, 1851 | 37, 34 |
+| fine-tuned, loop x2 on 2:6, 400 steps, 1 seed, equal steps | 32 | 0.800 | 1898 | 37 |
 
 Three readings. Untrained looping halves the model. Fine-tuning on its own
 traces repairs it completely, to 0.815 against the dense arm's 0.8075, which is
@@ -393,11 +421,18 @@ a tie at this sample size (one standard error is about 2.8 points). And the
 trace does not get shorter in any meaningful way: 1782 tokens against 1852,
 less than the spread between the two seeds of the loop arm.
 
-The loop arm's held-out loss was still falling at step 295 (0.159; the dense arm
-plateaued at 0.145 by step 50), so at equal FLOPs the loop arm is the less
-converged of the two. The front-window version (layers 2:6, 32 passes), which
-starts much closer to the dense model, is being run both at equal FLOPs (350
-steps) and at equal steps (400); results to be added.
+The loop arm on 10:20 was still improving on held-out loss at step 295 (0.159,
+against 0.145 for the dense arm, which had plateaued by step 50), so it was the
+less converged of the two. Placing the block at the front fixes that starting
+point (held-out 0.256 before training, against 0.316) and changes nothing in
+the outcome: 0.8075 against 0.8075 at equal FLOPs, 0.800 at equal steps, and
+1829 tokens against 1852.
+
+Across the four looped arms, accuracy is 0.790-0.840 and trace length 1730-1898
+tokens; both lie inside the spread of the dense arm's own two seeds. At this
+scale, in this regime, looping neither helps nor hurts, and it does not move
+thinking into depth: the token counts are within noise of the dense arm, while
+each token costs 14-36% more to decode.
 
 ## What this does and does not show
 
@@ -492,6 +527,8 @@ decode_bench.py  decode throughput, cache handling for a repeated stack
 gen_traces_fast.py  sample the model's own thinking traces (KV-cached loop)
 sft_think.py     fine-tune on those traces, dense or looped, then score GSM8K
 scripts/canonicalize.py  rewrite a checkpoint saved at any loop depth into base form
+probe_loop.py     pass-by-pass readout of a looped synthetic model
+probe_lm.py       loss and per-pass update size for 1-4 passes of a fine-tuned LM block
 scripts/         run launchers and log analysers
 results/         raw jsonl (loopgate/, retrofit*/, qwen3/, gsm8k/, measure.jsonl)
 ```
