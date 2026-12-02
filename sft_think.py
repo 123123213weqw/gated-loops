@@ -153,6 +153,8 @@ def main():
     ap.add_argument("--max_new_tokens", type=int, default=3072)
     ap.add_argument("--gen_bs", type=int, default=16)
     ap.add_argument("--zero_shot", action="store_true")
+    ap.add_argument("--thinking", type=int, default=1,
+                    help="0 prompts for code only; the prompt must match how the traces were made")
     ap.add_argument("--val_traces", type=int, default=200)
     ap.add_argument("--val_every", type=int, default=50)
     ap.add_argument("--val_log", default="", help="jsonl of {step, per-trace held-out losses}")
@@ -171,16 +173,36 @@ def main():
 
     if not args.zero_shot:
         rows = [json.loads(l) for l in open(args.traces)]
-        ex = []
+        ex, pid = [], []
         for r in rows:
-            p = tok(G.chat(tok, r["q"], None, None, True), add_special_tokens=False).input_ids
+            p = tok(G.chat(tok, r["q"], None, None, bool(args.thinking)),
+                    add_special_tokens=False).input_ids
             ids = p + r["gen_ids"] + [tok.eos_token_id]
             if len(ids) <= args.max_len:
                 w = [0.0] * len(p) + [1.0] * (len(r["gen_ids"]) + 1)
                 ex.append((torch.tensor(ids), torch.tensor(w)))
-        random.Random(args.seed).shuffle(ex)
+                pid.append(r.get("id"))
+        rng = random.Random(args.seed)
         n_val = min(args.val_traces, len(ex) // 5)
-        val, ex = ex[:n_val], ex[n_val:]
+        if pid and pid[0] is not None:
+            # several traces of one problem: hold out whole problems, or the
+            # held-out loss would be measured on solutions to problems in training
+            groups = sorted({g for g in pid if g is not None})
+            rng.shuffle(groups)
+            held, n = set(), 0
+            for g in groups:
+                if n >= n_val:
+                    break
+                held.add(g)
+                n += pid.count(g)
+            val = [e for e, g in zip(ex, pid) if g in held]
+            ex = [e for e, g in zip(ex, pid) if g not in held]
+            n_val = len(val)
+            rng.shuffle(ex)
+        else:
+            # one trace per problem: this is the split the GSM8K runs used
+            rng.shuffle(ex)
+            val, ex = ex[:n_val], ex[n_val:]
         print(f"[{args.tag}] {len(rows)} traces, {len(ex)} to train on, {n_val} held out, "
               f"{len(model.model.layers)} passes", flush=True)
 
