@@ -1,0 +1,31 @@
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:   0%|          | 1/311 [00:00<01:13,  4.22it/s]Loading weights:  48%|████▊     | 148/311 [00:00<00:00, 410.09it/s]Loading weights:  62%|██████▏   | 193/311 [00:01<00:01, 103.78it/s]Loading weights:  71%|███████   | 220/311 [00:02<00:01, 85.66it/s] Loading weights:  77%|███████▋  | 238/311 [00:02<00:01, 67.91it/s]Loading weights:  81%|████████  | 251/311 [00:03<00:01, 58.81it/s]Loading weights:  84%|████████▍ | 261/311 [00:03<00:00, 53.75it/s]Loading weights:  86%|████████▋ | 269/311 [00:03<00:00, 50.84it/s]Loading weights:  94%|█████████▎| 291/311 [00:03<00:00, 52.84it/s]Loading weights:  97%|█████████▋| 302/311 [00:04<00:00, 56.91it/s]Loading weights: 100%|██████████| 311/311 [00:04<00:00, 75.02it/s]
+[load_blocks] /data/wangyue/runs/cache/cache_mix_train_512.pt holds the whole corpus, 157676 blocks; 160000 were asked for
+[r4_17_21_s1] layers=28 middle=17:21 loops=2 passes=32 (+14%) gates=off
+  step     0 val n=2 2.7052
+[transformers] `use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
+  step   500 train 2.4719 n=2 2.3625 gates 0.0037-0.0039 7.1min
+  step  1000 train 2.3702 n=2 2.3518 gates 0.0059-0.0064 14.21min
+  step  1500 train 2.4058 n=2 2.3455 gates 0.0073-0.0080 21.31min
+  step  2000 train 2.4206 n=2 2.3393 gates 0.0083-0.0094 28.41min
+  step  2500 train 2.4135 n=2 2.3364 gates 0.0093-0.0106 35.51min
+  step  3000 train 2.3842 n=2 2.3314 gates 0.0100-0.0115 42.62min
+  step  3500 train 2.3776 n=2 2.3263 gates 0.0104-0.0124 49.73min
+  step  4000 train 2.3877 n=2 2.3247 gates 0.0109-0.0130 56.83min
+  step  4500 train 2.3659 n=2 2.3215 gates 0.0112-0.0137 63.92min
+  step  5000 train 2.3521 n=2 2.3192 gates 0.0115-0.0143 71.03min
+  step  5500 train 2.3583 n=2 2.3159 gates 0.0117-0.0149 78.12min
+  step  6000 train 2.3665 n=2 2.3116 gates 0.0119-0.0151 85.22min
+  step  6500 train 2.3580 n=2 2.3083 gates 0.0120-0.0153 92.32min
+  step  7000 train 2.3782 n=2 2.3068 gates 0.0120-0.0156 99.44min
+  step  7500 train 2.3489 n=2 2.3034 gates 0.0121-0.0158 106.54min
+  step  8000 train 2.3414 n=2 2.3006 gates 0.0121-0.0159 113.64min
+  step  8500 train 2.3516 n=2 2.2985 gates 0.0122-0.0160 120.73min
+  step  9000 train 2.3495 n=2 2.2968 gates 0.0121-0.0161 127.84min
+  step  9500 train 2.3436 n=2 2.2954 gates 0.0121-0.0162 134.93min
+  step 10000 train 2.3351 n=2 2.2941 gates 0.0121-0.0162 142.03min
+  step 10500 train 2.3594 n=2 2.2923 gates 0.0121-0.0163 149.13min
+  step 11000 train 2.3076 n=2 2.2908 gates 0.0121-0.0163 156.23min
+  step 11500 train 2.3549 n=2 2.2903 gates 0.0121-0.0163 163.32min
+  step 12000 train 2.3244 n=2 2.2892 gates 0.0121-0.0163 170.43min
+  step 12207 train 0.9615 n=2 2.2886 gates 0.0121-0.0164 173.43min
+[r4_17_21_s1] done

@@ -1,0 +1,34 @@
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:   0%|          | 1/311 [00:02<11:20,  2.19s/it]Loading weights:  27%|██▋       | 83/311 [00:02<00:04, 50.51it/s]Loading weights:  44%|████▍     | 137/311 [00:02<00:01, 88.52it/s]Loading weights:  59%|█████▉    | 184/311 [00:03<00:02, 59.78it/s]Loading weights:  69%|██████▉   | 214/311 [00:04<00:01, 59.78it/s]Loading weights:  76%|███████▌  | 236/311 [00:04<00:01, 68.39it/s]Loading weights:  82%|████████▏ | 256/311 [00:04<00:00, 62.86it/s]Loading weights:  87%|████████▋ | 271/311 [00:05<00:00, 53.69it/s]Loading weights:  93%|█████████▎| 290/311 [00:05<00:00, 58.01it/s]Loading weights:  96%|█████████▋| 300/311 [00:05<00:00, 60.15it/s]Loading weights: 100%|██████████| 311/311 [00:05<00:00, 55.65it/s]
+[load_blocks] /data/wangyue/runs/cache/cache_mix_train_512.pt holds the whole corpus, 157676 blocks; 160000 were asked for
+[r4_ctrl_s1] layers=28 middle=11:21 loops=2 passes=28 (+0%) gates=off
+  step     0 val n=1 2.7052
+[transformers] `use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
+  step   500 train 2.4719 n=1 2.3626 11.41min
+  step  1000 train 2.3702 n=1 2.3517 23.01min
+  step  1500 train 2.4058 n=1 2.3454 34.66min
+  step  2000 train 2.4206 n=1 2.3398 44.24min
+  step  2500 train 2.4137 n=1 2.3366 52.86min
+  step  3000 train 2.3846 n=1 2.3325 60.46min
+  step  3500 train 2.3783 n=1 2.3273 69.21min
+  step  4000 train 2.3885 n=1 2.3254 77.8min
+  step  4500 train 2.3669 n=1 2.3227 86.1min
+  step  5000 train 2.3534 n=1 2.3214 94.42min
+  step  5500 train 2.3599 n=1 2.3174 103.09min
+  step  6000 train 2.3683 n=1 2.3137 111.3min
+  step  6500 train 2.3599 n=1 2.3111 119.01min
+  step  7000 train 2.3802 n=1 2.3092 126.47min
+  step  7500 train 2.3509 n=1 2.3055 133.94min
+  step  8000 train 2.3434 n=1 2.3034 141.37min
+  step  8500 train 2.3533 n=1 2.3009 148.81min
+  step  9000 train 2.3511 n=1 2.2989 156.24min
+  step  9500 train 2.3450 n=1 2.2977 163.63min
+  step 10000 train 2.3361 n=1 2.2959 171.09min
+  step 10500 train 2.3599 n=1 2.2931 178.45min
+  step 11000 train 2.3076 n=1 2.2913 185.79min
+  step 11500 train 2.3544 n=1 2.2903 193.13min
+  step 12000 train 2.3235 n=1 2.2893 200.49min
+  step 12500 train 2.3306 n=1 2.2884 207.84min
+  step 13000 train 2.3192 n=1 2.2874 215.18min
+  step 13500 train 2.3411 n=1 2.2865 222.51min
+  step 13950 train 2.1131 n=1 2.2860 229.13min
+[r4_ctrl_s1] done

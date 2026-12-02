@@ -34,6 +34,14 @@ arm, and the fine-tuning they share costs 0.125 on HumanEval (section 12). The
 3072-token cap behind every earlier GSM8K number in this repository was costing
 9 points (section 14).
 
+**Trained the pretraining way, on broad data, the loop is used a little, and what it buys is not settled.**
+Qwen3-1.7B continued for 50M tokens on web text with a fifth maths, the second
+pass behind a gate that starts at zero: in every run the gate opens to about
+0.015 of the second pass and stays there. On seed 0 the loop is 0.0030 nats
+ahead at equal FLOPs [-0.0042, -0.0018], all of it on web text; on seed 1,
+with another optimizer, it is 0.0027 behind. A gate computed from the input
+grows four times as large and buys nothing over the constant one (section 16).
+
 **A loop at the front can beat the dense model at equal tokens.** Every earlier
 run repeated a middle band of layers. With a 4-layer block at the front (2:6)
 the loop is 0.007 nats better than the dense model when both see the same
@@ -706,6 +714,96 @@ already produced once, and the later layers absorb that as a damped refinement
 (the probe in section 13: the second pass is worth 0.016 nats and moves the
 state 40% as much as the first).
 
+## 16. Continued pretraining on broad data: the gate opens, the gain is not stable
+
+The fine-tuning runs above gave the model a few hundred steps on one kind of
+text, and the kind of text, not the loop, decided what happened to everything
+else (section 12). This section asks the question the other way round: train
+the way the model was pretrained, on broad data and for hours, with the second
+pass present from the first step behind a gate that starts at zero. Nothing is
+disturbed at the start, the model has time to find a use for the extra pass if
+there is one, and the gate is a direct reading of how much of it is kept.
+
+**Setup.** Qwen3-1.7B on 80.7M tokens of FineWeb with a fifth of the tokens
+being orca-math questions and answers (`scripts/mix_corpus.py`), documents
+shuffled, read once in a shuffled order without replacement. 256 held-out
+512-token blocks for validation, 22 of them mostly maths. lr 1e-5, cosine to a
+tenth, 366 warmup steps, batch 8 x 512, fp32 master weights with bfloat16
+arithmetic, AdamW. Two arms: the dense model for 13,950 steps, and the model
+with a 4-layer block run twice for 12,207 steps, which is 28 x 13,950 against
+32 x 12,207 layer passes: equal FLOPs. At step 0 the gate is zero and the
+looped model's loss is the dense model's, 2.7057 for both (`scripts/run37.sh`).
+
+**The gate opens, to a fraction.** The second pass's two residual branches in
+each of its four layers are multiplied by a vector that starts at zero. In
+every run of this section, two seeds and two optimizers, those eight vectors
+reached a mean absolute value of about 0.010 by step 3000 and 0.012-0.017 by
+the end, and stopped there. The model keeps about 1.5% of what the second pass
+writes: not nothing, and not a pass it relies on.
+
+**Seed 0: the loop is ahead.** Paired over validation blocks, loop minus
+control, block 2:6 and block 17:21:
+
+| contrast | block 2:6 | block 17:21 |
+|---|---|---|
+| equal steps, control at 12,000 | -0.0050 [-0.0059, -0.0040] | -0.0050 [-0.0059, -0.0041] |
+| equal steps, control at 12,500 | -0.0038 [-0.0049, -0.0027] | -0.0038 [-0.0048, -0.0028] |
+| equal FLOPs, control at 13,950 | -0.0030 [-0.0042, -0.0018] | -0.0030 [-0.0041, -0.0019] |
+| equal FLOPs, the 234 web blocks | -0.0035 [-0.0047, -0.0022] | -0.0034 [-0.0046, -0.0022] |
+| equal FLOPs, the 22 maths blocks | +0.0013 [-0.0019, +0.0048] | +0.0013 [-0.0014, +0.0040] |
+
+Final losses: control 2.3307, both loops 2.3277. The two windows, one at the
+front and one at the back, give the same numbers to 0.0002, which fits a pass
+that is barely used: where it goes matters less than that. The whole gain is
+on web text.
+
+**Seed 1, with Adafactor: it is not.** The same two arms on RTX 4090Ds, which
+do not hold AdamW's state for this model, so fp32 weights with Adafactor
+instead (`scripts/run40.sh`). Same corpus, same steps, seed 1. Final losses
+2.2860 (control) and 2.2886 (loop): equal FLOPs +0.0027 [+0.0016, +0.0037],
+equal steps -0.0006 [-0.0016, +0.0003] and +0.0002 [-0.0007, +0.0011]. The
+loop behind by about what it was ahead.
+
+Where the two seeds part is the last quarter of training, loop minus control:
+
+| step | seed 0, AdamW | seed 1, Adafactor |
+|---|---|---|
+| 3000 | -0.0008 [-0.0015, -0.0002] | -0.0010 [-0.0017, -0.0004] |
+| 6000 | -0.0033 [-0.0042, -0.0025] | -0.0020 [-0.0028, -0.0013] |
+| 9000 | -0.0047 [-0.0056, -0.0037] | -0.0022 [-0.0030, -0.0014] |
+| 12000 | -0.0046 [-0.0055, -0.0037] | -0.0000 [-0.0009, +0.0009] |
+
+Up to step 9000 both seeds have the loop ahead with every interval below zero,
+and their gates are the same size at every step. Then the Adafactor control
+keeps falling (2.2989 at 9000, 2.2860 at the end) where the AdamW control had
+nearly flattened (2.3377, 2.3307), and the loop does not. The interval on one
+seed says which validation blocks were scored; it says nothing about the seed,
+and the seed moves this effect from -0.003 to +0.003. So the equal-FLOPs gain
+of the first run is not established. Seed and optimizer are being separated by
+three seeds under AdamW and one arithmetic (`scripts/run41.sh`) and seed 0
+under Adafactor (`scripts/run42.sh`).
+
+**A gate that depends on the input buys nothing.** The constant vector can say
+only "a little more of this pass". One computed from the hidden state,
+tanh(W2 silu(W1 LN(h))) with a rank-64 bottleneck and W2 at zero
+(`--variant mid_zero_in`), can say "here and not there". It grew three to four
+times as large, to a mean absolute value of 0.041-0.069 at 17:21 and 0.022-0.045
+at 2:6 against 0.013-0.017, and ended at the same loss: against the constant
+gate at the same window, +0.0004 [-0.0002, +0.0010] for both (`scripts/run39.sh`).
+Nothing in this setting rewards deciding the depth per input.
+
+**What the pretraining cost on maths.** Scored in the corpus's own format, a
+question followed by "Answer:" and a stop at the next blank line, on all 1319
+GSM8K test problems (`eval_gsm_pt.py`): the base model, never trained on this
+format, 0.220; the control 0.147 at 12,207 steps and 0.142 at 13,950; the loops
+0.144 and 0.147. After 50-57M tokens in this format the arms answer in 48-51
+tokens where the base uses 68, and are worse at it: -0.073 [-0.100, -0.045]
+and -0.078 [-0.106, -0.050] against the base. The loop makes no difference
+here either, +0.0023 [-0.0099, +0.0152] against the control at equal FLOPs.
+And the format the arms were first trained on is gone: as a chat, none of these
+checkpoints stops, 29 of 40 control answers and 36 of 40 loop answers on a
+probe running to the 8192-token cap.
+
 ## What this does and does not show
 
 **Shown.** Looping supplies serial depth that width cannot (synthetic, 1-4 hops).
@@ -721,7 +819,10 @@ placement. The middle layers are redundant and
 specialised by depth: a layer can trade places with its neighbour for free but
 not with one eight layers away. A 4-layer block run twice is within 0.01 of the
 dense model at equal tokens in three of four placements and loses at equal FLOPs
-in all four.
+in all four. In continued pretraining on broad data a zero-initialised gate on
+the second pass opens to a stable 0.012-0.017 in every run, two seeds and two
+optimizers, and a gate computed from the input does no better than a constant
+one.
 
 **Not shown.** That the loop cannot pay at a scale where there is real reasoning
 to compress. The math result is two seeds at a resolution of about one point of
@@ -731,7 +832,10 @@ HumanEval. Why
 two front windows that cost about the same to duplicate end 0.018 apart is not
 explained. Nor
 has any gate learned to allocate depth by difficulty: findings 3-6 are
-single-seed synthetic results and were not re-run. All of it is at 135M-1.7B;
+single-seed synthetic results and were not re-run. That the loop gains at equal
+FLOPs in continued pretraining: the first seed says -0.0030 and the second,
+under another optimizer, +0.0027, an effect the size of the noise between
+seeds. All of it is at 135M-1.7B;
 GLM-5.4 reports its gain from a 30B ablation with a middle-block loop, and
 nothing here contradicts that.
 
@@ -762,6 +866,7 @@ were wrong for the same reason — runs stopped before the phase change:
 | which layers are repeated is not the main factor | at matched width front against middle is 0.003, not 0.027; the front loop beats dense by 0.007 at equal tokens |
 | the untrained duplication cost is a good prior for where to put a loop | 2:6, 5:9 and 9:13 cost +0.07 to +0.08 to duplicate and finish 0.018 apart at equal FLOPs; 17:21 costs 3.5 times as much and trains within 0.007 of 2:6 |
 | after the answer is settled the extra passes become near-identity | they still move the state 10-16% per pass; what is true is that on this task each pass is one step of the chase |
+| a zero-gated loop is 0.003 nats ahead at equal FLOPs in continued pretraining (run37, reported from one seed) | seed 1, under Adafactor: +0.0027 [+0.0016, +0.0037]. The interval over validation blocks does not cover the noise between seeds, which for this effect is the larger of the two |
 
 
 ## Pitfalls found the hard way
@@ -788,6 +893,11 @@ six-step smoke test before the long run.
 | 49 GB requested at the first decode step | the model applied the output projection to every prompt position; pass `logits_to_keep=1`. |
 | MBPP pass rates that are really "ran without an error" | `eval_code.py` reads `test_list` with `literal_eval`, but the column already holds a list, so no tests were appended. Check a harness against the reference solutions before a model goes through it: 164/164, 247/257, 427/464. |
 | the fine-tuned model answers in half the tokens and loses 12 points on HumanEval | 400 steps over 680 short traces from one benchmark's format. Scale the steps to the data, and keep a benchmark from outside the training format in the evaluation. |
+| a GSM8K score missing for the control's last checkpoint | the evaluation queue started a minute after the export did and read before the file existed. Export inside the training run and evaluate after it exits. |
+| `UnboundLocalError: local variable 'torch' referenced before assignment` | `import torch._dynamo` inside a function makes `torch` a local of that function. Import it under another name. |
+| a compiled model that quietly falls back to eager | `set_depth` rebuilt the layer list at every evaluation, and the compiled graphs are keyed on it. Rebuild only when the depth changes, and print `torch._dynamo.utils.counters` at the end of the run. |
+| step-0 losses differ by 0.0004 between the compiled and the eager path | the order of bfloat16 arithmetic. Compare arms compiled the same way, never an arm against a log from the other path. |
+| an effect of 0.003 whose interval excludes zero, which did not replicate | the paired bootstrap over 256 validation blocks measures which blocks were scored. One seed of a 0.1% effect is a hint; run the seeds before calling it a result. |
 
 ## What to try next
 
@@ -814,6 +924,11 @@ show anything on math or code:
    849 traces from one format took 12 points off the dense arm. Fewer steps,
    traces from more than one source, or a benchmark-matched evaluation would
    each be worth trying before the loop is asked to improve on the result.
+5. **Continued pretraining needs a corpus that keeps the answer format.**
+   50M tokens of 80% web text took 0.073 off GSM8K in the corpus's own format
+   and the chat format away entirely, the same in every arm (section 16). A
+   maths share near a half, or a short format-recovery phase at the end, each
+   cost one 500-step pre-check scored in both formats before a four-hour run.
 
 Open question this repository cannot answer: whether looping pays when the
 parameter budget, not the FLOP budget, is the binding constraint. That needs
@@ -839,8 +954,16 @@ One L40, the 32-pass loop stack of section 13, 512-token blocks, tokens a second
 
 So a single card is within about 20% of its ceiling, the loop's 32 weight
 streams per token are the cost, and the only real lever is more cards, one arm
-each. The next round should use compile + no gradient checkpointing + bs 4 and
-re-run the control arm, because compilation changes the arithmetic.
+each.
+
+The first and third rows are now in `retrofit2.py` (`--compile`, `--micro_bs 4`
+with no `--grad_ckpt`), measured in the script itself on the same twelve steps
+(`scripts/smoke_compile.sh`): 1.10 s a step for the old configuration, 0.80 s
+compiled, with training losses within 0.0003 of each other and two graphs
+compiled in all. It costs memory, 39.9 GB against 27 GB, which rules it out on
+the 24 GB 4090Ds. Compilation changes the order of the floating-point
+operations, so an arm is only compared with another compiled the same way;
+run41 re-measures seed 0 under it.
 
 ## Files
 
@@ -875,10 +998,16 @@ scripts/scored_overlap.py  which scored blocks have a near-duplicate in a traini
 scripts/make_clean_valid.py  build a validation file with no text shared with the training file
 scripts/math_compare.py  the five arms on GSM8K: held-out loss by trace, accuracy by problem, at each cap
 scripts/code_compare.py  the five arms on HumanEval and MBPP: held-out loss by trace, pass@1 by problem
+eval_gsm_pt.py   GSM8K in the pretraining corpus's own format, for checkpoints that have lost the chat format
+scripts/mix_corpus.py  FineWeb with a share of orca-math, for continued pretraining
+scripts/pretrain_compare.py  loop against control at equal steps and equal FLOPs, per seed and across seeds
+scripts/smoke_compile.sh  the fast configuration against the old one on the same twelve steps
 scripts/bench_decode.py  how long one decode step takes, by dtype and batch size
 scripts/         run launchers and log analysers
-results/         raw jsonl and per-item scores (loopgate/, retrofit*/, qwen3/, gsm8k/, gsm8k3/, code2/, measure.jsonl);
-                 results/identity/ has the layer scans, results/gsm8k3/eval and results/code2/exp/eval the per-problem results
+results/         raw jsonl and per-item scores (loopgate/, retrofit*/, qwen3/, gsm8k/, gsm8k3/, code2/, measure.jsonl,
+                 pretrain1/, gatein1/, rep4090/ and rep_l40/ for section 16);
+                 results/identity/ has the layer scans, results/gsm8k3/eval, results/code2/exp/eval and
+                 results/pretrain1/eval/pt the per-problem results
 ```
 
 Reproduce a figure:

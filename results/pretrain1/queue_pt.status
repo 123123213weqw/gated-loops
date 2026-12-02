@@ -1,0 +1,7 @@
+START 21:52:21
+PT p_ctrl_s0_s13950 FileNotFoundError: [Errno 2] No such file or directory: '/data/wangyue/runs/pretrain1/eval/pt/p_ctrl_s0_s13950_pt_gen.jsonl'
+PT p_ctrl_s0_s12207 {"model": "p_ctrl_s0_s12207", "n": 1319, "acc": 0.1471, "mean_tokens": 49.1, "capped": 1}
+PT loopgate_qwen3-1.7b {"model": "loopgate_qwen3-1.7b", "n": 1319, "acc": 0.2199, "mean_tokens": 68.1, "capped": 46}
+PT p_17_21_s0_s12207 {"model": "p_17_21_s0_s12207", "n": 1319, "acc": 0.144, "mean_tokens": 48.1, "capped": 2}
+PT p_2_6_s0_s12207 {"model": "p_2_6_s0_s12207", "n": 1319, "acc": 0.1471, "mean_tokens": 50.8, "capped": 1}
+ALL DONE 21:55:00

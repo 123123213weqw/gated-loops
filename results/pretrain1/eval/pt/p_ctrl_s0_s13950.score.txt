@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/data/wangyue/code/loopgate/eval_gsm_pt.py", line 102, in <module>
+    main()
+  File "/data/wangyue/code/loopgate/eval_gsm_pt.py", line 98, in main
+    {"render": render, "gen": gen, "score": score}[args.stage](args)
+  File "/data/wangyue/code/loopgate/eval_gsm_pt.py", line 76, in score
+    gen_ = {r["i"]: r for r in map(json.loads, open(f"{args.out}/{name_of(args.model)}_pt_gen.jsonl"))}
+FileNotFoundError: [Errno 2] No such file or directory: '/data/wangyue/runs/pretrain1/eval/pt/p_ctrl_s0_s13950_pt_gen.jsonl'
