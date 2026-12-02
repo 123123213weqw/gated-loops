@@ -1,0 +1,52 @@
+START 11:46:07
+TRACES {"problems": 427, "samples": 13664, "correct_samples": 7700, "problems_solved_at_least_once": 308, "kept_traces": 849, "mean_tokens": 73.3, "capped": 0}
+SMOKE OK {"n": 164, "samples": 164, "acc": {"320": 0.4207}, "capped": {"320": 4}, "mean_tokens": {"320": 95.0}}
+DONE k_dense_s0 12:14:26
+DONE k_9_13_s0 12:16:50
+DONE k_5_9_s0 12:17:05
+DONE k_2_6_s0 12:17:42
+DONE k_17_21_s0 12:17:57
+WAVE 0 done 12:17:57
+DONE k_dense_s1 12:39:00
+DONE k_2_6_s1 12:42:00
+DONE k_5_9_s1 12:42:07
+DONE k_17_21_s1 12:42:16
+DONE k_9_13_s1 12:42:21
+WAVE 1 done 12:42:21
+SCORED k_17_21_s0_s350 humaneval {"n": 164, "samples": 164, "acc": {"320": 0.4939}, "capped": {"320": 0}, "mean_tokens": {"320": 77.3}}
+SCORED k_17_21_s1_s350 humaneval {"n": 164, "samples": 164, "acc": {"320": 0.5061}, "capped": {"320": 0}, "mean_tokens": {"320": 76.5}}
+SCORED k_17_21_s0_s400 mbpp {"n": 247, "samples": 247, "acc": {"320": 0.5789}, "capped": {"320": 1}, "mean_tokens": {"320": 55.7}}
+SCORED k_17_21_s0_s400 humaneval {"n": 164, "samples": 164, "acc": {"320": 0.4878}, "capped": {"320": 1}, "mean_tokens": {"320": 78.8}}
+SCORED k_17_21_s0_s350 mbpp {"n": 247, "samples": 247, "acc": {"320": 0.5628}, "capped": {"320": 1}, "mean_tokens": {"320": 53.4}}
+SCORED k_17_21_s1_s350 mbpp {"n": 247, "samples": 247, "acc": {"320": 0.5709}, "capped": {"320": 1}, "mean_tokens": {"320": 54.1}}
+SCORED k_17_21_s1_s400 humaneval {"n": 164, "samples": 164, "acc": {"320": 0.5}, "capped": {"320": 1}, "mean_tokens": {"320": 78.2}}
+SCORED k_2_6_s0_s350 humaneval {"n": 164, "samples": 164, "acc": {"320": 0.4573}, "capped": {"320": 0}, "mean_tokens": {"320": 75.7}}
+SCORED k_2_6_s0_s350 mbpp {"n": 247, "samples": 247, "acc": {"320": 0.5789}, "capped": {"320": 0}, "mean_tokens": {"320": 52.6}}
+SCORED k_17_21_s1_s400 mbpp {"n": 247, "samples": 247, "acc": {"320": 0.5951}, "capped": {"320": 1}, "mean_tokens": {"320": 55.9}}
+SCORED k_2_6_s0_s400 humaneval {"n": 164, "samples": 164, "acc": {"320": 0.4573}, "capped": {"320": 0}, "mean_tokens": {"320": 76.4}}
+SCORED k_2_6_s1_s350 humaneval {"n": 164, "samples": 164, "acc": {"320": 0.4756}, "capped": {"320": 0}, "mean_tokens": {"320": 77.0}}
+SCORED k_2_6_s1_s400 humaneval {"n": 164, "samples": 164, "acc": {"320": 0.4939}, "capped": {"320": 0}, "mean_tokens": {"320": 78.7}}
+SCORED k_2_6_s0_s400 mbpp {"n": 247, "samples": 247, "acc": {"320": 0.5668}, "capped": {"320": 0}, "mean_tokens": {"320": 52.9}}
+SCORED k_2_6_s1_s350 mbpp {"n": 247, "samples": 247, "acc": {"320": 0.6113}, "capped": {"320": 1}, "mean_tokens": {"320": 53.6}}
+SCORED k_2_6_s1_s400 mbpp {"n": 247, "samples": 247, "acc": {"320": 0.6073}, "capped": {"320": 0}, "mean_tokens": {"320": 54.0}}
+SCORED k_5_9_s0_s400 mbpp {"n": 247, "samples": 247, "acc": {"320": 0.5668}, "capped": {"320": 0}, "mean_tokens": {"320": 50.8}}
+SCORED k_5_9_s0_s400 humaneval {"n": 164, "samples": 164, "acc": {"320": 0.439}, "capped": {"320": 1}, "mean_tokens": {"320": 76.1}}
+SCORED k_5_9_s0_s350 mbpp {"n": 247, "samples": 247, "acc": {"320": 0.5668}, "capped": {"320": 0}, "mean_tokens": {"320": 50.8}}
+SCORED k_5_9_s0_s350 humaneval {"n": 164, "samples": 164, "acc": {"320": 0.4512}, "capped": {"320": 1}, "mean_tokens": {"320": 77.0}}
+SCORED k_5_9_s1_s350 humaneval {"n": 164, "samples": 164, "acc": {"320": 0.4695}, "capped": {"320": 0}, "mean_tokens": {"320": 76.9}}
+SCORED k_5_9_s1_s400 humaneval {"n": 164, "samples": 164, "acc": {"320": 0.4756}, "capped": {"320": 0}, "mean_tokens": {"320": 78.3}}
+SCORED k_9_13_s0_s350 humaneval {"n": 164, "samples": 164, "acc": {"320": 0.4512}, "capped": {"320": 0}, "mean_tokens": {"320": 74.4}}
+SCORED k_5_9_s1_s350 mbpp {"n": 247, "samples": 247, "acc": {"320": 0.5547}, "capped": {"320": 1}, "mean_tokens": {"320": 52.8}}
+SCORED k_5_9_s1_s400 mbpp {"n": 247, "samples": 247, "acc": {"320": 0.5547}, "capped": {"320": 1}, "mean_tokens": {"320": 54.3}}
+SCORED k_9_13_s0_s350 mbpp {"n": 247, "samples": 247, "acc": {"320": 0.583}, "capped": {"320": 0}, "mean_tokens": {"320": 52.8}}
+SCORED k_9_13_s1_s350 humaneval {"n": 164, "samples": 164, "acc": {"320": 0.4512}, "capped": {"320": 0}, "mean_tokens": {"320": 73.1}}
+SCORED k_9_13_s1_s350 mbpp {"n": 247, "samples": 247, "acc": {"320": 0.5951}, "capped": {"320": 0}, "mean_tokens": {"320": 50.2}}
+SCORED k_9_13_s0_s400 humaneval {"n": 164, "samples": 164, "acc": {"320": 0.4634}, "capped": {"320": 0}, "mean_tokens": {"320": 76.0}}
+SCORED k_9_13_s0_s400 mbpp {"n": 247, "samples": 247, "acc": {"320": 0.5789}, "capped": {"320": 1}, "mean_tokens": {"320": 54.5}}
+SCORED k_dense_s1_s400 humaneval {"n": 164, "samples": 164, "acc": {"320": 0.5305}, "capped": {"320": 0}, "mean_tokens": {"320": 78.7}}
+SCORED k_9_13_s1_s400 humaneval {"n": 164, "samples": 164, "acc": {"320": 0.4634}, "capped": {"320": 0}, "mean_tokens": {"320": 75.8}}
+SCORED k_dense_s0_s400 mbpp {"n": 247, "samples": 247, "acc": {"320": 0.6113}, "capped": {"320": 0}, "mean_tokens": {"320": 53.1}}
+SCORED k_dense_s0_s400 humaneval {"n": 164, "samples": 164, "acc": {"320": 0.4878}, "capped": {"320": 1}, "mean_tokens": {"320": 78.1}}
+SCORED k_9_13_s1_s400 mbpp {"n": 247, "samples": 247, "acc": {"320": 0.6113}, "capped": {"320": 1}, "mean_tokens": {"320": 52.3}}
+SCORED k_dense_s1_s400 mbpp {"n": 247, "samples": 247, "acc": {"320": 0.6194}, "capped": {"320": 1}, "mean_tokens": {"320": 53.6}}
+ALL DONE 12:52:35

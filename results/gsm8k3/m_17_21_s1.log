@@ -1,0 +1,36 @@
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:   0%|          | 1/311 [00:00<02:19,  2.22it/s]Loading weights:  15%|█▌        | 48/311 [00:00<00:02, 113.03it/s]Loading weights:  27%|██▋       | 83/311 [00:00<00:01, 172.60it/s]Loading weights:  37%|███▋      | 114/311 [00:01<00:01, 126.36it/s]Loading weights:  54%|█████▎    | 167/311 [00:01<00:00, 201.32it/s]Loading weights:  79%|███████▉  | 246/311 [00:01<00:00, 322.68it/s]Loading weights:  95%|█████████▍| 294/311 [00:01<00:00, 347.06it/s]Loading weights: 100%|██████████| 311/311 [00:01<00:00, 227.95it/s]
+[m_17_21_s1] 3162 traces, 2379 to train on, 500 held out, 32 passes
+  held-out loss at step 0: 0.2790
+  step   20 loss 0.2292 2.0min
+  step   40 loss 0.1762 4.1min
+  held-out loss at step 50: 0.1687
+  step   60 loss 0.1681 6.9min
+  step   80 loss 0.1685 9.0min
+  held-out loss at step 100: 0.1625
+  step  100 loss 0.1670 11.9min
+  step  120 loss 0.1658 14.0min
+  step  140 loss 0.1603 16.1min
+  held-out loss at step 150: 0.1604
+  step  160 loss 0.1505 18.9min
+  step  180 loss 0.1369 21.0min
+  held-out loss at step 200: 0.1657
+  step  200 loss 0.1360 23.8min
+  step  220 loss 0.1267 25.9min
+  step  240 loss 0.1249 27.9min
+  held-out loss at step 250: 0.1621
+  step  260 loss 0.1265 30.8min
+  step  280 loss 0.1164 32.8min
+  held-out loss at step 300: 0.1569
+  step  300 loss 0.1178 35.6min
+  step  320 loss 0.1021 37.7min
+  step  340 loss 0.0908 39.7min
+  held-out loss at step 350: 0.1603
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:02<00:00,  2.17s/it]Writing model shards: 100%|██████████| 1/1 [00:02<00:00,  2.17s/it]
+  exported /data/wangyue/runs/gsm8k3/ckpt/m_17_21_s1_s350
+  step  360 loss 0.0881 43.2min
+  step  380 loss 0.0874 45.2min
+  held-out loss at step 400: 0.1603
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:01<00:00,  1.75s/it]Writing model shards: 100%|██████████| 1/1 [00:01<00:00,  1.75s/it]
+  exported /data/wangyue/runs/gsm8k3/ckpt/m_17_21_s1_s400
+  step  400 loss 0.0897 48.7min
+{"tag": "m_17_21_s1", "variant": "loop", "loops": 2, "lo": 17, "hi": 21, "passes": 32, "steps": 400, "seed": 1, "n_train": 2379, "n_val": 500, "heldout": [0.279, 0.1603]}

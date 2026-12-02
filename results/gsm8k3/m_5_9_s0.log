@@ -1,0 +1,36 @@
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:   0%|          | 1/311 [00:00<01:43,  2.99it/s]Loading weights:  23%|██▎       | 73/311 [00:00<00:01, 217.45it/s]Loading weights:  37%|███▋      | 116/311 [00:00<00:00, 261.73it/s]Loading weights:  54%|█████▍    | 169/311 [00:00<00:00, 335.55it/s]Loading weights:  69%|██████▉   | 215/311 [00:00<00:00, 369.64it/s]Loading weights:  87%|████████▋ | 270/311 [00:00<00:00, 415.35it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 325.57it/s]
+[m_5_9_s0] 3162 traces, 2379 to train on, 500 held out, 32 passes
+  held-out loss at step 0: 0.2312
+  step   20 loss 0.2154 2.0min
+  step   40 loss 0.1834 4.1min
+  held-out loss at step 50: 0.1717
+  step   60 loss 0.1772 6.9min
+  step   80 loss 0.1691 8.9min
+  held-out loss at step 100: 0.1682
+  step  100 loss 0.1702 11.8min
+  step  120 loss 0.1667 13.7min
+  step  140 loss 0.1747 15.7min
+  held-out loss at step 150: 0.1652
+  step  160 loss 0.1532 18.6min
+  step  180 loss 0.1358 20.7min
+  held-out loss at step 200: 0.1689
+  step  200 loss 0.1299 23.5min
+  step  220 loss 0.1301 25.5min
+  step  240 loss 0.1199 27.6min
+  held-out loss at step 250: 0.1644
+  step  260 loss 0.1168 30.3min
+  step  280 loss 0.1193 32.3min
+  held-out loss at step 300: 0.1626
+  step  300 loss 0.1179 35.1min
+  step  320 loss 0.1001 37.2min
+  step  340 loss 0.0931 39.2min
+  held-out loss at step 350: 0.1667
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:02<00:00,  2.16s/it]Writing model shards: 100%|██████████| 1/1 [00:02<00:00,  2.16s/it]
+  exported /data/wangyue/runs/gsm8k3/ckpt/m_5_9_s0_s350
+  step  360 loss 0.0914 42.6min
+  step  380 loss 0.0850 44.7min
+  held-out loss at step 400: 0.1658
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:01<00:00,  1.78s/it]Writing model shards: 100%|██████████| 1/1 [00:01<00:00,  1.78s/it]
+  exported /data/wangyue/runs/gsm8k3/ckpt/m_5_9_s0_s400
+  step  400 loss 0.0889 48.1min
+{"tag": "m_5_9_s0", "variant": "loop", "loops": 2, "lo": 5, "hi": 9, "passes": 32, "steps": 400, "seed": 0, "n_train": 2379, "n_val": 500, "heldout": [0.2312, 0.1658]}

@@ -1,0 +1,10 @@
+{"tag": "m_9_13_s0", "variant": "loop", "loops": 2, "lo": 9, "hi": 13, "passes": 32, "steps": 400, "seed": 0, "n_train": 2379, "n_val": 500, "heldout": [0.3392, 0.1685]}
+{"tag": "m_5_9_s0", "variant": "loop", "loops": 2, "lo": 5, "hi": 9, "passes": 32, "steps": 400, "seed": 0, "n_train": 2379, "n_val": 500, "heldout": [0.2312, 0.1658]}
+{"tag": "m_2_6_s0", "variant": "loop", "loops": 2, "lo": 2, "hi": 6, "passes": 32, "steps": 400, "seed": 0, "n_train": 2379, "n_val": 500, "heldout": [0.253, 0.1643]}
+{"tag": "m_17_21_s0", "variant": "loop", "loops": 2, "lo": 17, "hi": 21, "passes": 32, "steps": 400, "seed": 0, "n_train": 2379, "n_val": 500, "heldout": [0.2763, 0.158]}
+{"tag": "m_dense_s0", "variant": "dense", "loops": 1, "lo": 10, "hi": 20, "passes": 28, "steps": 400, "seed": 0, "n_train": 2379, "n_val": 500, "heldout": [0.1488, 0.1453]}
+{"tag": "m_dense_s1", "variant": "dense", "loops": 1, "lo": 10, "hi": 20, "passes": 28, "steps": 400, "seed": 1, "n_train": 2379, "n_val": 500, "heldout": [0.1488, 0.1471]}
+{"tag": "m_9_13_s1", "variant": "loop", "loops": 2, "lo": 9, "hi": 13, "passes": 32, "steps": 400, "seed": 1, "n_train": 2379, "n_val": 500, "heldout": [0.3412, 0.1715]}
+{"tag": "m_5_9_s1", "variant": "loop", "loops": 2, "lo": 5, "hi": 9, "passes": 32, "steps": 400, "seed": 1, "n_train": 2379, "n_val": 500, "heldout": [0.2352, 0.1687]}
+{"tag": "m_2_6_s1", "variant": "loop", "loops": 2, "lo": 2, "hi": 6, "passes": 32, "steps": 400, "seed": 1, "n_train": 2379, "n_val": 500, "heldout": [0.2553, 0.1674]}
+{"tag": "m_17_21_s1", "variant": "loop", "loops": 2, "lo": 17, "hi": 21, "passes": 32, "steps": 400, "seed": 1, "n_train": 2379, "n_val": 500, "heldout": [0.279, 0.1603]}
