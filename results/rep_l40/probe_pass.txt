@@ -1,0 +1,19 @@
+# scripts/probe_pass.py on the exported bfloat16 checkpoints, 256 validation blocks, 2026-12-03
+# "without it": the second pass removed from the stack, which leaves the 28-layer model with the trained weights
+rep_l40/ckpt/l_17_21_s1_s12207: with the second pass 2.3283, without it 2.3285, removing costs +0.0002 [+0.0000, +0.0004]
+rep_l40/ckpt/l_17_21_s2_s12207: with the second pass 2.3274, without it 2.3277, removing costs +0.0003 [+0.0001, +0.0004]
+rep_l40/ckpt/l_17_21_s0_s12207: with the second pass 2.3281, without it 2.3284, removing costs +0.0002 [+0.0000, +0.0004]
+pretrain1/ckpt/p_2_6_s0_s12207:  with the second pass 2.3280, without it 2.3281, removing costs +0.0001 [-0.0001, +0.0003]
+pretrain1/ckpt/p_17_21_s0_s12207: with the second pass 2.3278, without it 2.3281, removing costs +0.0003 [+0.0001, +0.0005]
+# controls and the base, same evaluation
+rep_l40/ckpt/l_ctrl_s0_s13950: 2.3314
+rep_l40/ckpt/l_ctrl_s1_s13950: 2.3312
+rep_l40/ckpt/l_ctrl_s2_s13950: 2.3297
+pretrain1/ckpt/p_ctrl_s0_s13950: 2.3310
+base: 2.7069
+
+# scripts/diag_clip.py at step 0, 4 batches of 8 blocks: gradient norms before clipping (clip to 1.0)
+control (28 layers): base norm 15.4-26.8, mean 19.8; clip factor 0.055
+loop, gates at 0:    base norm 15.4-26.8, mean 19.8; gate norm 0.03-0.09; clip factor 0.055
+loop, gates at 0.015: base norm 15.4-26.7, mean 19.8; gate norm 0.03-0.09; clip factor 0.055
+loss on the four batches: control 3.4527 2.9482 2.6018 2.4561; gates at 0.015: 3.4527 2.9487 2.6020 2.4553

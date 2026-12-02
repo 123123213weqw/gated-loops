@@ -807,6 +807,33 @@ optimizer adds to the dense model, and under that optimizer it is worth
 nothing at equal steps. No rate was tuned for any arm; whether the rate can
 move the contrast is the next check (`scripts/run44.sh`, `scripts/run45.sh`).
 
+**The pass itself is worth 0.0002 nats.** The gates fold into the output
+projections of the exported checkpoint, so the file holds a plain 32-layer
+stack in which the second pass is four layers with scaled-down weights. Take
+those four out and what remains is the 28-layer model with the weights it
+trained (`scripts/probe_pass.py`). The exported checkpoints, all scored the
+same way in bfloat16 on the 256 blocks:
+
+| | seed 0 | seed 1 | seed 2 |
+|---|---|---|---|
+| control, 13,950 steps | 2.3314 | 2.3312 | 2.3297 |
+| loop, with the second pass | 2.3281 | 2.3283 | 2.3274 |
+| loop, second pass removed | 2.3284 | 2.3285 | 2.3277 |
+
+Removing the pass costs 0.0002-0.0003 [0.0000, 0.0004]; on the eager seed 0
+and on the block at 2:6 it is the same (2.3278 against 2.3281, 2.3280 against
+2.3281, the control 2.3310). The 0.003 lead is still there once the pass is
+gone: it sits in the 28 layers that both arms have. So the loop's advantage
+under AdamW is not computation bought with the extra pass. It is a difference
+in how the base layers trained next to a pass they barely use. Two things
+could make it. The loop arm's cosine schedule is 12% shorter, so at equal
+steps it runs at a lower rate, 0.585 against 0.670 of peak at step 6000, and
+AdamW's loss is sensitive to the rate in that phase. Or the nearly closed pass
+changes how the layers learn. The gate gradients are not it: they are 0.3% of
+the clipped norm (`scripts/diag_clip.py`). A dense control on the loop's own
+schedule, 12,207 steps, and the loop with its gate frozen at zero separate the
+two (`scripts/run46.sh`).
+
 **A gate that depends on the input buys nothing.** The constant vector can say
 only "a little more of this pass". One computed from the hidden state,
 tanh(W2 silu(W1 LN(h))) with a rank-64 bottleneck and W2 at zero
@@ -1044,12 +1071,14 @@ scripts/math_compare.py  the five arms on GSM8K: held-out loss by trace, accurac
 scripts/code_compare.py  the five arms on HumanEval and MBPP: held-out loss by trace, pass@1 by problem
 eval_gsm_pt.py   GSM8K in the pretraining corpus's own format, for checkpoints that have lost the chat format
 scripts/mix_corpus.py  FineWeb with a share of orca-math, for continued pretraining
-scripts/pretrain_compare.py  loop against control at equal steps and equal FLOPs, per seed and across seeds
+scripts/pretrain_compare.py  loop against control at equal steps and equal FLOPs, per seed, across seeds, by rate
+scripts/probe_pass.py  what the second pass is worth to a trained looped checkpoint: score it with and without
+scripts/diag_clip.py  the gates' share of the clipped gradient norm
 scripts/smoke_compile.sh  the fast configuration against the old one on the same twelve steps
 scripts/bench_decode.py  how long one decode step takes, by dtype and batch size
 scripts/         run launchers and log analysers
 results/         raw jsonl and per-item scores (loopgate/, retrofit*/, qwen3/, gsm8k/, gsm8k3/, code2/, measure.jsonl,
-                 pretrain1/, gatein1/, rep4090/, rep_l40/ and lr_l40/ for section 16, pretrain_damage/ for its cost table);
+                 pretrain1/, gatein1/, rep4090/, rep_l40/, lr_l40/ and mech_l40/ for section 16, pretrain_damage/ for its cost table);
                  results/identity/ has the layer scans, results/gsm8k3/eval, results/code2/exp/eval and
                  results/pretrain1/eval/pt the per-problem results
 ```
