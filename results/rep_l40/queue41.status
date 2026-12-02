@@ -9,3 +9,6 @@ DONE l_ctrl_s1 03:14:13
 PT l_ctrl_s1 {"model": "l_ctrl_s1_s13950", "n": 1319, "acc": 0.1236, "mean_tokens": 51.5, "capped": 1}
 DONE l_ctrl_s2 03:15:59
 PT l_ctrl_s2 {"model": "l_ctrl_s2_s13950", "n": 1319, "acc": 0.1251, "mean_tokens": 45.0, "capped": 1}
+DONE l_ctrl_s0 06:02:51
+PT l_ctrl_s0 {"model": "l_ctrl_s0_s13950", "n": 1319, "acc": 0.1395, "mean_tokens": 47.7, "capped": 2}
+ALL DONE 06:04:08

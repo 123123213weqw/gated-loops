@@ -1,9 +1,11 @@
-START 03:09:07
-loopgate_qwen3-1.7b | HE "acc": {"320": 0.6159}  MBPP "acc": {"320": 0.6073} |  arc_easy 0.5600/n=400  hellaswag 0.3650/n=400  winogrande 0.5475/n=400  
-p_17_21_s0_s12207 | HE "acc": {"320": 0.4878}  MBPP "acc": {"320": 0.5668} |  arc_easy 0.5875/n=400  hellaswag 0.3975/n=400  winogrande 0.5750/n=400  
-p_2_6_s0_s12207 | HE "acc": {"320": 0.5061}  MBPP "acc": {"320": 0.5587} |  arc_easy 0.5875/n=400  hellaswag 0.3950/n=400  winogrande 0.5675/n=400  
-p_ctrl_s0_s12207 | HE "acc": {"320": 0.4939}  MBPP "acc": {"320": 0.587} |  arc_easy 0.5875/n=400  hellaswag 0.4050/n=400  winogrande 0.5525/n=400  
-p_ctrl_s0_s13950 | HE "acc": {"320": 0.5}  MBPP "acc": {"320": 0.5789} |  arc_easy 0.6000/n=400  hellaswag 0.4025/n=400  winogrande 0.5650/n=400  
-l_17_21_s1_s12207 | HE "acc": {"320": 0.5488}  MBPP "acc": {"320": 0.5709} |  arc_easy 0.5900/n=400  hellaswag 0.3950/n=400  winogrande 0.5500/n=400  
-l_17_21_s2_s12207 | HE "acc": {"320": 0.5}  MBPP "acc": {"320": 0.5789} |  arc_easy 0.5875/n=400  hellaswag 0.4100/n=400  winogrande 0.5500/n=400  
-RUN37 DONE 03:34:16
+START 05:17:49
+l_17_21_s0_s12207 | HE   MBPP  |  arc_easy 0.5950/n=400  hellaswag 0.4000/n=400  winogrande 0.5700/n=400  
+l_ctrl_s1_s13950 | HE   MBPP  |  arc_easy 0.5850/n=400  hellaswag 0.4025/n=400  winogrande 0.5350/n=400  
+l_ctrl_s2_s13950 | HE   MBPP  |  arc_easy 0.5875/n=400  hellaswag 0.4075/n=400  winogrande 0.5550/n=400  
+RUN37 DONE 05:29:05
+l_ctrl_s0_s13950 | HE "acc": {"320": 0.4878}  MBPP "acc": {"320": 0.587} |  arc_easy 0.6000/n=400  hellaswag 0.4000/n=400  winogrande 0.5775/n=400  
+ALL DONE 06:08:38
+l_17_21_s0_s12207 | HE "acc": {"320": 0.4939}  MBPP "acc": {"320": 0.583} | arc_easy 0.5950/n=400  hellaswag 0.4000/n=400  winogrande 0.5700/n=400  
+l_ctrl_s1_s13950 | HE "acc": {"320": 0.5183}  MBPP "acc": {"320": 0.583} | arc_easy 0.5850/n=400  hellaswag 0.4025/n=400  winogrande 0.5350/n=400  
+l_ctrl_s2_s13950 | HE "acc": {"320": 0.5305}  MBPP "acc": {"320": 0.5749} | arc_easy 0.5875/n=400  hellaswag 0.4075/n=400  winogrande 0.5550/n=400  
+REFIX DONE 06:16:30

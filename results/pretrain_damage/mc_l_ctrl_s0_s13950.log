@@ -1,0 +1,5 @@
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 9198.30it/s]
+params 1.72B  passes 28  layers 28  dtype bf16
+arc_easy    acc 0.6000  acc_norm 0.4600  n=400
+hellaswag   acc 0.4000  acc_norm 0.4500  n=400
+winogrande  acc 0.5775  acc_norm 0.5775  n=400
