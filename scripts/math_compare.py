@@ -87,37 +87,45 @@ def main():
                     print(f"  {n:5s} - {ref:5s} " + " ".join(f"{m:+.4f}[{lo:+.4f},{hi:+.4f}]" for m, lo, hi in out)
                           + f"   mean {mu:+.4f} sd {sd:.4f}")
 
-    print("\n=== GSM8K test set, greedy, 3072-token budget (vLLM)")
-    print(f"{'checkpoint':22s} {'acc':>7s} {'tokens':>7s} {'capped':>7s}")
+    # every checkpoint decoded once to the largest cap and scored at each of them
     sc = {}
     for n, t in ARMS:
         for s in seeds:
             for step in sorted({400} if n == "dense" else {350, 400}):
-                name = f"{t}_s{s}_s{step}"
-                sc[name] = correct(d, name)
-                if sc[name]:
-                    r = sc[name]
-                    print(f"{name:22s} {r['acc']:7.4f} {r['mean_tokens']:7.0f} {r['capped']:7d}")
-                else:
-                    print(f"{name:22s} {'--':>7s}")
-    for title in ("flops", "steps"):
-        print(f"\naccuracy, equal {title}: paired over problems, first named minus second")
-        for ref in ("dense", "2:6"):
-            for n, _ in ARMS:
-                if n == ref:
-                    continue
-                out = []
-                for s in seeds:
-                    a = sc.get(f"{TAG[n]}_s{s}_s{AT[title][kind(n)]}")
-                    b = sc.get(f"{TAG[ref]}_s{s}_s{AT[title][kind(ref)]}")
-                    if a is None or b is None:
+                sc[f"{t}_s{s}_s{step}"] = correct(d, f"{t}_s{s}_s{step}")
+    sc["base"] = correct(d, "base")
+    caps = sorted(sc["base"]["acc"], key=int) if sc.get("base") else []
+    for r in sc.values():
+        if r:
+            caps = sorted(set(caps) | set(r["acc"]), key=int)
+    print("\n=== GSM8K test set, 1319 problems, greedy, decoded with vLLM to the largest cap and scored at each")
+    for k in caps:
+        print(f"\n-- cap {k} tokens: accuracy (problems cut off at the cap count as wrong)")
+        print(f"{'checkpoint':22s} {'acc':>7s} {'tokens':>7s} {'capped':>7s}")
+        if sc.get("base"):
+            r = sc["base"]
+            print(f"{'base (no fine-tuning)':22s} {r['acc'][k]:7.4f} {r['mean_tokens'][k]:7.0f} {r['capped'][k]:7d}")
+        for name, r in sc.items():
+            if name != "base" and r:
+                print(f"{name:22s} {r['acc'][k]:7.4f} {r['mean_tokens'][k]:7.0f} {r['capped'][k]:7d}")
+    for k in caps:
+        for title in ("flops", "steps"):
+            print(f"\naccuracy at cap {k}, equal {title}: paired over problems, first named minus second")
+            for ref in ("dense", "2:6"):
+                for n, _ in ARMS:
+                    if n == ref:
                         continue
-                    out.append(boot([x - y for x, y in zip(a["ok"], b["ok"])]))
-                if out:
-                    mu = st.mean(o[0] for o in out)
-                    print(f"  {n:5s} - {ref:5s} " + " ".join(f"{m:+.3f}[{lo:+.3f},{hi:+.3f}]" for m, lo, hi in out)
-                          + f"   mean {mu:+.3f}")
-
+                    out = []
+                    for s in seeds:
+                        a = sc.get(f"{TAG[n]}_s{s}_s{AT[title][kind(n)]}")
+                        b = sc.get(f"{TAG[ref]}_s{s}_s{AT[title][kind(ref)]}")
+                        if a is None or b is None:
+                            continue
+                        out.append(boot([x - y for x, y in zip(a["ok"][k], b["ok"][k])]))
+                    if out:
+                        mu = st.mean(o[0] for o in out)
+                        print(f"  {n:5s} - {ref:5s} " + " ".join(f"{m:+.3f}[{lo:+.3f},{hi:+.3f}]" for m, lo, hi in out)
+                              + f"   mean {mu:+.3f}")
 
 if __name__ == "__main__":
     main()

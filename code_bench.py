@@ -232,13 +232,23 @@ def filter_(args):
 
 
 def score(args):
+    """pass@1 at each cap in --caps. With greedy decoding the first k tokens do
+    not depend on the cap, so one long decode scores every smaller cap too."""
+    from transformers import AutoTokenizer
+
+    tok = AutoTokenizer.from_pretrained(args.model)
     ps, raw = load_pairs(args)
-    programs = [make_program(ps[o["i"]], extract(o["text"], args.thinking)) for o in raw]
-    ok = run_many(programs)
-    rec = {"n": len(ps), "samples": len(raw), "pass@1": round(sum(ok) / len(ok), 4),
-           "mean_tokens": round(sum(len(o["token_ids"]) for o in raw) / len(raw), 1),
-           "capped": sum(o["finish"] == "length" for o in raw),
-           "ok": [int(g) for _, g in sorted(zip(raw, ok), key=lambda t: (t[0]["i"], t[0]["k"]))]}
+    raw = sorted(raw, key=lambda o: (o["i"], o["k"]))
+    caps = sorted(int(x) for x in args.caps.split(",")) if args.caps else [args.max_tokens]
+    rec = {"n": len(ps), "samples": len(raw), "acc": {}, "capped": {}, "mean_tokens": {}, "ok": {}}
+    for k in caps:
+        programs = [make_program(ps[o["i"]], extract(
+            tok.decode(o["token_ids"][:k], skip_special_tokens=True), args.thinking)) for o in raw]
+        ok = run_many(programs)
+        rec["acc"][str(k)] = round(sum(ok) / len(ok), 4)
+        rec["capped"][str(k)] = sum(len(o["token_ids"]) >= k for o in raw)
+        rec["mean_tokens"][str(k)] = round(sum(min(len(o["token_ids"]), k) for o in raw) / len(raw), 1)
+        rec["ok"][str(k)] = [int(g) for g in ok]
     print(json.dumps({k: v for k, v in rec.items() if k != "ok"}), flush=True)
     with open(f"{args.dir}/{args.raw.replace('_gen.jsonl', '_score.json')}", "w") as f:
         json.dump(rec, f)
@@ -277,6 +287,7 @@ def main():
     ap.add_argument("--out", default="traces.jsonl")
     ap.add_argument("--per_problem", type=int, default=4)
     ap.add_argument("--verified", default="", help="ids written by `check`; render only those")
+    ap.add_argument("--caps", default="", help="token caps to score at; default: the decode cap")
     args = ap.parse_args()
     os.makedirs(args.dir, exist_ok=True)
     {"render": render, "gen": gen, "filter": filter_, "score": score, "check": check}[args.stage](args)

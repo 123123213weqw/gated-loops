@@ -5,13 +5,20 @@ The in-process sampler in sft_think.py decodes at about 150 tokens a second, so
 does the same greedy decoding on an exported checkpoint (a plain Qwen3 file,
 the looped block copied per pass) in a few minutes.
 
+The decode runs to a generous cap and the same output is then scored at each
+cap in --caps: with greedy decoding the first k tokens do not depend on the
+cap, so one decode gives the accuracy a smaller cap would have produced. A
+trace cut off at the cap counts as wrong, so the accuracy at 3072 is a lower
+bound on what the model can do, and two models that differ in how much they
+write are penalised differently by a cap.
+
   render  system python: prompts and gold answers from the test set
-  gen     the vLLM environment: greedy decoding, per-problem token counts
-  score   system python: exact match on the final number, per problem
+  gen     the vLLM environment: greedy decoding, token ids kept
+  score   system python: exact match on the final number, at each cap
 
     python3 eval_gsm_vllm.py render --out DIR [--n 1319]
-    /data1/wangyue/hy4-flash-l40/venv/bin/python eval_gsm_vllm.py gen --out DIR --model CKPT
-    python3 eval_gsm_vllm.py score --out DIR
+    VLLM_PYTHON eval_gsm_vllm.py gen --out DIR --model CKPT
+    python3 eval_gsm_vllm.py score --out DIR --model CKPT
 """
 
 import argparse
@@ -35,6 +42,10 @@ def load_gsm8k(path):
             for r in pq.read_table(path).to_pylist()]
 
 
+def name_of(model):
+    return os.path.basename(os.path.normpath(model))
+
+
 def render(args):
     from transformers import AutoTokenizer
 
@@ -52,35 +63,38 @@ def gen(args):
     from vllm import LLM, SamplingParams
 
     rows = [json.loads(l) for l in open(f"{args.out}/test_prompts.jsonl")]
-    llm = LLM(model=args.model, dtype="bfloat16", max_model_len=8192,
-              gpu_memory_utilization=args.gpu_frac, seed=0)
+    llm = LLM(model=args.model, dtype="bfloat16", max_model_len=args.max_model_len,
+              gpu_memory_utilization=args.gpu_frac, seed=0, max_num_seqs=args.max_num_seqs)
     sp = SamplingParams(temperature=0.0, max_tokens=args.max_new_tokens)
     t0 = time.time()
     outs = llm.generate([r["prompt"] for r in rows], sp)
-    path = f"{args.out}/{os.path.basename(os.path.normpath(args.model))}_gen.jsonl"
+    path = f"{args.out}/{name_of(args.model)}_gen.jsonl"
     with open(path, "w") as f:
         for r, o in zip(rows, outs):
             c = o.outputs[0]
-            f.write(json.dumps({"i": r["i"], "n": len(c.token_ids),
-                                "finish": c.finish_reason, "text": c.text}) + "\n")
+            f.write(json.dumps({"i": r["i"], "n": len(c.token_ids), "finish": c.finish_reason,
+                                "ids": list(c.token_ids)}) + "\n")
     print(f"decoded {len(outs)} problems in {(time.time() - t0) / 60:.1f} min -> {path}", flush=True)
 
 
 def score(args):
+    from transformers import AutoTokenizer
+
+    tok = AutoTokenizer.from_pretrained(args.model)
     rows = [json.loads(l) for l in open(f"{args.out}/test_prompts.jsonl")]
-    path = f"{args.out}/{os.path.basename(os.path.normpath(args.model))}_gen.jsonl"
-    gen_ = {r["i"]: r for r in map(json.loads, open(path))}
-    ok, ntok, capped = [], 0, 0
-    for r in rows:
-        o = gen_[r["i"]]
-        ntok += o["n"]
-        capped += int(o["n"] >= args.max_new_tokens)
-        ok.append(int(extract(o["text"]) == r["gold"]))
-    n = len(rows)
-    rec = {"model": os.path.basename(os.path.normpath(args.model)), "n": n,
-           "acc": round(sum(ok) / n, 4), "mean_tokens": round(ntok / n, 1), "capped": capped, "ok": ok}
+    gen_ = {r["i"]: r for r in map(json.loads, open(f"{args.out}/{name_of(args.model)}_gen.jsonl"))}
+    caps = sorted(int(x) for x in args.caps.split(","))
+    rec = {"model": name_of(args.model), "n": len(rows), "acc": {}, "capped": {},
+           "mean_tokens": {}, "ok": {}}
+    for k in caps:
+        ok = [int(extract(tok.decode(gen_[r["i"]]["ids"][:k], skip_special_tokens=True)) == r["gold"])
+              for r in rows]
+        rec["acc"][str(k)] = round(sum(ok) / len(rows), 4)
+        rec["capped"][str(k)] = sum(gen_[r["i"]]["n"] >= k for r in rows)
+        rec["mean_tokens"][str(k)] = round(sum(min(gen_[r["i"]]["n"], k) for r in rows) / len(rows), 1)
+        rec["ok"][str(k)] = ok
     print(json.dumps({k: v for k, v in rec.items() if k != "ok"}), flush=True)
-    with open(f"{args.out}/{os.path.basename(os.path.normpath(args.model))}_score.json", "w") as f:
+    with open(f"{args.out}/{name_of(args.model)}_score.json", "w") as f:
         json.dump(rec, f)
 
 
@@ -91,8 +105,11 @@ def main():
     ap.add_argument("--data", default="/data/wangyue/datasets/gsm8k/test.parquet")
     ap.add_argument("--out", default="/data/wangyue/runs/gsm8k3/eval")
     ap.add_argument("--n", type=int, default=1319)
-    ap.add_argument("--max_new_tokens", type=int, default=3072)
+    ap.add_argument("--max_new_tokens", type=int, default=8192)
+    ap.add_argument("--max_model_len", type=int, default=9216)
+    ap.add_argument("--caps", default="3072,6144,8192", help="token caps to score the decode at")
     ap.add_argument("--gpu_frac", type=float, default=0.85)
+    ap.add_argument("--max_num_seqs", type=int, default=256)
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
     {"render": render, "gen": gen, "score": score}[args.stage](args)
