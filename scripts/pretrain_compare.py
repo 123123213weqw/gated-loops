@@ -13,6 +13,7 @@ negative means the arm is better.
     python3 scripts/pretrain_compare.py compare --set gi
     python3 scripts/pretrain_compare.py compare --set r4
     python3 scripts/pretrain_compare.py pooled --set adamw
+    python3 scripts/pretrain_compare.py rates
 """
 
 import argparse
@@ -36,9 +37,15 @@ SETS = {
     "l2": [("control", "l_ctrl_s2"), ("17:21", "l_17_21_s2")],
     # run42, seed 0 with Adafactor (4090s)
     "a0": [("control", "r4_ctrl_s0"), ("17:21", "r4_17_21_s0")],
+    # run44 (AdamW) and run45 (Adafactor) at half and double the rate, seed 1
+    "ka5": [("control", "k_ctrl_a5"), ("17:21", "k_17_21_a5")],
+    "ka20": [("control", "k_ctrl_a20"), ("17:21", "k_17_21_a20")],
+    "dd5": [("control", "r4_ctrl_d5"), ("17:21", "r4_17_21_d5")],
+    "dd20": [("control", "r4_ctrl_d20"), ("17:21", "r4_17_21_d20")],
 }
 DIRS = {"p0": "pretrain1", "gi": "pretrain1", "r4": "rep4090", "gc": "pretrain1", "gc6": "pretrain1",
-        "l0": "rep_l40", "l1": "rep_l40", "l2": "rep_l40", "a0": "rep4090"}
+        "l0": "rep_l40", "l1": "rep_l40", "l2": "rep_l40", "a0": "rep4090",
+        "ka5": "lr_l40", "ka20": "lr_l40", "dd5": "rep4090", "dd20": "rep4090"}
 # seeds pooled under one recipe: (seed, results subdirectory, control, loop arm)
 POOLED = {
     "adamw": [(0, "pretrain1", "p_ctrl_s0", "p_17_21_s0"),
@@ -47,6 +54,13 @@ POOLED = {
                    (1, "rep_l40", "l_ctrl_s1", "l_17_21_s1"), (2, "rep_l40", "l_ctrl_s2", "l_17_21_s2")],
     "ada": [(0, "rep4090", "r4_ctrl_s0", "r4_17_21_s0"), (1, "rep4090", "r4_ctrl_s1", "r4_17_21_s1")],
 }
+# one seed of each rate, for the response curves: (optimizer, lr, directory, control, loop)
+RATES = [("AdamW", "5e-6", "lr_l40", "k_ctrl_a5", "k_17_21_a5"),
+         ("AdamW", "1e-5", "rep_l40", "l_ctrl_s1", "l_17_21_s1"),
+         ("AdamW", "2e-5", "lr_l40", "k_ctrl_a20", "k_17_21_a20"),
+         ("Adafactor", "5e-6", "rep4090", "r4_ctrl_d5", "r4_17_21_d5"),
+         ("Adafactor", "1e-5", "rep4090", "r4_ctrl_s1", "r4_17_21_s1"),
+         ("Adafactor", "2e-5", "rep4090", "r4_ctrl_d20", "r4_17_21_d20")]
 ARM_DIR = {"gi_17_21_s0": "gatein1", "gi_2_6_s0": "gatein1"}
 
 
@@ -203,9 +217,38 @@ def pooled(args):
               + f"   mean {mu:+.4f} sd {sd:.4f}   {excl}/{len(per)} exclude 0")
 
 
+def finished(results, d, tag):
+    """the log of a run that reached its last step, else none"""
+    rs = rows(results, d, tag)
+    if rs and rs[-1]["step"] >= planned(results, d, tag):
+        return rs
+    return None
+
+
+def rates(args):
+    """the loop contrast at each rate of each optimizer, one seed per cell
+
+    Final loss of each arm, then loop minus control at equal steps (control at
+    12,000, the loop's last multiple of 500) and at equal FLOPs."""
+    print(f"\n=== response to the learning rate, seed 1 (AdamW at 1e-5 is seed 1 of run41)")
+    print(f"{'optimizer':9s}{'lr':>6s}{'control':>9s}{'loop':>9s}{'equal steps':>26s}{'equal FLOPs':>26s}")
+    for opt, lr, d, ctag, ltag in RATES:
+        c, l = finished(args.results, d, ctag), finished(args.results, d, ltag)
+        if not c or not l:
+            print(f"{opt:9s}{lr:>6s}{'--':>9s}{'--':>9s}   (running)")
+            continue
+        cb, lb = blocks(c[-1]), blocks(l[-1])
+        s, f = contrast(lb, blocks(at(c, l[-1]["step"]))), contrast(lb, cb)
+        gate = l[-1].get("gate")
+        print(f"{opt:9s}{lr:>6s}{sum(cb) / len(cb):9.4f}{sum(lb) / len(lb):9.4f}"
+              f"{s[0]:+10.4f} [{s[1]:+.4f},{s[2]:+.4f}]"
+              f"{f[0]:+10.4f} [{f[1]:+.4f},{f[2]:+.4f}]"
+              + (f"   gate {gate['min']:.4f}-{gate['max']:.4f}" if gate else ""))
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("stage", choices=["labels", "compare", "pooled"])
+    ap.add_argument("stage", choices=["labels", "compare", "pooled", "rates"])
     ap.add_argument("--cache", default="/data/wangyue/runs/cache/cache_mix_valid_512.pt")
     ap.add_argument("--tokenizer", default="/data/wangyue/models/loopgate_qwen3-1.7b")
     ap.add_argument("--blocks", type=int, default=256)
@@ -214,7 +257,7 @@ def main():
     ap.add_argument("--labels", default="results/pretrain1/block_labels.json")
     ap.add_argument("--set", dest="which", default="p0", choices=sorted(SETS) + sorted(POOLED))
     args = ap.parse_args()
-    {"labels": labels, "compare": compare, "pooled": pooled}[args.stage](args)
+    {"labels": labels, "compare": compare, "pooled": pooled, "rates": rates}[args.stage](args)
 
 
 if __name__ == "__main__":

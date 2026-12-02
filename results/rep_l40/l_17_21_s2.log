@@ -1,0 +1,33 @@
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:   0%|          | 1/311 [00:00<01:33,  3.31it/s]Loading weights:  25%|██▍       | 77/311 [00:00<00:00, 242.41it/s]Loading weights:  39%|███▉      | 122/311 [00:00<00:00, 305.39it/s]Loading weights:  59%|█████▊    | 182/311 [00:00<00:00, 394.32it/s]Loading weights:  81%|████████  | 252/311 [00:00<00:00, 486.68it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 384.39it/s]
+[load_blocks] /data/wangyue/runs/cache/cache_mix_train_512.pt holds the whole corpus, 157676 blocks; 160000 were asked for
+[l_17_21_s2] layers=28 middle=17:21 loops=2 passes=32 (+14%) gates=off
+  step     0 val n=2 2.7053
+  step   500 train 2.4816 n=2 2.3616 gates 0.0039-0.0040 6.25min
+  step  1000 train 2.4158 n=2 2.3574 gates 0.0062-0.0067 12.5min
+  step  1500 train 2.3985 n=2 2.3534 gates 0.0077-0.0086 18.74min
+  step  2000 train 2.3751 n=2 2.3511 gates 0.0089-0.0099 25.0min
+  step  2500 train 2.3955 n=2 2.3517 gates 0.0098-0.0112 31.23min
+  step  3000 train 2.4021 n=2 2.3471 gates 0.0105-0.0120 37.46min
+  step  3500 train 2.4052 n=2 2.3454 gates 0.0112-0.0127 43.7min
+  step  4000 train 2.4042 n=2 2.3448 gates 0.0116-0.0137 49.95min
+  step  4500 train 2.3931 n=2 2.3426 gates 0.0121-0.0142 56.19min
+  step  5000 train 2.4022 n=2 2.3416 gates 0.0124-0.0147 62.44min
+  step  5500 train 2.4064 n=2 2.3401 gates 0.0128-0.0152 68.67min
+  step  6000 train 2.3885 n=2 2.3400 gates 0.0131-0.0156 74.9min
+  step  6500 train 2.3576 n=2 2.3383 gates 0.0133-0.0159 81.14min
+  step  7000 train 2.4171 n=2 2.3373 gates 0.0134-0.0163 87.39min
+  step  7500 train 2.4155 n=2 2.3353 gates 0.0135-0.0166 93.63min
+  step  8000 train 2.3825 n=2 2.3340 gates 0.0136-0.0168 99.87min
+  step  8500 train 2.3757 n=2 2.3331 gates 0.0136-0.0169 106.12min
+  step  9000 train 2.4089 n=2 2.3323 gates 0.0136-0.0170 112.36min
+  step  9500 train 2.3678 n=2 2.3316 gates 0.0136-0.0171 118.61min
+  step 10000 train 2.3731 n=2 2.3297 gates 0.0136-0.0172 124.84min
+  step 10500 train 2.3853 n=2 2.3289 gates 0.0136-0.0172 131.08min
+  step 11000 train 2.3656 n=2 2.3286 gates 0.0136-0.0173 137.35min
+  step 11500 train 2.3721 n=2 2.3281 gates 0.0136-0.0173 143.59min
+  step 12000 train 2.3675 n=2 2.3275 gates 0.0136-0.0174 149.83min
+  step 12207 train 0.9834 n=2 2.3272 gates 0.0136-0.0174 152.47min
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:01<00:00,  1.61s/it]Writing model shards: 100%|██████████| 1/1 [00:01<00:00,  1.61s/it]
+  exported /data/wangyue/runs/rep_l40/ckpt/l_17_21_s2_s12207
+[l_17_21_s2] dynamo graphs {'calls_captured': 4806, 'unique_graphs': 2} frames {'total': 3, 'ok': 3}
+[l_17_21_s2] done

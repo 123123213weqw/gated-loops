@@ -1,0 +1,11 @@
+START 00:30:18
+DONE l_17_21_s2 03:03:46
+PT l_17_21_s2 {"model": "l_17_21_s2_s12207", "n": 1319, "acc": 0.1213, "mean_tokens": 43.1, "capped": 0}
+DONE l_17_21_s1 03:07:28
+PT l_17_21_s1 {"model": "l_17_21_s1_s12207", "n": 1319, "acc": 0.1122, "mean_tokens": 49.8, "capped": 2}
+DONE l_17_21_s0 03:09:18
+PT l_17_21_s0 {"model": "l_17_21_s0_s12207", "n": 1319, "acc": 0.1456, "mean_tokens": 48.8, "capped": 1}
+DONE l_ctrl_s1 03:14:13
+PT l_ctrl_s1 {"model": "l_ctrl_s1_s13950", "n": 1319, "acc": 0.1236, "mean_tokens": 51.5, "capped": 1}
+DONE l_ctrl_s2 03:15:59
+PT l_ctrl_s2 {"model": "l_ctrl_s2_s13950", "n": 1319, "acc": 0.1251, "mean_tokens": 45.0, "capped": 1}

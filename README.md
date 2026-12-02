@@ -34,13 +34,17 @@ arm, and the fine-tuning they share costs 0.125 on HumanEval (section 12). The
 3072-token cap behind every earlier GSM8K number in this repository was costing
 9 points (section 14).
 
-**Trained the pretraining way, on broad data, the loop is used a little, and what it buys is not settled.**
+**Trained the pretraining way, on broad data, the loop is used a little, and what
+it buys depends on the optimizer.**
 Qwen3-1.7B continued for 50M tokens on web text with a fifth maths, the second
 pass behind a gate that starts at zero: in every run the gate opens to about
-0.015 of the second pass and stays there. On seed 0 the loop is 0.0030 nats
-ahead at equal FLOPs [-0.0042, -0.0018], all of it on web text; on seed 1,
-with another optimizer, it is 0.0027 behind. A gate computed from the input
-grows four times as large and buys nothing over the constant one (section 16).
+0.015 of the second pass and stays there. With AdamW the loop is 0.0031 nats
+ahead of the control at equal FLOPs on three seeds (+- 0.0005); with Adafactor
+it is 0.0030 behind on two. The optimizer moves the control by 0.045, fifteen
+times the loop effect, and the best loop is behind the best control. A gate
+computed from the input grows four times as large and buys nothing over the
+constant one. The pretraining itself cost a fifth of HumanEval and the whole
+chat format, the same in every arm (section 16).
 
 **A loop at the front can beat the dense model at equal tokens.** Every earlier
 run repeated a middle band of layers. With a 4-layer block at the front (2:6)
@@ -736,7 +740,7 @@ looped model's loss is the dense model's, 2.7057 for both (`scripts/run37.sh`).
 
 **The gate opens, to a fraction.** The second pass's two residual branches in
 each of its four layers are multiplied by a vector that starts at zero. In
-every run of this section, two seeds and two optimizers, those eight vectors
+every run of this section, five seeds and two optimizers, those eight vectors
 reached a mean absolute value of about 0.010 by step 3000 and 0.012-0.017 by
 the end, and stopped there. The model keeps about 1.5% of what the second pass
 writes: not nothing, and not a pass it relies on.
@@ -757,31 +761,48 @@ front and one at the back, give the same numbers to 0.0002, which fits a pass
 that is barely used: where it goes matters less than that. The whole gain is
 on web text.
 
-**Seed 1, with Adafactor: it is not.** The same two arms on RTX 4090Ds, which
-do not hold AdamW's state for this model, so fp32 weights with Adafactor
-instead (`scripts/run40.sh`). Same corpus, same steps, seed 1. Final losses
-2.2860 (control) and 2.2886 (loop): equal FLOPs +0.0027 [+0.0016, +0.0037],
-equal steps -0.0006 [-0.0016, +0.0003] and +0.0002 [-0.0007, +0.0011]. The
-loop behind by about what it was ahead.
+**Under AdamW the loop is ahead on every seed; under Adafactor it is behind
+on every seed.** The same two arms were then run three more ways: seeds 1 and
+2 under AdamW with every arm under one arithmetic, torch.compile and no
+gradient checkpointing (`scripts/run41.sh`), and seed 0 under Adafactor, on
+RTX 4090Ds, which do not hold AdamW's state for this model (`scripts/run42.sh`,
+the recipe of `scripts/run40.sh`, whose seed 1 is the other Adafactor seed).
+Loop minus control, paired over validation blocks:
 
-Where the two seeds part is the last quarter of training, loop minus control:
+| | seed 0 | seed 1 | seed 2 | mean +- sd |
+|---|---|---|---|---|
+| AdamW, equal FLOPs | -0.0030 [-0.0041, -0.0019] | -0.0036 [-0.0047, -0.0025] | -0.0027 [-0.0040, -0.0015] | -0.0031 +- 0.0005 |
+| AdamW, equal steps (control at 12,000) | -0.0050 [-0.0059, -0.0041] | -0.0049 [-0.0059, -0.0038] | -0.0049 [-0.0060, -0.0038] | -0.0049 +- 0.0000 |
+| Adafactor, equal FLOPs | +0.0033 [+0.0023, +0.0043] | +0.0027 [+0.0016, +0.0037] | | +0.0030 +- 0.0005 |
+| Adafactor, equal steps (control at 12,000) | -0.0002 [-0.0011, +0.0008] | -0.0006 [-0.0016, +0.0003] | | -0.0004 +- 0.0003 |
 
-| step | seed 0, AdamW | seed 1, Adafactor |
+Final losses: AdamW controls 2.3307, 2.3312, 2.3300 and loops 2.3277, 2.3276,
+2.3272; Adafactor controls 2.2861, 2.2860 and loops 2.2894, 2.2886. Between
+seeds the contrast moves by 0.0005. Between optimizers it moves by 0.006 and
+changes sign. And the optimizer moves the control itself by 0.045, fifteen
+times the size of the loop effect. The best loop is Adafactor's, and against
+its own control it is 0.0027-0.0033 behind. A loop effect that is smaller
+than the choice of optimizer, and reverses with it, is not a property of the
+loop.
+
+The two optimizers agree early and part in the last third of training, loop
+minus control at equal steps:
+
+| step | AdamW (seed 0; seeds 1 and 2 within 0.0006) | Adafactor (seed 1; seed 0 within 0.001) |
 |---|---|---|
 | 3000 | -0.0008 [-0.0015, -0.0002] | -0.0010 [-0.0017, -0.0004] |
 | 6000 | -0.0033 [-0.0042, -0.0025] | -0.0020 [-0.0028, -0.0013] |
 | 9000 | -0.0047 [-0.0056, -0.0037] | -0.0022 [-0.0030, -0.0014] |
 | 12000 | -0.0046 [-0.0055, -0.0037] | -0.0000 [-0.0009, +0.0009] |
 
-Up to step 9000 both seeds have the loop ahead with every interval below zero,
-and their gates are the same size at every step. Then the Adafactor control
-keeps falling (2.2989 at 9000, 2.2860 at the end) where the AdamW control had
-nearly flattened (2.3377, 2.3307), and the loop does not. The interval on one
-seed says which validation blocks were scored; it says nothing about the seed,
-and the seed moves this effect from -0.003 to +0.003. So the equal-FLOPs gain
-of the first run is not established. Seed and optimizer are being separated by
-three seeds under AdamW and one arithmetic (`scripts/run41.sh`) and seed 0
-under Adafactor (`scripts/run42.sh`).
+Under both the loop leads at first, with gates of the same size at every step.
+Under AdamW the lead widens until step 9000 and holds. Under Adafactor it
+closes: the Adafactor control keeps falling (2.2989 at 9000, 2.2860 at the end)
+where the AdamW control had nearly flattened (2.3377, 2.3307), and the loop
+does not keep up with it. What the loop adds is worth less than what a better
+optimizer adds to the dense model, and under that optimizer it is worth
+nothing at equal steps. No rate was tuned for any arm; whether the rate can
+move the contrast is the next check (`scripts/run44.sh`, `scripts/run45.sh`).
 
 **A gate that depends on the input buys nothing.** The constant vector can say
 only "a little more of this pass". One computed from the hidden state,
@@ -792,17 +813,28 @@ at 2:6 against 0.013-0.017, and ended at the same loss: against the constant
 gate at the same window, +0.0004 [-0.0002, +0.0010] for both (`scripts/run39.sh`).
 Nothing in this setting rewards deciding the depth per input.
 
-**What the pretraining cost on maths.** Scored in the corpus's own format, a
-question followed by "Answer:" and a stop at the next blank line, on all 1319
-GSM8K test problems (`eval_gsm_pt.py`): the base model, never trained on this
-format, 0.220; the control 0.147 at 12,207 steps and 0.142 at 13,950; the loops
-0.144 and 0.147. After 50-57M tokens in this format the arms answer in 48-51
-tokens where the base uses 68, and are worse at it: -0.073 [-0.100, -0.045]
-and -0.078 [-0.106, -0.050] against the base. The loop makes no difference
-here either, +0.0023 [-0.0099, +0.0152] against the control at equal FLOPs.
-And the format the arms were first trained on is gone: as a chat, none of these
-checkpoints stops, 29 of 40 control answers and 36 of 40 loop answers on a
-probe running to the 8192-token cap.
+**What the pretraining cost.** The control and the loops went through the
+same evaluations as the base model (`scripts/run43.sh`):
+
+| | base | control (AdamW, seed 0, 13,950 steps) | loops |
+|---|---|---|---|
+| GSM8K, the corpus's own format (1319) | 0.220 | 0.142 | 0.112-0.149, six arms |
+| HumanEval, code only (164) | 0.616 | 0.500 | 0.488-0.549, four arms |
+| MBPP, code only (247) | 0.607 | 0.579 | 0.559-0.579 |
+| ARC-easy, log-likelihood (400) | 0.560 | 0.600 | 0.588-0.590 |
+| HellaSwag (400) | 0.365 | 0.403 | 0.395-0.410 |
+| WinoGrande (400) | 0.548 | 0.565 | 0.550-0.575 |
+
+GSM8K is scored in the corpus's own format, a question followed by "Answer:"
+and a stop at the next blank line (`eval_gsm_pt.py`), because as a chat none of
+these checkpoints stops: 29 of 40 control answers and 36 of 40 loop answers on
+a probe ran to the 8192-token cap. In the format the corpus teaches the arms
+answer in 48-51 tokens where the base, never trained on it, uses 68. So
+57M tokens of this corpus took a fifth of HumanEval, -0.116 [-0.189, -0.049]
+paired over problems, and a third of GSM8K, while commonsense held or rose a
+little. None of it separates the loop from the control: GSM8K -0.011 to
++0.005 over four pairs, HumanEval and MBPP within 0.05, which is the noise of
+164 and 247 problems.
 
 ## What this does and does not show
 
@@ -820,9 +852,12 @@ specialised by depth: a layer can trade places with its neighbour for free but
 not with one eight layers away. A 4-layer block run twice is within 0.01 of the
 dense model at equal tokens in three of four placements and loses at equal FLOPs
 in all four. In continued pretraining on broad data a zero-initialised gate on
-the second pass opens to a stable 0.012-0.017 in every run, two seeds and two
-optimizers, and a gate computed from the input does no better than a constant
-one.
+the second pass opens to a stable 0.012-0.017 in every run, five seeds and two
+optimizers; the loop's contrast with the control is -0.0031 +- 0.0005 under
+AdamW on three seeds and +0.0030 +- 0.0005 under Adafactor on two; and a gate
+computed from the input does no better than a constant one. Continued
+pretraining on 80% web text costs a fifth of HumanEval and the chat format,
+the same in the loop arms as in the control.
 
 **Not shown.** That the loop cannot pay at a scale where there is real reasoning
 to compress. The math result is two seeds at a resolution of about one point of
@@ -832,10 +867,10 @@ HumanEval. Why
 two front windows that cost about the same to duplicate end 0.018 apart is not
 explained. Nor
 has any gate learned to allocate depth by difficulty: findings 3-6 are
-single-seed synthetic results and were not re-run. That the loop gains at equal
-FLOPs in continued pretraining: the first seed says -0.0030 and the second,
-under another optimizer, +0.0027, an effect the size of the noise between
-seeds. All of it is at 135M-1.7B;
+single-seed synthetic results and were not re-run. Which way the loop compares
+in continued pretraining: -0.0031 under AdamW and +0.0030 under Adafactor, an
+effect that reverses with the optimizer, and no rate has been tuned for any
+arm. All of it is at 135M-1.7B;
 GLM-5.4 reports its gain from a 30B ablation with a middle-block loop, and
 nothing here contradicts that.
 
@@ -866,7 +901,7 @@ were wrong for the same reason — runs stopped before the phase change:
 | which layers are repeated is not the main factor | at matched width front against middle is 0.003, not 0.027; the front loop beats dense by 0.007 at equal tokens |
 | the untrained duplication cost is a good prior for where to put a loop | 2:6, 5:9 and 9:13 cost +0.07 to +0.08 to duplicate and finish 0.018 apart at equal FLOPs; 17:21 costs 3.5 times as much and trains within 0.007 of 2:6 |
 | after the answer is settled the extra passes become near-identity | they still move the state 10-16% per pass; what is true is that on this task each pass is one step of the chase |
-| a zero-gated loop is 0.003 nats ahead at equal FLOPs in continued pretraining (run37, reported from one seed) | seed 1, under Adafactor: +0.0027 [+0.0016, +0.0037]. The interval over validation blocks does not cover the noise between seeds, which for this effect is the larger of the two |
+| a zero-gated loop is 0.003 nats ahead at equal FLOPs in continued pretraining (run37, reported from one seed) | under Adafactor it is +0.0030 behind on both seeds, and Adafactor's control is 0.045 better than AdamW's. The seeds agreed to 0.0005; what the one-seed interval could not see was the optimizer |
 
 
 ## Pitfalls found the hard way
@@ -897,7 +932,7 @@ six-step smoke test before the long run.
 | `UnboundLocalError: local variable 'torch' referenced before assignment` | `import torch._dynamo` inside a function makes `torch` a local of that function. Import it under another name. |
 | a compiled model that quietly falls back to eager | `set_depth` rebuilt the layer list at every evaluation, and the compiled graphs are keyed on it. Rebuild only when the depth changes, and print `torch._dynamo.utils.counters` at the end of the run. |
 | step-0 losses differ by 0.0004 between the compiled and the eager path | the order of bfloat16 arithmetic. Compare arms compiled the same way, never an arm against a log from the other path. |
-| an effect of 0.003 whose interval excludes zero, which did not replicate | the paired bootstrap over 256 validation blocks measures which blocks were scored. One seed of a 0.1% effect is a hint; run the seeds before calling it a result. |
+| an effect of 0.003 whose interval excludes zero, and reverses | the paired bootstrap over 256 validation blocks measures which blocks were scored, not the seed or the optimizer. Here the seeds agreed to 0.0005 and the optimizer flipped the sign, and moved the control fifteen times further than the effect. Give every arm its own best settings before reading a loop effect. |
 
 ## What to try next
 
@@ -1005,7 +1040,7 @@ scripts/smoke_compile.sh  the fast configuration against the old one on the same
 scripts/bench_decode.py  how long one decode step takes, by dtype and batch size
 scripts/         run launchers and log analysers
 results/         raw jsonl and per-item scores (loopgate/, retrofit*/, qwen3/, gsm8k/, gsm8k3/, code2/, measure.jsonl,
-                 pretrain1/, gatein1/, rep4090/ and rep_l40/ for section 16);
+                 pretrain1/, gatein1/, rep4090/, rep_l40/ and lr_l40/ for section 16, pretrain_damage/ for its cost table);
                  results/identity/ has the layer scans, results/gsm8k3/eval, results/code2/exp/eval and
                  results/pretrain1/eval/pt the per-problem results
 ```

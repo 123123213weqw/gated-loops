@@ -1,0 +1,33 @@
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:   0%|          | 1/311 [00:00<03:46,  1.37it/s]Loading weights:   1%|▏         | 4/311 [00:00<00:50,  6.03it/s]Loading weights:  18%|█▊        | 55/311 [00:00<00:02, 101.16it/s]Loading weights:  30%|███       | 94/311 [00:01<00:01, 134.62it/s]Loading weights:  38%|███▊      | 117/311 [00:03<00:07, 26.10it/s]Loading weights:  42%|████▏     | 132/311 [00:04<00:08, 22.16it/s]Loading weights:  46%|████▌     | 143/311 [00:05<00:08, 20.57it/s]Loading weights:  49%|████▊     | 151/311 [00:06<00:10, 15.65it/s]Loading weights:  50%|█████     | 157/311 [00:07<00:10, 15.15it/s]Loading weights:  52%|█████▏    | 161/311 [00:07<00:12, 11.65it/s]Loading weights:  53%|█████▎    | 166/311 [00:08<00:11, 12.85it/s]Loading weights:  54%|█████▍    | 169/311 [00:08<00:13, 10.51it/s]Loading weights:  58%|█████▊    | 180/311 [00:09<00:10, 12.21it/s]Loading weights:  61%|██████▏   | 191/311 [00:09<00:06, 17.30it/s]Loading weights:  64%|██████▎   | 198/311 [00:09<00:05, 19.96it/s]Loading weights:  65%|██████▍   | 202/311 [00:10<00:06, 17.12it/s]Loading weights:  68%|██████▊   | 213/311 [00:10<00:05, 17.06it/s]Loading weights:  71%|███████   | 221/311 [00:11<00:04, 21.42it/s]Loading weights:  72%|███████▏  | 225/311 [00:11<00:04, 19.02it/s]Loading weights:  73%|███████▎  | 228/311 [00:11<00:04, 18.48it/s]Loading weights:  79%|███████▉  | 246/311 [00:11<00:02, 32.46it/s]Loading weights:  80%|████████  | 250/311 [00:11<00:02, 29.63it/s]Loading weights:  86%|████████▌ | 266/311 [00:12<00:00, 47.85it/s]Loading weights:  88%|████████▊ | 274/311 [00:12<00:00, 40.71it/s]Loading weights:  90%|█████████ | 281/311 [00:12<00:00, 38.40it/s]Loading weights:  93%|█████████▎| 290/311 [00:12<00:00, 44.30it/s]Loading weights:  95%|█████████▌| 296/311 [00:13<00:00, 33.28it/s]Loading weights: 100%|██████████| 311/311 [00:13<00:00, 23.78it/s]
+[load_blocks] /data/wangyue/runs/cache/cache_mix_train_512.pt holds the whole corpus, 157676 blocks; 160000 were asked for
+[r4_17_21_s0] layers=28 middle=17:21 loops=2 passes=32 (+14%) gates=off
+  step     0 val n=2 2.7052
+[transformers] `use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
+  step   500 train 2.4773 n=2 2.3635 gates 0.0037-0.0039 7.1min
+  step  1000 train 2.4569 n=2 2.3501 gates 0.0059-0.0064 14.19min
+  step  1500 train 2.3904 n=2 2.3445 gates 0.0073-0.0081 21.3min
+  step  2000 train 2.3845 n=2 2.3420 gates 0.0084-0.0095 28.41min
+  step  2500 train 2.3992 n=2 2.3382 gates 0.0093-0.0104 35.51min
+  step  3000 train 2.3831 n=2 2.3325 gates 0.0100-0.0114 42.61min
+  step  3500 train 2.4061 n=2 2.3290 gates 0.0105-0.0123 49.71min
+  step  4000 train 2.3923 n=2 2.3254 gates 0.0109-0.0129 56.81min
+  step  4500 train 2.3187 n=2 2.3218 gates 0.0112-0.0136 63.92min
+  step  5000 train 2.3995 n=2 2.3182 gates 0.0114-0.0141 71.01min
+  step  5500 train 2.3663 n=2 2.3158 gates 0.0116-0.0146 78.11min
+  step  6000 train 2.3661 n=2 2.3120 gates 0.0118-0.0150 85.21min
+  step  6500 train 2.3386 n=2 2.3098 gates 0.0120-0.0154 92.31min
+  step  7000 train 2.3715 n=2 2.3085 gates 0.0121-0.0156 99.41min
+  step  7500 train 2.3585 n=2 2.3052 gates 0.0122-0.0157 106.51min
+  step  8000 train 2.3461 n=2 2.3017 gates 0.0122-0.0159 113.62min
+  step  8500 train 2.3521 n=2 2.2994 gates 0.0123-0.0160 120.72min
+  step  9000 train 2.3561 n=2 2.2976 gates 0.0123-0.0161 127.81min
+  step  9500 train 2.3539 n=2 2.2953 gates 0.0123-0.0162 134.92min
+  step 10000 train 2.3558 n=2 2.2931 gates 0.0123-0.0162 142.02min
+  step 10500 train 2.3577 n=2 2.2927 gates 0.0123-0.0163 149.12min
+  step 11000 train 2.3521 n=2 2.2909 gates 0.0123-0.0163 156.22min
+  step 11500 train 2.3463 n=2 2.2900 gates 0.0122-0.0163 163.33min
+  step 12000 train 2.3368 n=2 2.2899 gates 0.0122-0.0164 170.44min
+  step 12207 train 0.9699 n=2 2.2895 gates 0.0122-0.0164 173.44min
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:10<00:00, 10.04s/it]Writing model shards: 100%|██████████| 1/1 [00:10<00:00, 10.04s/it]
+  exported /data/wangyue/runs/rep4090/ckpt/r4_17_21_s0_s12207
+[r4_17_21_s0] done
