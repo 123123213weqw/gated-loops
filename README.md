@@ -24,11 +24,15 @@ With the block in the middle the two tie at equal tokens; with it at the
 front the loop is 0.009 better (section 13). Weight sharing itself costs
 nothing detectable: shared against unshared is -0.0025 +- 0.0027.
 
-**In the thinking regime the loop is a tie.** Qwen3-1.7B on GSM8K: an untrained
-loop halves the model (0.770 to 0.495). Fine-tuned on its own correct traces it
-lands where the dense arm does: 0.8075 against 0.8075 at equal FLOPs with the
-block at the front, 0.815 against 0.8075 with it in the middle, and the trace
-does not get shorter in either place (section 14).
+**On math and code the extra pass does not help.** Qwen3-1.7B on GSM8K with
+thinking, all 1319 test problems: fine-tuning on its own traces takes the model
+from 0.867 to 0.881, and with a 4-layer block run twice anywhere in the stack it
+stays at 0.870-0.883, every paired interval containing zero. On 500 held-out
+traces every loop is 0.013-0.025 nats behind the dense arm, the block at the
+back least. On HumanEval and MBPP the loop arms are 0.01-0.06 below the dense
+arm, and the fine-tuning they share costs 0.125 on HumanEval (section 12). The
+3072-token cap behind every earlier GSM8K number in this repository was costing
+9 points (section 14).
 
 **A loop at the front can beat the dense model at equal tokens.** Every earlier
 run repeated a middle band of layers. With a 4-layer block at the front (2:6)
@@ -54,16 +58,17 @@ generation cap had invalidated a whole section. Everything below was re-run.
 
 | hole | how it was closed | result |
 |---|---|---|
-| GSM8K "at the floor" (0.145) | same model, 3072-token budget | **0.770** on 200 problems at 1904 tokens; the floor was the cap |
+| GSM8K "at the floor" (0.145) | same model, a 3072-token budget, then 8192 and all 1319 problems | **0.778** at 3072, **0.867** at 8192; the floor was the cap, both times |
 | no error bars, one seed | 3 seeds, per-block losses, paired bootstrap | every retrofit comparison below has a CI |
 | sharing "costs 0.018" | shared vs unshared, 3 seeds | -0.0025 +- 0.0027, sign not consistent: no cost |
 | best checkpoint vs final | warmup + cosine | final is the best checkpoint in all 6 runs |
 | "width cannot replace depth" | unlooped 16- and 24-layer stacks, 3 seeds, 24k steps | both match the loop; the loop saves parameters |
 | is one extra pass too few? | 4 passes, 3 seeds | much worse: -0.249 +- 0.036 at equal FLOPs |
-| HumanEval harness unvalidated | canonical solutions through the same sandbox | 164/164 |
+| HumanEval harness unvalidated | canonical solutions through the same sandbox | 164/164; the MBPP half of `eval_code.py` appended no tests and is replaced by `code_bench.py` |
 | inference cost never measured | decode benchmark | linear in passes: 32 vs 24 passes is 0.77x |
 | which layers get repeated was never varied | four 4-layer windows (2:6, 5:9, 9:13, 17:21), 3 seeds each, equal width; run twice, the second time with the training pool cleaned and 512 blocks scored | front beats middle by 0.003 and back by 0.007 at equal FLOPs; the earlier 0.027 was mostly window width |
-| thinking regime never tested properly | self-distillation on 3162 own traces, 2 seeds, equal FLOPs, two window placements | tie at 0.81 in both, traces not shorter |
+| thinking regime never tested properly | self-distillation on own traces, four windows, 2 seeds, 500 held-out traces scored one by one, all 1319 test problems at three caps | no window differs from dense: 0.870-0.883 against 0.881; every loop 0.013-0.025 nats behind on held-out traces |
+| code experiments void | the model's own passing solutions to 427 MBPP problems; harness checked against the reference solutions | fine-tuning costs 0.125 on HumanEval; the loops are a further 0.01-0.06 below dense |
 | is the loop doing anything at all? | pass-by-pass probes | synthetic: one hop per pass; LM: second pass worth 0.016 nats, 40% of the first pass's update |
 | does the scored text overlap the training file? | replay each run's sampler; rerun the five arms with the training pool cleaned | 30% of the validation stories are in the training file, but a run had drawn only 1.8-2.3% of the scored tokens; rerun with the pool cleaned, every contrast on the same blocks is within 0.005 of the earlier one |
 | every absolute score describes the easiest 65k tokens of the validation file | score 512 blocks instead of 128, cleaned pool, 3 seeds | dense final loss 0.88 on the first 128 blocks and 1.29 on the next 384; the contrasts are within 0.002 of those on the first 128 at equal tokens |
@@ -279,9 +284,10 @@ Caveats, because they matter for how much this can carry: 200 problems at 15%
 accuracy has a standard error of 2.5 points, so the 0.006 gap between dense and
 looped is noise and the 0.036 drop for the gate is barely one standard error.
 The real content is the token counts and the depth-specialisation, not the
-accuracy deltas. And 1.7B is small enough that GSM8K sits near the floor;
-nothing here rules out a loop paying at 30B, where there is more reasoning to
-compress.
+accuracy deltas. And GSM8K turned out not to be a floor for this model: with
+an 8192-token budget the base model solves 0.867 of the test set (section 14),
+so there is little room left on it in which a loop could show a gain. Nothing
+here rules out a loop paying on harder problems, or at 30B.
 
 ## 10. Duplicating a layer is cheap at the front, destructive at the end
 
@@ -321,35 +327,77 @@ indistinguishable from zero. If anything the shared block is marginally better,
 with fewer parameters. So the whole deficit of the loop in finding 7 is the
 extra pass not paying for itself, and none of it is the sharing constraint.
 
-## 12. On code, the loop reaches parity but never advantage
+## 12. On code: fine-tuning on the model's own solutions costs more than the loop adds
 
-A synthetic Python corpus (391k functions with `while` loops, modular
-arithmetic and conditionals — code whose output takes a number of sequential
-steps) at equal FLOPs on Qwen3-1.7B:
+**The first version of this section is void.** It fine-tuned Qwen3-1.7B on a
+synthetic corpus of four function templates, which took HumanEval from 0.622 to
+0.000 in both arms; the raw logs were lost. It also relied on `eval_code.py`
+for MBPP, which appends no tests at all: `test_list` is already a list in the
+parquet, its `literal_eval` fails, and any program that ran counted as a pass.
 
-| run | steps | passes | val loss at trained depth |
-|---|---|---|---|
-| dense | 1000 x 28 | 28 | **0.2568** |
-| shared loop | 737 x 38 | 38 | **0.2567** |
+The experiment was rebuilt the way the math one was done. The base model, in
+code-only mode, sampled 32 solutions to each of 427 MBPP training problems
+(the full train and validation splits, minus the 37 whose reference solution
+does not pass its own tests). 7700 of the 13,664 samples passed the tests and
+849 distinct ones were kept, at most four per problem. `code_bench.py`
+assembles HumanEval and MBPP programs and runs them in a subprocess sandbox; it
+was checked against the reference solutions first (164 of 164 on HumanEval, 247
+of 257 on the MBPP test set, which is why 247 problems are scored, and 427 of
+464 on the training splits). Pass@1, greedy, with vLLM.
 
-A dead tie, and the looped model is depth-robust here (n=1 0.2575, n=3 0.2571)
-where on narrative text it collapsed outside its trained depth. So the deficit
-disappears when the task has serial structure — but it does not turn into a
-gain. Paying 36% more compute to match the cheap baseline is not a win.
+| model | HumanEval (164) | MBPP (247) |
+|---|---|---|
+| no fine-tuning | **0.634** | 0.595 |
+| dense, 400 steps, 2 seeds | 0.509 | 0.615 |
+| loop x2 on 2:6, equal FLOPs / equal steps | 0.467 / 0.476 | 0.595 / 0.587 |
+| loop x2 on 5:9, equal FLOPs / equal steps | 0.460 / 0.457 | 0.561 / 0.561 |
+| loop x2 on 9:13, equal FLOPs / equal steps | 0.451 / 0.463 | 0.589 / 0.595 |
+| loop x2 on 17:21, equal FLOPs / equal steps | 0.500 / 0.494 | 0.567 / 0.587 |
 
-**This comparison is weaker than it looks.** Fine-tuning Qwen3-1.7B for 1000
-steps at lr 1e-4 on the synthetic corpus destroyed its general coding ability:
-HumanEval pass@1 went from **0.622 to 0.000** (164/164 stable-wrong). A rerun
-at lr 1e-5 for 1500 steps gave 0.006, so it is the corpus, not the learning rate. Both arms
-were destroyed, so the loss comparison holds, but no capability claim can be
-made from these checkpoints.
+Mean of two seeds; equal FLOPs is the loop at step 350 against the dense arm at
+400. Paired over problems:
 
-**Status after the second pass: treat this section as void.** The synthetic
-corpus is four function templates. Fine-tuning on it destroyed the model in
-both arms (HumanEval 0.622 to 0.000 at lr 1e-4, and 0.006 at lr 1e-5 over
-1500 steps), so the loss parity above describes two damaged models, and the
-loop-count policy experiments planned on this corpus could not be run. The
-raw logs were lost when another job on that host cleared the directory.
+- **Fine-tuning itself costs 0.125 on HumanEval**, -0.146 [-0.220, -0.073] and
+  -0.104 [-0.171, -0.037] in the two seeds, and gains 0.02 on MBPP with both
+  intervals containing zero. The fine-tuned models answer in half the tokens (78
+  against 161 on HumanEval): 400 steps over 680 short traces, about nine
+  epochs, narrows them to the MBPP format.
+- **The loops are 0.01-0.06 below the dense arm** on both benchmarks, at both
+  reading points. With 164 and 247 problems one seed's interval is about +-0.06
+  wide and most contain zero. Two come close: the loop on 17:21 is 0.049 below
+  the dense arm on MBPP at equal FLOPs with both seeds' intervals excluding zero
+  ([-0.093, -0.008] and [-0.089, -0.008]), and the loop on 5:9 is 0.052 below
+  it on HumanEval at equal steps, both intervals just containing zero.
+- **The ordering among windows is not the same on the two benchmarks**: 17:21
+  is the best loop on HumanEval and the worst on MBPP. Nothing here ranks
+  windows.
+
+The loss on held-out traces (whole problems held out, 169 traces) agrees in
+sign: every loop is 0.016-0.030 behind the dense arm, with intervals of about
++-0.009. But that loss rises for the dense arm too, from 0.047 before training
+to 0.160 after. It measures agreement with the model's own earlier outputs,
+which the fine-tuning moves away from, so it is not a measure of code quality
+here; HumanEval is.
+
+So this section cannot say whether a loop would help on code. Both arms were
+narrowed by the fine-tuning, less than in the first version but by 12 points on
+the harder benchmark. What it can say is that the loop never made that better:
+in every placement and at both budgets it is below the dense arm.
+
+**Thinking mode is worse than code-only on these benchmarks.** The base model
+with thinking enabled, greedy, decoded once to 8192 tokens and scored at each
+cap:
+
+| cap | HumanEval | cut off | MBPP | cut off |
+|---|---|---|---|---|
+| 2048 | 0.268 | 113 | 0.348 | 121 |
+| 3072 | 0.372 | 72 | 0.352 | 93 |
+| 6144 | 0.445 | 36 | 0.389 | 57 |
+| 8192 | 0.457 | 27 | 0.397 | 45 |
+
+A larger budget helps and is not enough: code-only mode gives 0.634 and 0.595
+in a third of the tokens. The code experiments were therefore run in code-only
+mode.
 
 ## 13. A loop at the front can beat the dense model at equal tokens; where to put it is only roughly predicted by the untrained cost
 
@@ -455,48 +503,94 @@ It is not the open-ended iteration the synthetic task shows, and its whole
 contribution is of the same order as the 0.009-0.016 nats the loop moves the
 loss by in the table above.
 
-On Qwen3-1.7B the untrained scan also ranks the front highest (best window
-2-5, -0.073; the 10-13 window used for its GSM8K runs was about 0), and a
-front-window loop starts fine-tuning from a held-out loss of 0.209 on the dense
-model's traces against 0.316 for a middle-window one (section 14). Neither was
-trained at matched width on that model, and given the 5:9 result above the
-starting loss is a rough guide at most.
+On Qwen3-1.7B the same windows were trained on its own GSM8K traces, and the
+ordering came out the other way round (section 14): before training the front
+window is among the cheapest to duplicate (held-out loss 0.254 against the dense
+arm's 0.149, with 5:9 at 0.233, 17:21 at 0.278 and 9:13 at 0.340), and after
+training the block at the back loses least and the one in the middle most. So
+where a block is best repeated depends on the text: at the front on narrative,
+at the back on arithmetic. The untrained scan does not say which, and here it
+points the wrong way.
 
-## 14. Thinking regime, done properly
+## 14. Thinking regime on math: no window differs from the dense model
 
-Qwen3-1.7B with thinking enabled on GSM8K. Test: 200 problems, greedy, 3072-token
-budget. Fine-tuning data: traces the dense model sampled itself on 4000 training
-problems, keeping the 3162 with a correct final answer; 2679 fit in 2560 tokens
-and 200 were held out. AdamW at lr 1e-5, chosen on held-out trace loss, with the
-loss on generated tokens only.
+Qwen3-1.7B with thinking enabled on GSM8K, fine-tuned on its own correct traces
+(traces the dense model sampled on 4000 training problems; 2879 of the 3162
+correct ones fit in 2560 tokens; 500 held out, 2379 trained on), AdamW at
+lr 1e-5, loss on the generated tokens only. Three things changed from the
+first version of this section: all four 4-layer windows of section 13 at equal
+width, two seeds; the loss on each held-out trace logged, so two runs can be
+compared trace by trace; and accuracy on **all 1319 test problems**, decoded
+once to 8192 tokens with vLLM and scored at three caps. The in-process sampler
+would have needed five hours per checkpoint for that.
 
-| model | passes | accuracy | tokens | capped |
-|---|---|---|---|---|
-| no fine-tuning, dense | 28 | 0.770 | 1904 | 44 |
-| no fine-tuning, loop x2 on 10:20 | 38 | 0.495 | 2468 | 101 |
-| fine-tuned, dense, 400 steps, 2 seeds | 28 | 0.810, 0.805 | 1869, 1836 | 39, 37 |
-| fine-tuned, loop x2 on 10:20, 295 steps, 2 seeds, equal FLOPs | 38 | 0.840, 0.790 | 1730, 1834 | 31, 39 |
-| fine-tuned, loop x2 on 2:6, 350 steps, 2 seeds, equal FLOPs | 32 | 0.795, 0.820 | 1807, 1851 | 37, 34 |
-| fine-tuned, loop x2 on 2:6, 400 steps, 2 seeds, equal steps | 32 | 0.800, 0.825 | 1898, 1874 | 37, 36 |
+**The output cap was hiding most of the model.** A trace cut off at the cap
+counts as wrong. On the base model:
 
-Three readings. Untrained looping halves the model. Fine-tuning on its own
-traces repairs it completely, to 0.815 against the dense arm's 0.8075, which is
-a tie at this sample size (one standard error is about 2.8 points). And the
-trace does not get shorter in any meaningful way: 1782 tokens against 1852,
-less than the spread between the two seeds of the loop arm.
+| cap | accuracy | problems cut off | mean tokens |
+|---|---|---|---|
+| 3072 | 0.778 | 278 | 1879 |
+| 6144 | 0.861 | 84 | 2245 |
+| 8192 | 0.867 | 51 | 2349 |
 
-The loop arm on 10:20 was still improving on held-out loss at step 295 (0.159,
-against 0.145 for the dense arm, which had plateaued by step 50), so it was the
-less converged of the two. Placing the block at the front fixes that starting
-point (held-out 0.256 before training, against 0.316) and changes nothing in
-the outcome: 0.8075 against 0.8075 at equal FLOPs, 0.812 at equal steps,
-and 1829 tokens at equal FLOPs against 1852.
+The 3072-token budget behind every earlier GSM8K number in this repository
+cost 9 points. The first 200 problems, the only ones those runs scored, read
+0.790 at 3072 in vLLM and 0.770 with the old sampler.
 
-Across the five looped arms, accuracy is 0.790-0.840 and trace length
-1730-1898 tokens; both lie inside the spread of the dense arm's own two seeds. At this
-scale, in this regime, looping neither helps nor hurts, and it does not move
-thinking into depth: the token counts are within noise of the dense arm, while
-each token costs 14-36% more to decode.
+**No window differs detectably from the dense arm.** Accuracy at the 8192 cap,
+mean of two seeds, with the pooled paired interval against the dense arm over
+2638 problems:
+
+| model | passes | step | accuracy | minus dense | mean tokens | cut off |
+|---|---|---|---|---|---|---|
+| no fine-tuning | 28 | - | 0.867 | | 2349 | 51 |
+| dense | 28 | 400 | 0.881 | | 2097 | 36 |
+| loop x2 on 2:6 | 32 | 350 | 0.875 | -0.006 [-0.016, +0.005] | 2127 | 33 |
+| loop x2 on 2:6 | 32 | 400 | 0.878 | -0.003 [-0.014, +0.008] | 2153 | 35 |
+| loop x2 on 5:9 | 32 | 350 | 0.883 | +0.002 [-0.008, +0.013] | 2086 | 34 |
+| loop x2 on 5:9 | 32 | 400 | 0.879 | -0.002 [-0.013, +0.008] | 2082 | 32 |
+| loop x2 on 9:13 | 32 | 350 | 0.870 | -0.011 [-0.022, +0.000] | 2100 | 38 |
+| loop x2 on 9:13 | 32 | 400 | 0.876 | -0.005 [-0.016, +0.005] | 2119 | 34 |
+| loop x2 on 17:21 | 32 | 350 | 0.880 | -0.001 [-0.011, +0.010] | 2125 | 46 |
+| loop x2 on 17:21 | 32 | 400 | 0.883 | +0.002 [-0.008, +0.012] | 2116 | 37 |
+
+Step 350 against the dense arm's 400 is equal FLOPs, 400 against 400 equal
+steps. Every interval contains zero. Fine-tuning itself is worth +0.014
+[+0.003, +0.025] over the base model at this cap, and +0.038 at 3072, where the
+fine-tuned models' shorter traces are cut off less often. The traces do not get
+shorter: 2080-2150 tokens against the dense arm's 2097. Untrained looping
+still halves the model (0.495 at a 3072 cap for the loop on 10:20, with half
+its traces cut off).
+
+At the 3072 cap one contrast does exclude zero: the loop on 2:6 at equal FLOPs
+is 0.017 behind the dense arm [-0.030, -0.003]. It does not survive a larger
+cap; that arm has 232 problems cut off against the dense arm's 218, and the
+difference is -0.006 [-0.017, +0.005] at 6144.
+
+**The held-out loss sees what accuracy cannot.** Loss on the 500 held-out
+traces, paired trace by trace, loop minus dense, mean +- sd over seeds; each
+seed's interval is about +-0.001 wide:
+
+| loop x2 on | before training | equal FLOPs (350 against 400) | equal steps (400) |
+|---|---|---|---|
+| dense | 0.149 | | |
+| 2:6 | 0.254 | +0.0197 +- 0.0010 | +0.0196 +- 0.0009 |
+| 5:9 | 0.233 | +0.0217 +- 0.0005 | +0.0210 +- 0.0008 |
+| 9:13 | 0.340 | +0.0249 +- 0.0009 | +0.0238 +- 0.0008 |
+| 17:21 | 0.278 | +0.0139 +- 0.0010 | +0.0129 +- 0.0004 |
+
+Every loop is behind on its own held-out reasoning, and the ordering is the
+reverse of the one on narrative text: the block at the back loses least and
+the one in the middle most, where on TinyStories the front was best. The dense
+arm's loss is flat from step 50 (0.144-0.152 at every evaluation); the loops
+fall from 0.167-0.181 at step 50 to 0.159-0.170 at step 400 without catching
+up.
+
+So on math the answer to "does the extra pass help" is no, at a resolution of
+about one point of accuracy: fine-tuning on its own traces takes the model
+from 0.867 to 0.881, and the extra pass anywhere in the stack leaves it there
+while costing 14% more per token. What the window does to the held-out loss is
+measurable and is not reflected in accuracy at this size.
 
 ## 15. The layers are specialised by depth, not by function
 
@@ -618,16 +712,22 @@ state 40% as much as the first).
 Scale gates on the residual are a dead end. Rotation gates and straight-through
 halting are learnable and can remove compute. On next-token prediction over two
 corpora the loop loses at matched FLOPs on every model tried (135M, 1.7B
-SmolLM2, 1.7B Qwen3, two seeds). On GSM8K with a thinking model it neither
-raises accuracy nor shortens the trace, and a looped checkpoint does not work at
-depths other than the one it was trained at. The middle layers are redundant and
+SmolLM2, 1.7B Qwen3, two seeds). On GSM8K with a thinking model, all 1319
+problems, no placement of the extra pass differs from the dense arm by more
+than noise, every loop is behind on held-out traces, the trace does not get
+shorter, and a looped checkpoint does not work at depths other than the one it
+was trained at. On code the loop arms are below the dense arm in every
+placement. The middle layers are redundant and
 specialised by depth: a layer can trade places with its neighbour for free but
 not with one eight layers away. A 4-layer block run twice is within 0.01 of the
 dense model at equal tokens in three of four placements and loses at equal FLOPs
 in all four.
 
 **Not shown.** That the loop cannot pay at a scale where there is real reasoning
-to compress. The thinking-regime result is a tie at 1.7B with two seeds. Why
+to compress. The math result is two seeds at a resolution of about one point of
+accuracy, on a benchmark the base model already solves 86.7% of. The code
+result compares arms that the fine-tuning had already cost 12 points on
+HumanEval. Why
 two front windows that cost about the same to duplicate end 0.018 apart is not
 explained. Nor
 has any gate learned to allocate depth by difficulty: findings 3-6 are
@@ -649,7 +749,11 @@ were wrong for the same reason — runs stopped before the phase change:
 | 3-hop is not learnable | learnable; needs 12k+ steps |
 | a compute price locks the depth out | no; a priced run learned 3-hop at 15k steps |
 | extra loops never teach a new hop | they do; 4-hop was learned at 24k steps |
-| GSM8K sits near the floor for this model (0.145) | truncation: 0.760 with a 3072-token budget |
+| GSM8K sits near the floor for this model (0.145) | truncation: 0.778 with a 3072-token budget, and 0.867 with 8192 |
+| 3072 tokens is a generous budget for GSM8K thinking traces | it cut off 21% of the base model's traces and cost 9 points; every GSM8K accuracy before the second run of section 14 was measured under it |
+| a tie at 0.81 on GSM8K (section 14, first version) | the cap again: 0.881 for the dense arm and 0.870-0.883 for the loops at 8192; still no difference |
+| on code the loop reaches parity (section 12, first version) | void: the corpus took HumanEval to 0.000, and the MBPP harness counted any program that ran as a pass |
+| in thinking mode the model rambles on code | partly: with an 8192-token budget it reaches 0.457 on HumanEval against 0.372 at 3072, and is still below code-only mode at 0.634 |
 | fine-tuning mostly teaches the model to stop, accuracy held | it took accuracy from 0.76 to 0.16 |
 | lr 1e-5 is safe on the synthetic code corpus | 1500 steps gave HumanEval 0.006 |
 | width cannot replace depth | unlooped 16- and 24-layer stacks solve 4 hops as well as the loop; the loop saves parameters |
@@ -679,6 +783,11 @@ six-step smoke test before the long run.
 | results and model directories vanished mid-project | another job on the shared host cleared `/data/wangyue/runs`. Keep logs in git; the 135M shared/unshared logs and the HumanEval stability data were not recoverable. |
 | every validation loss is a little optimistic | the TinyStories train and valid files were cut from one stream: 6631 of 21,989 validation stories are in the training file verbatim, and 8.8% of the scored text lies in a 32-token stretch that is also in the training pool. A run samples with replacement from 200,000 blocks and draws 8-13% of them, so it had seen 1.8-2.3% of the scored tokens by the time it was scored. Arms with the same seed draw the same blocks, so a paired contrast is exposed on both sides up to the equal-token point and differs by 0.05-0.10% of scored tokens at equal FLOPs. `scripts/contamination.py` replays a run's sampler. New runs clean the training pool instead of the validation text: `scripts/decontaminate_pool.py` replaces the 3,030 blocks (1.5%) that share a 32-token window with the scored text by their nearest clean neighbour, which keeps the pool size and so the sampler's index sequence; `scripts/scored_overlap.py` checks the result. Taking the overlapping stories out of the validation file instead (`scripts/make_clean_valid.py`) leaves the atypical stories, which are the harder ones: a scored block with a near-duplicate in the pool reads 1.27 at step 250, one without 1.42. |
 | every absolute validation loss is flattering | the runs scored 128 validation blocks, the first 65k tokens of a 4.7M-token file. At step 250 the same model reads 1.11 on them and 1.46 on the next 384 blocks; at the end of training 0.88 against 1.29. Absolute losses in retrofit8/9 describe an unusually easy slice; contrasts between arms on it are within 0.002 of those on the rest of the file at equal tokens. Score at least 512 blocks (`--eval_blocks`). |
+| 9 points of GSM8K accuracy missing | the 3072-token cap cut off 21% of the base model's traces, and a cut-off trace counts as wrong: 0.778 at 3072, 0.861 at 6144, 0.867 at 8192. Decode once to a generous cap and score at several; with greedy decoding the first k tokens do not depend on the cap. |
+| a GSM8K evaluation that takes five hours per checkpoint | the in-process sampler moves the whole KV cache every step, about 155 tokens a second whatever the batch size. Export the model as a plain file, the block copied once per pass, and decode with vLLM: 1319 problems in 11 minutes. |
+| 49 GB requested at the first decode step | the model applied the output projection to every prompt position; pass `logits_to_keep=1`. |
+| MBPP pass rates that are really "ran without an error" | `eval_code.py` reads `test_list` with `literal_eval`, but the column already holds a list, so no tests were appended. Check a harness against the reference solutions before a model goes through it: 164/164, 247/257, 427/464. |
+| the fine-tuned model answers in half the tokens and loses 12 points on HumanEval | 400 steps over 680 short traces from one benchmark's format. Scale the steps to the data, and keep a benchmark from outside the training format in the evaluation. |
 
 ## What to try next
 
@@ -691,12 +800,25 @@ loop count unusable at any other depth. Both have known fixes:
    but never applied to a pretrained-LM retrofit.
 2. **Choose the loop count with a bandit or GRPO**, rewarding `correct - lambda
    * loops`. With only a handful of actions this needs REINFORCE with a
-   baseline, not token-level policy gradients. The pieces already exist:
-   `eval_code.py` generates and runs tests, `retrofit2.py` builds the loop.
+   baseline, not token-level policy gradients. The pieces now exist:
+   `code_bench.py` generates and runs tests, `eval_gsm_vllm.py` scores math in
+   minutes, `retrofit2.py` builds the loop.
+
+Two things the last two sections showed have to be fixed before a loop could
+show anything on math or code:
+
+3. **Math needs a benchmark with headroom.** The base model solves 86.7% of
+   GSM8K at an 8192-token cap, so a gain of a point or two is invisible. A set
+   the model fails half of would let a difference of a few points show.
+4. **Code needs a fine-tuning that does not cost HumanEval.** 400 steps over
+   849 traces from one format took 12 points off the dense arm. Fewer steps,
+   traces from more than one source, or a benchmark-matched evaluation would
+   each be worth trying before the loop is asked to improve on the result.
 
 Open question this repository cannot answer: whether looping pays when the
-parameter budget, not the FLOP budget, is the binding constraint. That needs a
-model large enough that a reasoning task sits well above its floor.
+parameter budget, not the FLOP budget, is the binding constraint. That needs
+a model large enough, on a task hard enough, that the extra pass has something
+to find.
 
 ## Files
 
@@ -714,7 +836,10 @@ verify_stats.py  paired bootstrap over per-block validation losses
 oracle_check.py  HumanEval harness check against the canonical solutions
 decode_bench.py  decode throughput, cache handling for a repeated stack
 gen_traces_fast.py  sample the model's own thinking traces (KV-cached loop)
-sft_think.py     fine-tune on those traces, dense or looped, then score GSM8K
+sft_think.py     fine-tune on own traces, math or code; logs per-trace held-out loss, exports plain checkpoints
+eval_gsm_vllm.py GSM8K on all 1319 problems with vLLM, one decode scored at several token caps
+code_bench.py   HumanEval and MBPP: the model's own passing solutions, and pass@1, checked against reference solutions
+eval_code.py    earlier pass@1 harness; its HumanEval half is sound, its MBPP half appends no tests
 scripts/canonicalize.py  rewrite a checkpoint saved at any loop depth into base form
 probe_loop.py     pass-by-pass readout of a looped synthetic model
 probe_lm.py       loss and per-pass update size for 1-4 passes of a fine-tuned LM block
@@ -726,8 +851,12 @@ scripts/contamination.py  replay a run's sampler and measure how much of the sco
 scripts/decontaminate_pool.py  replace the training blocks that share a window with the scored text
 scripts/scored_overlap.py  which scored blocks have a near-duplicate in a training pool
 scripts/make_clean_valid.py  build a validation file with no text shared with the training file
+scripts/math_compare.py  the five arms on GSM8K: held-out loss by trace, accuracy by problem, at each cap
+scripts/code_compare.py  the five arms on HumanEval and MBPP: held-out loss by trace, pass@1 by problem
+scripts/bench_decode.py  how long one decode step takes, by dtype and batch size
 scripts/         run launchers and log analysers
-results/         raw jsonl (loopgate/, retrofit*/, qwen3/, gsm8k/, measure.jsonl); results/identity/ has the layer scans
+results/         raw jsonl and per-item scores (loopgate/, retrofit*/, qwen3/, gsm8k/, gsm8k3/, code2/, measure.jsonl);
+                 results/identity/ has the layer scans, results/gsm8k3/eval and results/code2/exp/eval the per-problem results
 ```
 
 Reproduce a figure:
