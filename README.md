@@ -820,6 +820,28 @@ parameter budget, not the FLOP budget, is the binding constraint. That needs
 a model large enough, on a task hard enough, that the extra pass has something
 to find.
 
+## Measured throughput (2026-12-02, node5)
+
+One L40, the 32-pass loop stack of section 13, 512-token blocks, tokens a second:
+
+| configuration | tok/s | note |
+|---|---|---|
+| fp32 weights, AdamW, grad ckpt, bs 8 (what the runs used) | 4,004-4,776 | the baseline |
+| the same with torch.compile | 4,679 | +17% |
+| no grad ckpt, bs 4, compile | 4,896 | +22% |
+| bf16 weights, Adafactor, no ckpt, bs 8 | 5,227 | +12% |
+| bf16 + Adafactor, grad ckpt, bs 32 | 4,538 | larger batch is slower per token |
+| blocks 1024 x 4, or 2048 x 2 | 4,586, 4,462 | longer sequences do not help |
+| two cards, DDP, bs 8 each | 3,916 | 0.94x: 6.8GB of gradients cost 1.1s a step |
+| two cards, DDP, bs 16 each, bf16 | 7,275 | 1.61x: sync overlaps once each step is long enough |
+| RTX 4090D, one card, bf16, bs 8 | 5,404 | as fast as an L40: the limit is memory bandwidth |
+| two RTX 4090D, DDP | 550 | 0.10x: those cards have no peer-to-peer access |
+
+So a single card is within about 20% of its ceiling, the loop's 32 weight
+streams per token are the cost, and the only real lever is more cards, one arm
+each. The next round should use compile + no gradient checkpointing + bs 4 and
+re-run the control arm, because compilation changes the arithmetic.
+
 ## Files
 
 ```
