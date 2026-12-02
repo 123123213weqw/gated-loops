@@ -23,7 +23,10 @@ def sample(model, tok, prompts, max_new, temperature, top_p, top_k):
     enc = tok(prompts, return_tensors="pt", padding=True).to(dev)
     ids, amask = enc["input_ids"], enc["attention_mask"]
     pos = (amask.cumsum(-1) - 1).clamp(min=0)
-    out = model(input_ids=ids, attention_mask=amask, position_ids=pos, use_cache=True)
+    # only the last position's logits are used; without this the model applies
+    # the output projection to every prompt position (49 GB for 24 x 3600 tokens)
+    out = model(input_ids=ids, attention_mask=amask, position_ids=pos, use_cache=True,
+                logits_to_keep=1)
     past, logits = out.past_key_values, out.logits[:, -1].float()
     b = ids.size(0)
     eos = tok.eos_token_id

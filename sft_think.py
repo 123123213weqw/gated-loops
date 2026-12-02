@@ -20,6 +20,7 @@ import copy
 import gc
 import json
 import math
+import os
 import random
 import time
 
@@ -72,14 +73,31 @@ def step_loss(model, ids, w, amp=True):
 
 @torch.no_grad()
 def held_out(model, val):
-    """mean loss on generated tokens of traces never trained on"""
+    """(mean, one value per trace) loss on generated tokens of traces never trained on.
+
+    The per-trace values are what makes a paired comparison possible between two
+    runs that held out the same traces."""
     if not val:
-        return float("nan")
+        return float("nan"), []
     model.eval()
-    tot = 0.0
-    for ids, w in val:
-        tot += step_loss(model, ids.view(1, -1).cuda(), w.view(1, -1).cuda()).item()
-    return tot / len(val)
+    per = [step_loss(model, ids.view(1, -1).cuda(), w.view(1, -1).cuda()).item()
+           for ids, w in val]
+    return sum(per) / len(per), per
+
+
+def export(model, tok, path):
+    """write the model as a plain HF checkpoint: the block copied once per pass,
+    every position its own, in bfloat16. Nothing in the files says "loop", so
+    any inference engine can load it."""
+    cfg = copy.deepcopy(model.config)
+    cfg.num_hidden_layers = len(model.model.layers)
+    out = AutoModelForCausalLM.from_config(cfg, dtype=torch.bfloat16)
+    sd = {k: v.detach().to("cpu", torch.bfloat16) for k, v in model.state_dict().items()}
+    missing, unexpected = out.load_state_dict(sd, strict=False)
+    assert not unexpected and set(missing) <= {"lm_head.weight"}, (missing, unexpected)
+    out.save_pretrained(path)
+    tok.save_pretrained(path)
+    del out, sd
 
 
 @torch.no_grad()
@@ -137,6 +155,9 @@ def main():
     ap.add_argument("--zero_shot", action="store_true")
     ap.add_argument("--val_traces", type=int, default=200)
     ap.add_argument("--val_every", type=int, default=50)
+    ap.add_argument("--val_log", default="", help="jsonl of {step, per-trace held-out losses}")
+    ap.add_argument("--export_at", default="", help="steps at which to write an HF checkpoint, e.g. 350,400")
+    ap.add_argument("--export_dir", default="")
     ap.add_argument("--optim", default="adamw", choices=["adamw", "adafactor"])
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--tag", default="run")
@@ -164,7 +185,23 @@ def main():
               f"{len(model.model.layers)} passes", flush=True)
 
         model.cuda()
-        val_before = held_out(model, val)
+        vlog = open(args.val_log, "a") if args.val_log else None
+        export_at = {int(x) for x in args.export_at.split(",") if x}
+
+        def validate(step):
+            model.eval()
+            mean, per = held_out(model, val)
+            print(f"  held-out loss at step {step}: {mean:.4f}", flush=True)
+            if vlog:
+                vlog.write(json.dumps({"step": step, "val": {"heldout": round(mean, 4)},
+                                       "per": [round(x, 5) for x in per]}) + "\n")
+                vlog.flush()
+            model.train()
+            last["mean"] = mean
+            return mean
+
+        last = {"mean": float("nan")}
+        val_before = validate(0)
         model.train()
         model.gradient_checkpointing_enable()
         model.enable_input_require_grads()
@@ -200,35 +237,43 @@ def main():
             sched.step()
             run += tot / args.accum
             if step % args.val_every == 0 or step == args.steps:
-                model.eval()
-                print(f"  held-out loss at step {step}: {held_out(model, val):.4f}",
-                      flush=True)
-                model.train()
+                validate(step)
+            if step in export_at:
+                path = os.path.join(args.export_dir, f"{args.tag}_s{step}")
+                export(model, tok, path)
+                print(f"  exported {path}", flush=True)
             if step % 20 == 0 or step == args.steps:
                 print(f"  step {step:4d} loss {run / (20 if step % 20 == 0 else step % 20):.4f} "
                       f"{(time.time() - t0) / 60:.1f}min", flush=True)
                 run = 0.0
-        val_after = held_out(model, val)
+        val_after = last["mean"] if args.steps % args.val_every == 0 else validate(args.steps)
+        if vlog:
+            vlog.close()
         # free the optimizer state before decoding: AdamW's moments are 13 GB,
         # which the sampler's KV cache cannot share on a 46 GB card
         del opt, sched
         gc.collect()
         torch.cuda.empty_cache()
 
-    model.eval()
-    use_cache = True
-    if loops > 1:
-        to_copies(model)
-        ok = same_tokens(model, tok, test[0][0])
-        print(f"[{args.tag}] copies+cache match shared no-cache on 24 tokens: {ok}", flush=True)
-    model.cuda()
-    t0 = time.time()
-    res = evaluate(model, tok, test, args.max_new_tokens, args.gen_bs, use_cache)
     rec = {"tag": args.tag, "variant": args.variant, "loops": loops,
-           "passes": len(model.model.layers), "steps": 0 if args.zero_shot else args.steps,
-           "eval_min": round((time.time() - t0) / 60, 1),
-           "heldout": None if args.zero_shot else [round(val_before, 4), round(val_after, 4)],
-           **res}
+           "lo": args.lo, "hi": args.hi, "passes": len(model.model.layers),
+           "steps": 0 if args.zero_shot else args.steps, "seed": args.seed,
+           "n_train": None if args.zero_shot else len(ex),
+           "n_val": None if args.zero_shot else n_val,
+           "heldout": None if args.zero_shot else [round(val_before, 4), round(val_after, 4)]}
+    # --limit 0 skips the in-process decode: it runs at about 150 tokens a second,
+    # so accuracy is measured afterwards with eval_gsm_vllm.py on the exported files
+    if args.limit > 0:
+        model.eval()
+        use_cache = True
+        if loops > 1:
+            to_copies(model)
+            ok = same_tokens(model, tok, test[0][0])
+            print(f"[{args.tag}] copies+cache match shared no-cache on 24 tokens: {ok}", flush=True)
+        model.cuda()
+        t0 = time.time()
+        res = evaluate(model, tok, test, args.max_new_tokens, args.gen_bs, use_cache)
+        rec.update(eval_min=round((time.time() - t0) / 60, 1), **res)
     print(json.dumps(rec), flush=True)
     with open(args.out, "a") as f:
         f.write(json.dumps(rec) + "\n")
