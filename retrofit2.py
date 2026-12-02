@@ -60,12 +60,22 @@ def rotate_by(x, theta):
 
 def load_blocks(path, tokenizer, block=512, limit=None, cache=None):
     if cache and os.path.exists(cache):
-        ids = torch.load(cache)
+        obj = torch.load(cache)
+        # caches written since the mixed corpus are {"ids", "complete"}; older
+        # ones are bare tensors and may have been built for a smaller request
+        ids, whole = (obj["ids"], True) if isinstance(obj, dict) else (obj, False)
         if limit is None or ids.size(0) >= limit:
             return ids[:limit] if limit else ids
-        # written for a smaller request. A longer one would silently be scored
-        # on fewer blocks than it asked for, so build the cache again.
-        os.remove(cache)
+        if whole:
+            print(f"[load_blocks] {cache} holds the whole corpus, {ids.size(0)} blocks; "
+                  f"{limit} were asked for", flush=True)
+            return ids
+        # written for a smaller request. A longer one would silently be scored on
+        # fewer blocks than it asked for, so read again and replace the file
+        # atomically: another arm may be reading it. (An earlier version deleted
+        # it first, and three arms starting together lost the 80M-token cache.)
+        print(f"[load_blocks] {cache} holds {ids.size(0)} blocks, fewer than the {limit} asked "
+              "for; building it again", flush=True)
     chunks, total = [], 0
 
     def take(text):
@@ -105,7 +115,9 @@ def load_blocks(path, tokenizer, block=512, limit=None, cache=None):
     if limit:
         ids = ids[:limit]
     if cache:
-        torch.save(ids, cache)
+        tmp = f"{cache}.tmp{os.getpid()}"
+        torch.save({"ids": ids, "complete": limit is None}, tmp)
+        os.replace(tmp, cache)
     return ids
 
 
@@ -115,7 +127,8 @@ def main():
     ap.add_argument("--train", default="data/wikitext103/train.parquet")
     ap.add_argument("--valid", default="data/wikitext103/valid.parquet")
     ap.add_argument("--variant", default="control",
-                    choices=["control", "mid_fixed", "mid_gate", "mid_rot"])
+                    choices=["control", "mid_fixed", "mid_gate", "mid_rot", "mid_zero"],
+                    help="mid_zero: the block twice, the second run behind a gate that starts at zero")
     ap.add_argument("--loop_start", type=int, default=11)
     ap.add_argument("--loop_end", type=int, default=21)
     ap.add_argument("--loops", type=int, default=2)
@@ -150,6 +163,11 @@ def main():
     ap.add_argument("--train_cache", default="",
                     help="use this file as the training-block cache instead of the one derived "
                          "from the model and corpus names, e.g. a decontaminated pool")
+    ap.add_argument("--sequential", action="store_true",
+                    help="read the training blocks in a shuffled order instead of sampling with replacement")
+    ap.add_argument("--valid_cache", default="", help="as --train_cache, for the validation blocks")
+    ap.add_argument("--export_at", default="", help="steps at which to write a plain HF checkpoint, e.g. 6000,12207")
+    ap.add_argument("--export_dir", default="")
     ap.add_argument("--out", default="runs/retrofit2")
     ap.add_argument("--tag", default="run")
     args = ap.parse_args()
@@ -176,6 +194,38 @@ def main():
     ]).to(dev)
 
     import copy
+
+    def tied_copy(layer):
+        """a second module object over the same parameters"""
+        cp = copy.deepcopy(layer)
+        orig = dict(layer.named_parameters())
+        for name in list(dict(cp.named_parameters())):
+            mod, parts = cp, name.split(".")
+            for q in parts[:-1]:
+                mod = getattr(mod, q)
+            setattr(mod, parts[-1], orig[name])
+        return cp
+
+    # "mid_zero": the block runs twice, and the second run's two residual
+    # branches are each multiplied by a vector that starts at zero. So the
+    # model is exactly the dense model until training moves the gate, and how
+    # far the gate moves is a direct reading of whether the extra pass is used.
+    second = [tied_copy(l) for l in base[s:e]] if args.variant == "mid_zero" else []
+    assert not second or args.loops == 2, "mid_zero runs the block exactly twice"
+    zero_gates = nn.ParameterList(
+        [nn.Parameter(torch.zeros(d, device=dev)) for _ in range(2 * len(second))])
+
+    def scale_hook(g):
+        def fn(mod, inp, out):
+            if isinstance(out, tuple):
+                return (out[0] * g,) + tuple(out[1:])
+            return out * g
+        return fn
+
+    for j, cp in enumerate(second):
+        cp.self_attn.register_forward_hook(scale_hook(zero_gates[2 * j]))
+        cp.mlp.register_forward_hook(scale_hook(zero_gates[2 * j + 1]))
+
     unshared = {}
     if args.unshare and args.loops > 1:
         # distinct copies of the middle block: same compute, no weight sharing
@@ -185,6 +235,8 @@ def main():
     def seq(n):
         if n in unshared:
             return unshared[n]
+        if second:
+            return base[:s] + base[s:e] + (second if n == 2 else []) + base[e:]
         return base[:s] + base[s:e] * n + base[e:]
 
     def passes(n):
@@ -225,7 +277,7 @@ def main():
         return fn
 
     handles = []
-    if args.variant != "control":
+    if args.variant not in ("control", "mid_zero"):
         for i, layer in enumerate(base[s:e]):
             handles.append(layer.register_forward_hook(make_hook(i)))
 
@@ -238,6 +290,10 @@ def main():
     param_groups = [{"params": other, "lr": args.lr, "weight_decay": 0.01}]
     if gated:
         param_groups.append({"params": list(gates.parameters()),
+                             "lr": args.lr * args.gate_lr_mult,
+                             "weight_decay": 0.0})
+    if len(zero_gates):
+        param_groups.append({"params": list(zero_gates),
                              "lr": args.lr * args.gate_lr_mult,
                              "weight_decay": 0.0})
     if args.optim == "adafactor":
@@ -258,10 +314,15 @@ def main():
                 1 + math.cos(math.pi * p))
         sched = torch.optim.lr_scheduler.LambdaLR(opt, lr_lambda)
 
-    # the tokenizer differs per model, so it has to be part of the cache key
+    # the tokenizer differs per model, so it has to be part of the cache key; so
+    # does the directory, because two corpora both have a file called "valid"
+    # (a run on the mixed corpus once scored itself on TinyStories)
     mtag = os.path.basename(os.path.normpath(args.model))
-    stem = f"{mtag}_{os.path.splitext(os.path.basename(args.train))[0]}"
-    vstem = f"{mtag}_{os.path.splitext(os.path.basename(args.valid))[0]}"
+
+    def key(path):
+        p = os.path.normpath(path)
+        return f"{mtag}_{os.path.basename(os.path.dirname(p))}_{os.path.splitext(os.path.basename(p))[0]}"
+    stem, vstem = key(args.train), key(args.valid)
     # one cache per corpus, not per --out: arms started together would each
     # tokenise the same file and race on the same cache path
     cdir = os.environ.get("LOOPGATE_CACHE") or os.path.join(
@@ -270,7 +331,7 @@ def main():
     train_ids = load_blocks(args.train, tok, args.block, limit=args.max_train_blocks,
                             cache=args.train_cache or os.path.join(cdir, f"cache_{stem}_{args.block}.pt"))
     valid_ids = load_blocks(args.valid, tok, args.block, limit=args.eval_blocks,
-                            cache=os.path.join(cdir, f"cache_{vstem}_{args.block}.pt"))
+                            cache=args.valid_cache or os.path.join(cdir, f"cache_{vstem}_{args.block}.pt"))
     cur = 1 if args.variant == "control" else args.loops
     print(f"[{args.tag}] layers={nlayers} middle={s}:{e} loops={args.loops} "
           f"passes={passes(cur)} (+{100*(passes(cur)/nlayers-1):.0f}%) "
@@ -291,7 +352,13 @@ def main():
             per = []
             for i in range(0, len(valid_ids), args.eval_bs):
                 b = valid_ids[i:i + args.eval_bs].to(dev)
-                logits = model(b).logits
+                # score the model that will be exported: with --amp the forward runs
+                # in bfloat16, exactly as it did in training. In float32 the master
+                # weights read about 0.05 better or worse than the bfloat16 model
+                # after a few steps at lr 1e-5, because each step moves a weight by
+                # less than one bfloat16 step.
+                with torch.autocast("cuda", dtype=torch.bfloat16, enabled=args.amp):
+                    logits = model(b).logits
                 per += F.cross_entropy(
                     logits[:, :-1].reshape(-1, logits.size(-1)),
                     b[:, 1:].reshape(-1), reduction="none"
@@ -309,18 +376,58 @@ def main():
         logf.flush()
 
     log({"config": vars(args), "passes": passes(args.loops)})
+
+    def export(step):
+        """write the stack as a plain HF checkpoint in bfloat16, so any engine can
+        load it. The second pass's gates are folded into the rows of its output
+        projections, which is what multiplying a residual branch by a vector is."""
+        cfg = copy.deepcopy(model.config)
+        cfg.num_hidden_layers = len(model.model.layers)
+        sd = {k: v.detach().to("cpu", torch.bfloat16).clone() for k, v in model.state_dict().items()}
+        k = e - s
+        with torch.no_grad():
+            for j in range(len(second)):
+                for name, g in ((f"model.layers.{s + k + j}.self_attn.o_proj.weight", zero_gates[2 * j]),
+                                (f"model.layers.{s + k + j}.mlp.down_proj.weight", zero_gates[2 * j + 1])):
+                    sd[name].mul_(g.detach().to("cpu", torch.bfloat16)[:, None])
+        out = AutoModelForCausalLM.from_config(cfg, dtype=torch.bfloat16)
+        missing, unexpected = out.load_state_dict(sd, strict=False)
+        assert not unexpected and set(missing) <= {"lm_head.weight"}, (missing[:5], unexpected[:5])
+        path = os.path.join(args.export_dir, f"{args.tag}_s{step}")
+        out.save_pretrained(path)
+        tok.save_pretrained(path)
+        del out, sd
+        print(f"  exported {path}", flush=True)
+
+    # the loss before any training, logged like the others: for a loop this is
+    # what inserting it costs, and for mid_zero it is the dense model's own loss
+    ev = evaluate()
+    rec0 = {"step": 0, "loss": None, "min": 0.0,
+            "val": {f"n{k}": round(sum(v) / len(v), 4) for k, v in ev.items()},
+            "blocks": {f"n{k}": [round(x, 4) for x in v] for k, v in ev.items()}}
+    log(rec0)
+    print(f"  step     0 val " + " ".join(f"n={k} {sum(v) / len(v):.4f}" for k, v in ev.items()), flush=True)
+
     t0 = time.time()
     run = 0.0
     gen = torch.Generator().manual_seed(args.seed)
     depth_choices = ([int(x) for x in args.loops_random.split(",")]
                      if args.loops_random else [])
+    order, cursor = torch.randperm(len(train_ids), generator=gen), 0
+    export_at = {int(x) for x in args.export_at.split(",") if x}
     for step in range(1, args.steps + 1):
         if depth_choices and args.variant != "control":
             set_depth(depth_choices[torch.randint(len(depth_choices), (1,),
                                                   generator=gen).item()])
         total_loss = 0.0
         for _ in range(args.accum):
-            idx = torch.randint(0, len(train_ids), (args.bs,), generator=gen)
+            if args.sequential:
+                if cursor + args.bs > len(train_ids):
+                    order, cursor = torch.randperm(len(train_ids), generator=gen), 0
+                idx = order[cursor:cursor + args.bs]
+                cursor += args.bs
+            else:
+                idx = torch.randint(0, len(train_ids), (args.bs,), generator=gen)
             b = train_ids[idx].to(dev)
             with torch.autocast("cuda", dtype=torch.bfloat16, enabled=args.amp):
                 logits = model(b).logits
@@ -353,11 +460,24 @@ def main():
                 REC["on"] = False
                 gv = list(REC["stats"].values())
                 rec["gate"] = {"min": round(min(gv), 4), "max": round(max(gv), 4)}
+            if len(zero_gates):
+                gs = [g.detach().float() for g in zero_gates]
+                rec["gate"] = {"min": round(min(g.abs().mean().item() for g in gs), 5),
+                               "max": round(max(g.abs().mean().item() for g in gs), 5)}
+                rec["zero_gates"] = [
+                    {"layer": j // 2, "branch": "attn" if j % 2 == 0 else "mlp",
+                     "mean_abs": round(gs[j].abs().mean().item(), 5),
+                     "frac_moved": round((gs[j].abs() > 0.01).float().mean().item(), 4),
+                     "mean": round(gs[j].mean().item(), 5)}
+                    for j in range(len(gs))]
             run = 0.0
             log(rec)
             evs = " ".join(f"n={k} {sum(v) / len(v):.4f}" for k, v in ev.items())
-            print(f"  step {step:5d} train {rec['loss']:.4f} {evs} "
+            gates_s = f" gates {rec['gate']['min']:.4f}-{rec['gate']['max']:.4f}" if "gate" in rec else ""
+            print(f"  step {step:5d} train {rec['loss']:.4f} {evs}{gates_s} "
                   f"{rec['min']}min", flush=True)
+        if step in export_at:
+            export(step)
 
     if args.save_final:
         if not args.unshare:
