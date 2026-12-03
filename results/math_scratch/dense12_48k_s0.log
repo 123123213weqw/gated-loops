@@ -1,12 +1,17 @@
-usage: scratch_lm.py [-h] [--config CONFIG]
-                     [--arch {dense,loop,adjacent,block}] [--layers LAYERS]
-                     [--loops LOOPS] [--loop_start LOOP_START]
-                     [--loop_end LOOP_END] [--pool POOL] [--valid VALID]
-                     [--valid_jsonl VALID_JSONL] [--score_blocks SCORE_BLOCKS]
-                     [--steps STEPS] [--bs BS] [--micro_bs MICRO_BS] [--lr LR]
-                     [--wd WD] [--warmup WARMUP] [--min_lr_ratio MIN_LR_RATIO]
-                     [--clip CLIP] [--eval_every EVAL_EVERY]
-                     [--eval_bs EVAL_BS] [--seed SEED] [--compile]
-                     [--grad_ckpt] [--export_dir EXPORT_DIR] [--out OUT]
-                     [--tag TAG] [--device DEVICE]
-scratch_lm.py: error: unrecognized arguments: 0
+[dense12_48k_s0] arch dense x2: 12 distinct layers, 12 passes; 42.5M parameters in the body, 70.8M with the embeddings
+  step      0 train    -- n=1 10.8867 per token 10.8793 0.21min
+  step    500 train 4.1745 n=1 1.8763 per token 1.9466 1.72min
+  step   1000 train 1.9234 n=1 1.1335 per token 1.2076 3.2min
+  step   1500 train 1.5139 n=1 0.9438 per token 1.0161 4.71min
+  step   2000 train 1.3387 n=1 0.8252 per token 0.8955 6.21min
+  step   2500 train 1.2245 n=1 0.7627 per token 0.8314 7.73min
+  step   3000 train 1.1482 n=1 0.7149 per token 0.7821 9.23min
+  step   3500 train 1.0936 n=1 0.6855 per token 0.7495 10.73min
+  step   4000 train 1.0453 n=1 0.6607 per token 0.7252 12.24min
+  step   4500 train 1.0083 n=1 0.6437 per token 0.7066 13.75min
+  step   5000 train 0.9726 n=1 0.6264 per token 0.6887 15.26min
+  step   5500 train 0.9509 n=1 0.6132 per token 0.6755 16.76min
+  step   6000 train 0.9247 n=1 0.6007 per token 0.6617 18.27min
+  step   6500 train 0.9057 n=1 0.5909 per token 0.6517 19.78min
+  step   7000 train 0.8883 n=1 0.5813 per token 0.6403 21.27min
+  step   7500 train 0.8748 n=1 0.5754 per token 0.6346 22.77min

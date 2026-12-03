@@ -1,0 +1,35 @@
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 7880.02it/s]
+[W1203 17:27:24.506361188 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 314572800 bytes (free: 178978816, total: 47665709056).
+[W1203 17:27:34.539362666 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 417333248 bytes (free: 78315520, total: 47665709056).
+[W1203 17:27:40.440655959 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 524288000 bytes (free: 365625344, total: 47665709056).
+{"model": "dense24_s0", "file": "gsmplus_sol", "n": 9205, "nll": 2.5478}
+Loading weights:   0%|          | 0/110 [00:00<?, ?it/s]Loading weights: 100%|██████████| 110/110 [00:00<00:00, 9028.83it/s]
+[W1203 17:28:03.539123063 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 314572800 bytes (free: 264962048, total: 47665709056).
+[W1203 17:28:11.361545116 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 417333248 bytes (free: 162201600, total: 47665709056).
+[W1203 17:28:16.779964977 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 524288000 bytes (free: 449511424, total: 47665709056).
+{"model": "dense12_s0", "file": "gsmplus_sol", "n": 9205, "nll": 2.5764}
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 8779.16it/s]
+[W1203 17:28:41.343564917 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 314572800 bytes (free: 178978816, total: 47665709056).
+[W1203 17:28:52.041406790 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 417333248 bytes (free: 78315520, total: 47665709056).
+[W1203 17:28:58.946419572 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 524288000 bytes (free: 365625344, total: 47665709056).
+{"model": "loop12_s0", "file": "gsmplus_sol", "n": 9205, "nll": 2.5591}
+Loading weights:   0%|          | 0/182 [00:00<?, ?it/s]Loading weights: 100%|██████████| 182/182 [00:00<00:00, 8777.52it/s]
+[W1203 17:29:24.374990930 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 314572800 bytes (free: 208338944, total: 47665709056).
+[W1203 17:29:34.860981445 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 417333248 bytes (free: 105578496, total: 47665709056).
+[W1203 17:29:39.409360668 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 524288000 bytes (free: 392888320, total: 47665709056).
+{"model": "mid12_s0", "file": "gsmplus_sol", "n": 9205, "nll": 2.4571}
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 9257.82it/s]
+[W1203 17:30:05.518657474 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 314572800 bytes (free: 178978816, total: 47665709056).
+[W1203 17:30:15.416926446 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 417333248 bytes (free: 78315520, total: 47665709056).
+[W1203 17:30:21.393632598 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 524288000 bytes (free: 365625344, total: 47665709056).
+{"model": "adj12_s0", "file": "gsmplus_sol", "n": 9205, "nll": 2.518}
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 9086.61it/s]
+[W1203 17:30:47.591277980 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 314572800 bytes (free: 178978816, total: 47665709056).
+[W1203 17:30:58.961900774 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 417333248 bytes (free: 78315520, total: 47665709056).
+[W1203 17:31:04.960241916 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 524288000 bytes (free: 365625344, total: 47665709056).
+{"model": "loop8x3_s0", "file": "gsmplus_sol", "n": 9205, "nll": 2.6811}
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 8853.88it/s]
+[W1203 17:31:30.669046006 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 314572800 bytes (free: 178978816, total: 47665709056).
+[W1203 17:31:41.959646971 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 417333248 bytes (free: 78315520, total: 47665709056).
+[W1203 17:31:47.887777687 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 524288000 bytes (free: 365625344, total: 47665709056).
+{"model": "loop6x4_s0", "file": "gsmplus_sol", "n": 9205, "nll": 2.6702}

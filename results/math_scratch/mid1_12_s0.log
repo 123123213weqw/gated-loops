@@ -1,0 +1,6 @@
+[mid1_12_s0] arch block x2: 12 distinct layers, 22 passes; 42.5M parameters in the body, 70.8M with the embeddings
+  step      0 train    -- n=1 10.8375 per token 10.8303 1.76min
+  step    500 train 3.7049 n=1 1.6359 per token 1.7112 5.24min
+  step   1000 train 1.7602 n=1 1.0161 per token 1.0889 7.38min
+  step   1500 train 1.3992 n=1 0.8527 per token 0.9227 9.53min
+  step   2000 train 1.2506 n=1 0.7649 per token 0.8331 11.69min

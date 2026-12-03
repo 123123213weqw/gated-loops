@@ -1192,8 +1192,9 @@ seed.
 
 Loss against parameters: the dense models are a curve and every loop sits
 below it, the same loss for fewer parameters at two to four times the passes.
-Each loop is plotted at the seeds its own dense arm has finished, so 8 layers
-three times and 6 layers four times are one seed each and the rest three.
+Each loop is plotted at the seeds its own dense arm has finished: three for
+12 layers twice and mid-12, two for 8 layers three times, one for 6 layers
+four times, the adjacent repeat and dense-6.
 
 **Where the loss comes from.** The held-out problems are written in the same
 genre as the training corpus, so a model could lower its loss there by

@@ -4,3 +4,17 @@
   step   1000 train 1.7943 n=1 1.0329 per token 1.1065 5.81min
   step   1500 train 1.4130 n=1 0.8572 per token 0.9286 7.56min
   step   2000 train 1.2629 n=1 0.7798 per token 0.8477 9.32min
+  step   2500 train 1.1741 n=1 0.7304 per token 0.7981 11.07min
+  step   3000 train 1.1103 n=1 0.6892 per token 0.7543 12.83min
+  step   3500 train 1.0629 n=1 0.6634 per token 0.7269 14.58min
+  step   4000 train 1.0177 n=1 0.6406 per token 0.7037 16.35min
+  step   4500 train 0.9822 n=1 0.6252 per token 0.6872 18.1min
+  step   5000 train 0.9477 n=1 0.6107 per token 0.6720 19.86min
+  step   5500 train 0.9260 n=1 0.5960 per token 0.6568 21.6min
+  step   6000 train 0.8993 n=1 0.5827 per token 0.6425 23.35min
+  step   6500 train 0.8795 n=1 0.5757 per token 0.6357 25.11min
+  step   7000 train 0.8602 n=1 0.5639 per token 0.6229 26.87min
+  step   7500 train 0.8448 n=1 0.5578 per token 0.6151 28.62min
+  step   8000 train 0.8269 n=1 0.5480 per token 0.6053 30.38min
+  step   8500 train 0.8111 n=1 0.5426 per token 0.5997 32.12min
+  step   9000 train 0.7919 n=1 0.5339 per token 0.5901 33.87min
