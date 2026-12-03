@@ -1438,6 +1438,7 @@ scripts/scratch_pool.py  the TinyStories version of the pool; built, and not tra
 scripts/scratch_compare.py  the from-scratch arms against each other: loss and accuracy, paired within a seed
 scripts/gpu_queue.sh  run the jobs of a file as cards come free, and score each checkpoint on its card
 fig_scratch.py   builds fig10 from the from-scratch logs
+fig_params.py    builds fig11: loss against parameters, the dense models as a curve and the loops below it
 scripts/         run launchers and log analysers
 results/         raw jsonl and per-item scores (loopgate/, retrofit*/, qwen3/, gsm8k/, gsm8k3/, code2/, measure.jsonl,
                  pretrain1/, gatein1/, rep4090/, rep_l40/, lr_l40/ and mech_l40/ for section 16, pretrain_damage/ for its cost table,
