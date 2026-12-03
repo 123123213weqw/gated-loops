@@ -1173,7 +1173,7 @@ of 1,000 and 1,483 of 2,159, and the rest is too few to resolve anything.
 **What it costs, and what the same compute buys a dense model.** Twice the
 training and decode compute of dense-12 per token, and the same as dense-24.
 The dense-12 model trained on the loop's compute, 48,000 steps — the same
-576,000 layer passes over the same tokens as the other two at 24,000 — ends at
+576,000 layer passes, over twice the tokens — ends at
 **0.3974**, against loop-12x2's 0.4116 and dense-24's 0.4053 on the same
 compute. At equal compute the dense model is ahead of both, by 0.014 on the
 loop and 0.008 on the deeper model: the tokens are worth more than the
