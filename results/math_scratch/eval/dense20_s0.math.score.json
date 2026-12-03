@@ -1,0 +1,1 @@
+{"model": "dense20_s0", "file": "math.jsonl", "n": 5000, "acc": 0.0278, "capped": 1962, "acc_finished": 0.0458, "mean_tokens": 412.8}

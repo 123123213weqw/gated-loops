@@ -1325,11 +1325,11 @@ them for keys and values, intermediate 2,560, 2.7 times the parameters per
 layer), 24,000 steps on the same pool and the same tokenizer, seed 0
 (`scripts/math_jobs_360m.txt`):
 
-| arm | parameters in the body | passes | held-out loss | held-out accuracy | GSM8K |
-|---|---|---|---|---|---|
-| dense-24 | 235.9M | 24 | 0.3749 | 0.553 | 0.304 |
-| loop-12x2 | 118.0M | 24 | 0.3788 | **0.573** | **0.306** |
-| dense-12 | 118.0M | 12 | 0.3952 | 0.459 | 0.271 |
+| arm | parameters in the body | passes | held-out loss | held-out accuracy | GSM8K | GSM-Plus | GSM-Symbolic | GSM1k |
+|---|---|---|---|---|---|---|---|---|
+| dense-24 | 235.9M | 24 | 0.3749 | 0.553 | 0.304 | **0.1924** | 0.1836 | 0.2349 |
+| loop-12x2 | 118.0M | 24 | 0.3788 | **0.573** | 0.306 | 0.1806 | **0.2054** | 0.2382 |
+| dense-12 | 118.0M | 12 | 0.3952 | 0.459 | 0.271 | 0.1494 | 0.1548 | 0.2083 |
 
 At equal parameters the loop is 0.0164 nats and 11.4 points of held-out
 accuracy ahead of dense-12 (559/216 discordant, p < 0.001) and 3.6 points of
@@ -1337,9 +1337,9 @@ GSM8K (157/110, p = 0.005); at 135M the same numbers were 0.0148, 5.9 and
 1.0. At equal passes it is 0.0039 nats behind dense-24, less than the 0.0071
 it was behind at 135M, and its answers are mixed: ahead by +2.0 points of
 held-out accuracy (409/348, p = 0.029) and +2.2 of GSM-Symbolic (505/396,
-p < 0.001), level on GSM8K (151/148, p = 0.91), behind by 1.2 on GSM-Plus
-(682/791, p = 0.005). At 135M the same comparisons were -0.024, level,
--0.022 and -0.008. So at 2.7 times the parameters the half-parameter loop is
+p < 0.001), level on GSM8K (151/148, p = 0.91) and GSM1k (0.2382 against
+0.2349), behind by 1.2 on GSM-Plus (682/791, p = 0.005). At 135M the same
+comparisons were -0.024, level, -0.022 and -0.008, and GSM-Plus -0.008. So at 2.7 times the parameters the half-parameter loop is
 level with the doubled dense model on the average of the answer sets, while
 still 0.0039 behind it on the loss. Read
 off the two dense arms, its 0.3788 is worth a 213M dense model, 1.8 times its

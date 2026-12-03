@@ -1,0 +1,1 @@
+{"model": "loop360_12x2_s0", "file": "gsm1k.jsonl", "n": 1205, "acc": 0.2382, "capped": 28, "acc_finished": 0.2438, "mean_tokens": 222.9}

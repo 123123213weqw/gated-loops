@@ -1,0 +1,1 @@
+{"model": "mid12x3_s0", "file": "gsm1k.jsonl", "n": 1205, "acc": 0.2274, "capped": 30, "acc_finished": 0.2332, "mean_tokens": 226.3}

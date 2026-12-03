@@ -1,0 +1,1 @@
+{"model": "loop360_12x2_s0", "file": "valid.jsonl", "n": 3000, "acc": 0.5733, "capped": 16, "acc_finished": 0.5764, "mean_tokens": 177.7}

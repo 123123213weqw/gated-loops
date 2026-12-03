@@ -1,0 +1,1 @@
+{"model": "loop360_12x2_s0", "file": "gsm8k_test.jsonl", "n": 1319, "acc": 0.3063, "capped": 25, "acc_finished": 0.3122, "mean_tokens": 181.7}

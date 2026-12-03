@@ -1,0 +1,1 @@
+{"model": "dense12_48k_s0", "file": "math.jsonl", "n": 5000, "acc": 0.0274, "capped": 2237, "acc_finished": 0.0496, "mean_tokens": 445.8}
