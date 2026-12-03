@@ -1131,7 +1131,12 @@ pair of layers twice in a row, has loop-12x2's parameters and its passes and
 a third of its gain: -0.0071 against dense-12 and +0.0096 against loop-12x2
 on its one seed, and 0.040 behind it on held-out accuracy. So the first two
 and last two layers are better left unshared, and the shared block wants to
-be whole rather than a pair of neighbours.
+be whole rather than a pair of neighbours. How many to leave unshared was
+measured, seed 0: with one layer of its own at each end (layers 1 to 10 run
+twice, 22 passes) the model reads 0.4106; with two (20 passes) 0.4095; with
+four (layers 4 to 7 twice, 16 passes) 0.4177. One layer is not better than
+two and costs two more passes; four repeats too little of the stack, and the
+difference is mostly the four passes it does not make.
 
 **A third pass through the middle keeps paying, and at three the 42.5M model
 is ahead of dense-24.** mid-12x3 runs layers 2 to 9 three times, 28 passes,
