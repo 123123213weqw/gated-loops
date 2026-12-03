@@ -79,11 +79,11 @@ parameters, it is 0.0071 +- 0.0010 nats behind. It recovers two thirds of
 what doubling the layers buys. Leaving the first two and the last two layers
 unshared is better still: four passes fewer, 0.0032 +- 0.0015 nats ahead of
 the whole stack twice, and 0.0038 +- 0.0005 nats behind dense-24, which has
-twice the parameters; with a third pass through that block, 0.0063 +- 0.0007
-nats ahead of dense-24 on one seed (section 17). On 9,205 perturbed copies of
-the GSM8K test problems, where an accuracy interval is about 0.004 either
-side: loop 0.147 and mid-12 0.160 against dense-12's 0.135 and dense-24's
-0.155.
+twice the parameters; with a third pass through that block, 0.0057 +- 0.0007
+nats ahead of dense-24 on two seeds (section 17). On 9,205 perturbed copies of
+the GSM8K test problems: loop 0.147 and mid-12 0.160 against dense-12's 0.135
+and dense-24's 0.155. On 5,000 GSM-Symbolic problems the equal-parameter gain
+is 3-5 points on two seeds, and against dense-24 the loops are level.
 
 **Is the loop used at all?** Yes, but differently in the two settings. On the
 synthetic task each pass of the shared block performs exactly one step of the
