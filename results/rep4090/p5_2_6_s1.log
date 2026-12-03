@@ -1,0 +1,31 @@
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:   0%|          | 1/311 [00:01<06:46,  1.31s/it]Loading weights:  47%|████▋     | 147/311 [00:01<00:01, 143.32it/s]Loading weights:  74%|███████▍  | 230/311 [00:03<00:01, 75.32it/s] Loading weights:  89%|████████▉ | 277/311 [00:04<00:00, 68.80it/s]Loading weights:  99%|█████████▉| 308/311 [00:04<00:00, 66.02it/s]Loading weights: 100%|██████████| 311/311 [00:04<00:00, 68.18it/s]
+[load_blocks] /data/wangyue/runs/cache/cache_mix_train_512.pt holds the whole corpus, 157676 blocks; 160000 were asked for
+[p5_2_6_s1] layers=28 middle=2:6 loops=2 passes=32 (+14%) gates=off
+  step     0 val n=2 2.7353
+[transformers] `use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
+  step   500 train 2.5015 n=2 2.3915 7.94min
+  step  1000 train 2.3899 n=2 2.3770 15.79min
+  step  1500 train 2.4212 n=2 2.3685 23.64min
+  step  2000 train 2.4351 n=2 2.3621 33.87min
+  step  2500 train 2.4262 n=2 2.3590 41.87min
+  step  3000 train 2.3970 n=2 2.3534 49.84min
+  step  3500 train 2.3891 n=2 2.3481 57.9min
+  step  4000 train 2.3987 n=2 2.3448 66.15min
+  step  4500 train 2.3770 n=2 2.3438 74.21min
+  step  5000 train 2.3633 n=2 2.3406 82.98min
+  step  5500 train 2.3693 n=2 2.3386 91.13min
+  step  6000 train 2.3774 n=2 2.3352 99.24min
+  step  6500 train 2.3684 n=2 2.3313 108.1min
+  step  7000 train 2.3883 n=2 2.3308 118.6min
+  step  7500 train 2.3590 n=2 2.3273 126.64min
+  step  8000 train 2.3513 n=2 2.3262 134.88min
+  step  8500 train 2.3612 n=2 2.3227 142.94min
+  step  9000 train 2.3585 n=2 2.3205 150.98min
+  step  9500 train 2.3525 n=2 2.3203 159.01min
+  step 10000 train 2.3435 n=2 2.3176 167.23min
+  step 10500 train 2.3671 n=2 2.3157 175.2min
+  step 11000 train 2.3146 n=2 2.3131 183.16min
+  step 11500 train 2.3615 n=2 2.3126 191.12min
+  step 12000 train 2.3302 n=2 2.3110 199.1min
+  step 12500 train 2.3373 n=2 2.3111 207.18min
+  step 13000 train 2.3262 n=2 2.3097 215.17min

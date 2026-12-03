@@ -1,0 +1,36 @@
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:   0%|          | 1/311 [00:00<01:18,  3.96it/s]Loading weights:  48%|████▊     | 148/311 [00:00<00:00, 371.08it/s]Loading weights:  60%|██████    | 188/311 [00:01<00:01, 107.89it/s]Loading weights:  68%|██████▊   | 212/311 [00:01<00:00, 107.29it/s]Loading weights:  74%|███████▍  | 231/311 [00:02<00:01, 78.89it/s] Loading weights:  78%|███████▊  | 244/311 [00:02<00:00, 70.72it/s]Loading weights:  82%|████████▏ | 254/311 [00:02<00:00, 68.43it/s]Loading weights:  85%|████████▍ | 263/311 [00:03<00:00, 51.43it/s]Loading weights:  87%|████████▋ | 270/311 [00:03<00:00, 50.50it/s]Loading weights:  90%|█████████ | 281/311 [00:03<00:00, 44.58it/s]Loading weights:  94%|█████████▎| 291/311 [00:03<00:00, 45.79it/s]Loading weights:  97%|█████████▋| 301/311 [00:03<00:00, 51.17it/s]Loading weights: 100%|██████████| 311/311 [00:03<00:00, 77.95it/s]
+[load_blocks] /data/wangyue/runs/cache/cache_mix_train_512.pt holds the whole corpus, 157676 blocks; 160000 were asked for
+[p5_2_6_s0] layers=28 middle=2:6 loops=2 passes=32 (+14%) gates=off
+  step     0 val n=2 2.7353
+[transformers] `use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
+  step   500 train 2.5079 n=2 2.3934 7.1min
+  step  1000 train 2.4766 n=2 2.3752 14.18min
+  step  1500 train 2.4058 n=2 2.3681 21.26min
+  step  2000 train 2.3988 n=2 2.3651 28.36min
+  step  2500 train 2.4124 n=2 2.3609 36.83min
+  step  3000 train 2.3955 n=2 2.3541 43.91min
+  step  3500 train 2.4182 n=2 2.3496 51.0min
+  step  4000 train 2.4040 n=2 2.3467 58.07min
+  step  4500 train 2.3298 n=2 2.3436 65.17min
+  step  5000 train 2.4104 n=2 2.3411 72.24min
+  step  5500 train 2.3772 n=2 2.3381 79.33min
+  step  6000 train 2.3772 n=2 2.3345 86.42min
+  step  6500 train 2.3488 n=2 2.3326 93.5min
+  step  7000 train 2.3820 n=2 2.3314 100.57min
+  step  7500 train 2.3683 n=2 2.3277 107.67min
+  step  8000 train 2.3557 n=2 2.3257 115.72min
+  step  8500 train 2.3617 n=2 2.3220 122.8min
+  step  9000 train 2.3651 n=2 2.3198 129.88min
+  step  9500 train 2.3623 n=2 2.3180 136.98min
+  step 10000 train 2.3639 n=2 2.3156 144.06min
+  step 10500 train 2.3656 n=2 2.3158 151.14min
+  step 11000 train 2.3590 n=2 2.3134 158.21min
+  step 11500 train 2.3527 n=2 2.3121 165.31min
+  step 12000 train 2.3425 n=2 2.3108 172.39min
+  step 12500 train 2.3408 n=2 2.3099 179.47min
+  step 13000 train 2.3491 n=2 2.3090 186.55min
+  step 13500 train 2.3484 n=2 2.3093 193.65min
+  step 13950 train 2.1033 n=2 2.3083 200.03min
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:04<00:00,  4.20s/it]Writing model shards: 100%|██████████| 1/1 [00:04<00:00,  4.20s/it]
+  exported /data/wangyue/runs/rep4090/ckpt/p5_2_6_s0_s13950
+[p5_2_6_s0] done

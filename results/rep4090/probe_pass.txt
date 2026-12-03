@@ -1,0 +1,25 @@
+== r4_17_21_s0_s12207
+with the second pass   32 layers  loss 2.2896
+without it             28 layers  loss 2.2897
+removing the pass costs +0.0001 [-0.0001, +0.0002] nats (13s)
+== r4_17_21_d5_s12207
+with the second pass   32 layers  loss 2.2939
+without it             28 layers  loss 2.2939
+removing the pass costs -0.0000 [-0.0002, +0.0002] nats (13s)
+== r4_17_21_d20_s12207
+with the second pass   32 layers  loss 2.2988
+without it             28 layers  loss 2.2992
+removing the pass costs +0.0003 [+0.0001, +0.0005] nats (13s)
+== r4_ctrl_s0_s13950
+plain model            28 layers  loss 2.2866
+== r4_ctrl_d5_s13950
+    raise HFValidationError(
+huggingface_hub.errors.HFValidationError: Repo id must be in the form 'repo_name' or 'namespace/repo_name': '/data/wangyue/runs/rep4090/ckpt/r4_ctrl_d5_s13950'. Use `repo_type` argument if needed.
+    raise OSError(f"{e}") from e
+OSError: Repo id must be in the form 'repo_name' or 'namespace/repo_name': '/data/wangyue/runs/rep4090/ckpt/r4_ctrl_d5_s13950'. Use `repo_type` argument if needed.
+== r4_ctrl_d20_s13950
+    raise HFValidationError(
+huggingface_hub.errors.HFValidationError: Repo id must be in the form 'repo_name' or 'namespace/repo_name': '/data/wangyue/runs/rep4090/ckpt/r4_ctrl_d20_s13950'. Use `repo_type` argument if needed.
+    raise OSError(f"{e}") from e
+OSError: Repo id must be in the form 'repo_name' or 'namespace/repo_name': '/data/wangyue/runs/rep4090/ckpt/r4_ctrl_d20_s13950'. Use `repo_type` argument if needed.
+PROBE DONE

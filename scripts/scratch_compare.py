@@ -15,10 +15,14 @@ import json
 import os
 import random
 
-ARMS = [("dense-24", "dense24_s"), ("loop-12x2", "loop12_s"), ("adjacent-12x2", "adj12_s"),
-        ("dense-12", "dense12_s")]
-CONTRASTS = [("loop-12x2", "dense-12"), ("loop-12x2", "dense-24"), ("adjacent-12x2", "dense-12"),
-             ("adjacent-12x2", "dense-24"), ("dense-12", "dense-24"), ("adjacent-12x2", "loop-12x2")]
+# name, tag prefix; parameters and passes per arm: dense-24 84.9M and 24
+# passes, dense-12 42.5M and 12, loop-12x2 and adjacent-12x2 42.5M and 24,
+# mid-12 42.5M and 20
+ARMS = [("dense-24", "dense24_s"), ("dense-12", "dense12_s"), ("loop-12x2", "loop12_s"),
+        ("mid-12", "mid12_s"), ("adjacent-12x2", "adj12_s")]
+CONTRASTS = [("loop-12x2", "dense-12"), ("mid-12", "dense-12"), ("adjacent-12x2", "dense-12"),
+             ("loop-12x2", "dense-24"), ("mid-12", "dense-24"), ("adjacent-12x2", "dense-24"),
+             ("dense-12", "dense-24"), ("adjacent-12x2", "loop-12x2"), ("mid-12", "loop-12x2")]
 
 
 def boot(d, n=4000):

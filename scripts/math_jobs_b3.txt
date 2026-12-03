@@ -1,0 +1,3 @@
+# L40 card 7, once the section-13 audit has left it
+dense12_s1|--arch dense --layers 12 --loops 2  --seed 1 --steps 24000 --pool /data/wangyue/runs/math_scratch/pool.pt --valid_jsonl /data/wangyue/runs/math_scratch/valid.jsonl --export_dir /data/wangyue/runs/math_scratch/ckpt --out /data/wangyue/runs/math_scratch --bs 16 --eval_bs 16 --compile
+mid12_s1|--arch block --layers 12 --loops 2 --loop_start 2 --loop_end 10 --seed 1 --steps 24000 --pool /data/wangyue/runs/math_scratch/pool.pt --valid_jsonl /data/wangyue/runs/math_scratch/valid.jsonl --export_dir /data/wangyue/runs/math_scratch/ckpt --out /data/wangyue/runs/math_scratch --bs 16 --eval_bs 16 --compile

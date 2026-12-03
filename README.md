@@ -20,8 +20,10 @@ looped middle block, at matched FLOPs, is worse than fine-tuning the same model
 without the loop, on three models (135M, 1.7B SmolLM2, 1.7B Qwen3), two corpora
 (wikitext, TinyStories); with three seeds on SmolLM2-1.7B the deficit is
 0.036 +- 0.002 nats and the paired-bootstrap CI excludes zero in every seed.
-With the block in the middle the two tie at equal tokens; with it at the
-front the loop is 0.009 better (section 13). Weight sharing itself costs
+With the block in the middle the two tie at equal tokens, on schedules that
+were not matched (section 7); with four 4-layer windows and the dense model
+trained on the loop's own schedule, every window is behind at equal tokens
+(section 13). Weight sharing itself costs
 nothing detectable: shared against unshared is -0.0025 +- 0.0027.
 
 **On math and code the extra pass does not help.** Qwen3-1.7B on GSM8K with
@@ -34,26 +36,34 @@ arm, and the fine-tuning they share costs 0.125 on HumanEval (section 12). The
 3072-token cap behind every earlier GSM8K number in this repository was costing
 9 points (section 14).
 
-**Trained the pretraining way, on broad data, the loop is used a little, and what
-it buys depends on the optimizer.**
+**Trained the pretraining way, on broad data, the loop is used a little, and
+what it buys is its schedule, not the loop.**
 Qwen3-1.7B continued for 50M tokens on web text with a fifth maths, the second
 pass behind a gate that starts at zero: in every run the gate opens to about
-0.015 of the second pass and stays there. With AdamW the loop is 0.0033 nats
-ahead of the control at equal FLOPs on three seeds (+- 0.0005); with Adafactor
-it is 0.0030 behind on two. The optimizer moves the control by 0.045, fifteen
-times the loop effect, and the best loop is behind the best control. A gate
+0.015 of the second pass and stays there. With AdamW at lr 1e-5 the loop is
+0.0033 nats ahead of the control at equal FLOPs on three seeds (+- 0.0005);
+with Adafactor it is 0.0030 behind on two. The lead is the loop's 12% shorter
+schedule: a dense model trained on that schedule matches the loop to 0.0002,
+and across four rates the loop is level at the dense model's best rate and
+behind below it under AdamW, behind at every rate under Adafactor. Removing
+the second pass from a trained loop costs 0.0002 nats. The optimizer moves
+the control by 0.045, fifteen times the loop effect, and the best loop is
+behind the best control. A gate
 computed from the input grows four times as large and buys nothing over the
 constant one. The pretraining itself cost a fifth of HumanEval and the whole
 chat format, the same in every arm (section 16).
 
-**A loop at the front can beat the dense model at equal tokens.** Every earlier
-run repeated a middle band of layers. With a 4-layer block at the front (2:6)
-the loop is 0.007 nats better than the dense model when both see the same
-tokens, in all three seeds, and 0.008 worse at equal FLOPs. Holding the width
-fixed, the front beats the middle by 0.003 and the back by 0.007 at equal FLOPs.
-A second front window (5:9), which costs nearly the same as 2:6 to duplicate
-before training, ends up 0.018 worse than it and loses to the dense model: where
-a loop helps is only roughly predicted by how it starts (section 13).
+**A loop at the front is the best loop, and still behind the dense model.**
+Every earlier run repeated a middle band of layers. With a 4-layer block at the
+front (2:6) the loop looked 0.007 nats better than the dense model when both
+see the same tokens, in all three seeds. That compared the loop, on a cosine
+12% shorter, with the dense model at a different point of its own. Trained on
+the loop's schedule, the dense model beats every window: the front one by
+0.002 +- 0.001 at the last step, the others by 0.005-0.020. Among the loops,
+place matters: holding the width fixed, the front beats the middle by 0.003
+and the back by 0.007. A second front window (5:9), which costs nearly the
+same as 2:6 to duplicate before training, ends up 0.018 worse than it: where a
+loop hurts least is only roughly predicted by how it starts (section 13).
 
 **Is the loop used at all?** Yes, but differently in the two settings. On the
 synthetic task each pass of the shared block performs exactly one step of the
@@ -79,15 +89,17 @@ generation cap had invalidated a whole section. Everything below was re-run.
 | HumanEval harness unvalidated | canonical solutions through the same sandbox | 164/164; the MBPP half of `eval_code.py` appended no tests and is replaced by `code_bench.py` |
 | inference cost never measured | decode benchmark | linear in passes: 32 vs 24 passes is 0.77x |
 | which layers get repeated was never varied | four 4-layer windows (2:6, 5:9, 9:13, 17:21), 3 seeds each, equal width; run twice, the second time with the training pool cleaned and 512 blocks scored | front beats middle by 0.003 and back by 0.007 at equal FLOPs; the earlier 0.027 was mostly window width |
+| a loop arm ahead of the dense arm at equal tokens (section 13, second version) | the dense arm trained on the loop's own 3086-step schedule, 3 seeds (`results/retrofit11`) | behind in every window: front +0.0019 +- 0.0012 at the last step, the others +0.005 to +0.020 |
 | thinking regime never tested properly | self-distillation on own traces, four windows, 2 seeds, 500 held-out traces scored one by one, all 1319 test problems at three caps | no window differs from dense: 0.870-0.883 against 0.881; every loop 0.013-0.025 nats behind on held-out traces |
 | code experiments void | the model's own passing solutions to 427 MBPP problems; harness checked against the reference solutions | fine-tuning costs 0.125 on HumanEval; the loops are a further 0.01-0.06 below dense |
 | is the loop doing anything at all? | pass-by-pass probes | synthetic: one hop per pass; LM: second pass worth 0.016 nats, 40% of the first pass's update |
 | does the scored text overlap the training file? | replay each run's sampler; rerun the five arms with the training pool cleaned | 30% of the validation stories are in the training file, but a run had drawn only 1.8-2.3% of the scored tokens; rerun with the pool cleaned, every contrast on the same blocks is within 0.005 of the earlier one |
 | every absolute score describes the easiest 65k tokens of the validation file | score 512 blocks instead of 128, cleaned pool, 3 seeds | dense final loss 0.88 on the first 128 blocks and 1.29 on the next 384; the contrasts are within 0.002 of those on the first 128 at equal tokens |
 
-Two things did not survive and are retracted below: the GSM8K section and the
-sharing-cost decomposition. One thing did not change: at equal FLOPs the loop
-loses on next-token prediction, by about the same margin as before.
+Three things did not survive and are retracted below: the GSM8K section, the
+sharing-cost decomposition and the front loop's lead over the dense model. One
+thing did not change: at equal FLOPs the loop loses on next-token prediction,
+by about the same margin as before.
 
 ## 1. Looping buys depth; what it saves is parameters
 
@@ -228,7 +240,11 @@ over seeds.
 | unshared x2 - shared x2 | -0.0017 +- 0.0025 | -0.0025 +- 0.0027 |
 
 Three readings. At equal tokens the loop x2 arm ties the dense arm, so the
-extra pass adds nothing that more data would not. At equal FLOPs it loses by
+extra pass adds nothing that more data would not. Both arms were read at step
+2000 on cosines of different length, 3086 steps against 3600, the defect that
+section 13 closes for the 4-layer windows; there the tie became a deficit of
+0.002-0.020 once the dense arm was trained on the loop's schedule, and this
+8-layer block was not rerun that way. At equal FLOPs it loses by
 0.036, which is the price of having seen 25% fewer tokens. And looping harder
 is worse, not better: four passes over a six-layer block is 0.19 nats behind
 even before the FLOPs accounting.
@@ -411,7 +427,7 @@ A larger budget helps and is not enough: code-only mode gives 0.634 and 0.595
 in a third of the tokens. The code experiments were therefore run in code-only
 mode.
 
-## 13. A loop at the front can beat the dense model at equal tokens; where to put it is only roughly predicted by the untrained cost
+## 13. A loop at the front is the best loop, and behind the dense model at equal tokens once the schedules match; where to put it is only roughly predicted by the untrained cost
 
 Every retrofit run above repeated a middle band of layers, chosen by proportion.
 **The first version of this section compared a 4-layer loop at the front (2:6)
@@ -420,7 +436,14 @@ position. That was confounded: the wider loop pays twice the extra compute, so
 at equal FLOPs it sees 25% fewer tokens.** The table below holds the width
 fixed. Four different 4-layer windows, each run twice, each with three seeds on
 SmolLM2-1.7B / TinyStories, at equal FLOPs to the dense arm (3086 steps of 28
-passes against 3600 of 24) and therefore at equal tokens at step 2000.
+passes against 3600 of 24), and at equal tokens at step 2000. **The second
+version read that step as a win for three of the four windows. It was not: the
+loop arms were on a cosine 12% shorter than the dense arm's, so at step 2000
+they ran at 0.36 of their peak rate and the dense arm at 0.49. The dense arm
+was then trained on the loop's own schedule, 3086 steps and nothing else
+changed, on three seeds (`scripts/run50.sh`, `results/retrofit11`). Against
+that arm every window is behind, and the two columns headed "on the loop's
+schedule" are the ones to read for equal tokens.**
 
 Two things about the scoring were wrong the first time and are put right in the
 numbers below (`results/retrofit10`). The runs had scored only the first 128
@@ -432,24 +455,30 @@ neighbours: 1.5% of the pool, and the sampler's index sequence is unchanged.
 Paired bootstrap over validation blocks, mean +- sd over seeds, loss of the
 first named minus the second, so positive means the loop is worse.
 
-| loop x2 on | to duplicate, untrained | loop - dense, equal tokens | loop - dense, equal FLOPs |
-|---|---|---|---|
-| 2:6 | +0.071 | **-0.0072 +- 0.0004** | +0.0079 +- 0.0006 |
-| 5:9 | +0.082 | +0.0064 +- 0.0042 | +0.0255 +- 0.0028 |
-| 9:13 | +0.071 | -0.0048 +- 0.0002 | +0.0108 +- 0.0006 |
-| 17:21 | +0.251 | -0.0011 +- 0.0009 | +0.0152 +- 0.0011 |
+| loop x2 on | to duplicate, untrained | loop - dense at step 2000, dense on its 3600-step cosine | loop - dense on the loop's schedule, step 2000 | same, last step | loop - dense, equal FLOPs |
+|---|---|---|---|---|---|
+| 2:6 | +0.071 | -0.0072 +- 0.0004 | +0.0038 +- 0.0024 | **+0.0019 +- 0.0012** | +0.0079 +- 0.0006 |
+| 5:9 | +0.082 | +0.0064 +- 0.0042 | +0.0174 +- 0.0021 | +0.0195 +- 0.0030 | +0.0255 +- 0.0028 |
+| 9:13 | +0.071 | -0.0048 +- 0.0002 | +0.0062 +- 0.0021 | +0.0047 +- 0.0012 | +0.0108 +- 0.0006 |
+| 17:21 | +0.251 | -0.0011 +- 0.0009 | +0.0099 +- 0.0030 | +0.0091 +- 0.0013 | +0.0152 +- 0.0011 |
+
+Final losses: dense on the loop's schedule 1.1975, 1.1939, 1.1957 on the three
+seeds; 2:6 1.1982, 1.1969, 1.1978; 9:13 1.2009, 1.1996, 1.2008; 17:21 1.2052,
+1.2035, 1.2058; 5:9 1.2144, 1.2127, 1.2185. At the last step every window is
+behind in every seed.
 
 The earlier run, on the first 128 blocks and the pool as it was, gave -0.0093,
-+0.0120, -0.0052, -0.0020 at equal tokens and +0.0092, +0.0285, +0.0132,
-+0.0162 at equal FLOPs. Rerun on those same 128 blocks with the cleaned pool
-it gives -0.0075, +0.0079, -0.0038, -0.0019 and +0.0097, +0.0293, +0.0141,
-+0.0170. So neither the contamination nor the small change to the pool moved a
-contrast by more than 0.005, and the ordering is the same on the easy first 128
-blocks as on the 384 that follow: at equal tokens every contrast is within
-0.002 between the two. At equal FLOPs the loop's deficit is 0.002-0.005 smaller
-on the later blocks than on the first ones, for all four windows.
++0.0120, -0.0052, -0.0020 at step 2000 and +0.0092, +0.0285, +0.0132,
++0.0162 at equal FLOPs, against the 3600-step dense arm. Rerun on those same
+128 blocks with the cleaned pool it gives -0.0075, +0.0079, -0.0038, -0.0019
+and +0.0097, +0.0293, +0.0141, +0.0170. So neither the contamination nor the
+small change to the pool moved a contrast by more than 0.005, and the ordering
+is the same on the easy first 128 blocks as on the 384 that follow: at step
+2000 every contrast is within 0.002 between the two. At equal FLOPs the loop's
+deficit is 0.002-0.005 smaller on the later blocks than on the first ones, for
+all four windows.
 
-Three things follow.
+Four things follow.
 
 **Position is worth 0.003-0.007, not 0.027.** At equal width the front window
 is 0.0028 +- 0.0002 ahead of the middle one at equal FLOPs and 0.0072 +- 0.0008
@@ -464,39 +493,59 @@ scored blocks, duplicating 2:6 and 9:13 before training costs +0.071 each, 5:9
 +0.082, and 17:21 +0.251 (baseline 1.696). That order is not the trained one.
 17:21 costs three times what the others do and trains about 0.010 better than
 5:9. 2:6 and 9:13 cost the same and finish 0.0028 +- 0.0002 apart. 5:9 costs
-0.011 more than 2:6 and finishes 0.0176 +- 0.0027 behind it at equal FLOPs and
-0.0136 +- 0.0043 behind at equal tokens, the one window that loses to the dense
-model. The scan does put 5:9 above 2:6, in the direction training goes, but a
+0.011 more than 2:6 and finishes 0.0176 +- 0.0027 behind it (0.0136 +- 0.0043
+at step 2000), the window furthest from the dense model. The loops share a
+schedule, so every step is an equal-tokens and equal-FLOPs comparison between
+them. The scan does put 5:9 above 2:6, in the direction training goes, but a
 0.011 gap before training and a 0.180 one both come out as less than 0.02
 after it. Telling 2:6 from 9:13 took three seeds of training each.
 
-**At equal tokens three of the four windows beat or match the dense model; at
-equal FLOPs all four lose.** By 0.001 to 0.007 at equal tokens, and by 0.008 to
-0.026 at equal FLOPs. So finding 7 holds as a statement about compute (the extra pass
-does not pay for itself) but not as a statement about data: given the same
-tokens the extra pass can add something. The size of that something, 0.007 nats
-at best, is the honest measure of what a single extra pass of four layers is
-worth here.
+**Equal tokens did not mean the same schedule, and with the schedule matched
+the loop loses at equal tokens too.** The two columns headed "on the loop's
+schedule" compare arms that have read the same number of tokens and are at the
+same point of the same cosine. There every window is behind the dense model:
+by 0.004-0.017 at step 2000 and by 0.002-0.020 at the last step, nearest at the
+front (2:6: +0.0019 +- 0.0012, 1.1976 against 1.1957) and furthest at 5:9. The
+column against the 3600-step dense arm, which gave the front loop a lead of
+0.007, compared the loop arms at 0.36 of their peak rate with the dense arm at
+0.49, at a peak (1e-4) where the loss is still far above its annealed value;
+being further down the schedule was worth more than the extra pass. The same
+thing made the zero-gated loop of
+section 16 look good under AdamW. So finding 7 holds about data as well as
+compute: given the same tokens on the same schedule, the extra pass costs
+0.002-0.020 nats here, and 0.008-0.026 at equal FLOPs.
+
+The dense arm itself is moved by the schedule: at step 2000 the 3086-step arm
+is 0.0110 +- 0.0023 better than the 3600-step one (-0.0131, -0.0112, -0.0086),
+and at the end 0.0060 +- 0.0018 worse (+0.0079, +0.0044, +0.0059). That is the
+whole of what separated the loop arms from the dense arm before.
 
 ![matched windows](figures/fig9_matched_windows.png)
 
-**Where the arms separate.** At step 250 the loops sit 0.003-0.008 behind the
-dense model (the 2:6 mean of -0.008 is one seed at -0.030; the other two are
-+0.004 and +0.001), and further behind by step 500-750. From step 1250 the 2:6
-arm is ahead at every evaluation in all three seeds, by 0.005-0.008 between
-steps 1500 and 2500. 9:13 and 17:21 cross zero between steps 1250 and 1750 and
-are 0.001-0.005 ahead until the dense arm draws level again after step 2500.
-5:9 is behind at every evaluation in all three seeds: furthest at step 750
-(+0.016), nearest at step 2000 (+0.006). So the difference between 2:6 and 5:9
-is not in where they start, which is why the untrained scan cannot see it, but
-in what happens over the first few hundred steps. Why the block at 5:9 does not
-catch up is not established here.
+The figure compares the loop arms with the dense arm on its 3600-step cosine
+and predates the schedule-matched arm; read it for the order among the loops.
 
-Step 2000 is the right place to read equal tokens and the right end of this
-figure should not be read that way. The dense arm's cosine runs to 3600 steps
-and the loop arms' to 3086, so past about step 2250 the loop arms are already
-annealing while the dense arm is not, and every curve turns up. By 3000 the 2:6
-lead has closed to 0.0014.
+**Where the arms separate.** Against the dense arm on its 3600-step cosine the
+loops sit 0.003-0.008 behind it at step 250 (the 2:6 mean of -0.008 is one seed
+at -0.030; the other two are +0.004 and +0.001), and further behind by step
+500-750. From step 1250 the 2:6 arm is ahead at every evaluation in all three
+seeds, by 0.005-0.008 between steps 1500 and 2500. 9:13 and 17:21 cross zero
+between steps 1250 and 1750 and are 0.001-0.005 ahead until the dense arm draws
+level again after step 2500. 5:9 is behind at every evaluation in all three
+seeds: furthest at step 750 (+0.016), nearest at step 2000 (+0.006).
+
+Against the dense arm on their own schedule none of them crosses: of the 96
+evaluations from step 1500 to the last step (four windows, three seeds, eight
+evaluations each) the loop is behind in 95, and the one exception is 2:6 on
+seed 0 at step 2500, by 0.0003. The three-seed mean deficit of 2:6 runs between
++0.001 (step 750) and +0.009 (step 1500) and ends at +0.0019; 5:9 sits between
++0.015 and +0.024 at every step; 9:13 and 17:21 are furthest at step 250
+(+0.016 and +0.022) and end at +0.005 and +0.009. What survives from the first
+figure is the order among the loops: 2:6 is nearest the dense model at every
+step and 5:9 furthest. So the difference between 2:6 and 5:9 is not in where
+they start, which is why the untrained scan cannot see it, but in what happens
+over the first few hundred steps. Why the block at 5:9 does not catch up is
+not established here.
 
 **What each pass contributes in the fine-tuned LM** (`probe_lm.py`; SmolLM2-1.7B
 with layers 2:5 trained for two passes, 1000 steps, weights kept):
@@ -511,9 +560,10 @@ pass's (relative norm 0.175 against 0.455) and under half that of an ordinary
 later layer (mean 0.388 over the 18 layers after the block); a third pass moves
 it less again (0.120). In the LM, then, the repeated block is a damped
 refinement that the rest of the network is calibrated to apply exactly twice.
-It is not the open-ended iteration the synthetic task shows, and its whole
-contribution is of the same order as the 0.009-0.016 nats the loop moves the
-loss by in the table above.
+It is not the open-ended iteration the synthetic task shows, and the model
+does rely on it: take it from the trained loop and the loss goes from 0.9669
+to 0.9828. The loop arms carry it and still end 0.002-0.020 behind a dense
+model trained on their schedule.
 
 On Qwen3-1.7B the same windows were trained on its own GSM8K traces, and the
 ordering came out the other way round (section 14): before training the front
@@ -700,10 +750,11 @@ the model by 0.07 nats before any training.
 
 **The untrained cost is a rough guide, not a forecast.** On the 512 blocks
 section 13 scores, the one window that starts expensively, 17:21 at +0.251,
-ends 0.0072 +- 0.0008 behind 2:6 at equal FLOPs and ties the dense model at
-equal tokens (-0.0011 +- 0.0009). Meanwhile 2:6, 5:9 and 9:13 cost +0.071,
-+0.082 and +0.071 to duplicate, and after training they finish 0.018 apart at
-equal FLOPs, with 5:9 0.006 worse than the dense model at equal tokens. So the
+ends 0.0072 +- 0.0008 behind 2:6 at equal FLOPs and +0.0091 +- 0.0013 behind
+the dense model on the loop's schedule at the last step. Meanwhile 2:6, 5:9 and
+9:13 cost +0.071, +0.082 and +0.071 to duplicate, and after training they
+finish 0.018 apart at equal FLOPs, with 5:9 the furthest of the four from the
+dense model (+0.0195 +- 0.0030). So the
 scan is only a rough guide: 17:21 is three times dearer than the rest and
 trains about as well as 9:13; 2:6 and 9:13 are equally cheap and finish 0.003
 apart; 5:9 is 0.011 dearer than 2:6 and finishes 0.018 behind it. Telling 2:6
@@ -806,25 +857,40 @@ does not keep up with it. What the loop adds is worth less than what a better
 optimizer adds to the dense model, and under that optimizer it is worth
 nothing at equal steps.
 
-**The rate decides.** Both arms at half and at double the rate under AdamW,
-seed 1, the configuration of run41 (`scripts/run44.sh`):
+**The rate decides.** Both arms at four rates under AdamW (seed 1;
+`scripts/run44.sh`, `scripts/run47.sh`) and at three under Adafactor (seed 0
+at 5e-6 and 2e-5, `scripts/run45.sh`; seed 1 at 1e-5), the configuration of
+run41:
 
-| AdamW, seed 1 | control | loop | equal steps | equal FLOPs | gate |
-|---|---|---|---|---|---|
-| lr 5e-6 | 2.3116 | 2.3119 | -0.0003 [-0.0011, +0.0005] | +0.0003 [-0.0006, +0.0012] | 0.008-0.010 |
-| lr 1e-5 | 2.3312 | 2.3276 | -0.0049 [-0.0059, -0.0038] | -0.0036 [-0.0047, -0.0025] | 0.013-0.017 |
-| lr 2e-5 | 2.3907 | 2.3804 | -0.0131 [-0.0146, -0.0117] | -0.0103 [-0.0120, -0.0086] | 0.023-0.030 |
+| | rate | control | loop | equal steps | equal FLOPs | gate |
+|---|---|---|---|---|---|---|
+| AdamW | 2.5e-6 | 2.3122 | 2.3144 | +0.0008 [+0.0001, +0.0015] | +0.0022 [+0.0014, +0.0031] | 0.005-0.006 |
+| AdamW | 5e-6 | 2.3116 | 2.3119 | -0.0003 [-0.0011, +0.0005] | +0.0003 [-0.0006, +0.0012] | 0.008-0.010 |
+| AdamW | 1e-5 | 2.3312 | 2.3276 | -0.0049 [-0.0059, -0.0038] | -0.0036 [-0.0047, -0.0025] | 0.013-0.017 |
+| AdamW | 2e-5 | 2.3907 | 2.3804 | -0.0131 [-0.0146, -0.0117] | -0.0103 [-0.0120, -0.0086] | 0.023-0.030 |
+| Adafactor | 5e-6 | 2.2901 | 2.2937 | +0.0017 [+0.0009, +0.0025] | +0.0036 [+0.0027, +0.0045] | 0.007-0.010 |
+| Adafactor | 1e-5 | 2.2860 | 2.2886 | -0.0006 [-0.0016, +0.0003] | +0.0027 [+0.0016, +0.0037] | 0.012-0.016 |
+| Adafactor | 2e-5 | 2.2966 | 2.2993 | -0.0019 [-0.0030, -0.0007] | +0.0027 [+0.0015, +0.0040] | 0.020-0.028 |
 
-The rate moves the control by 0.079 nats and the loop by 0.069: twenty-two
-times the loop's lead at 1e-5. And the loop's lead is a function of the
-rate: nothing at 5e-6, the best of the three for the control; 0.0036 at 1e-5;
-0.0103 at 2e-5, where the rate is too high for either arm. The worse the dense
-model is trained, the more the loop appears to add. A loop arm takes 12% fewer
-steps on a schedule of its own length, which above the best rate is worth
-about what 12% less rate is: on the control's own response that is 0.005 at
-1e-5 and 0.014 at 2e-5, against 0.0036 and 0.0103 observed. 5e-6 is the lowest
-rate tried so far, so the end is not bracketed: `scripts/run47.sh` runs both
-arms at 2.5e-6, and `scripts/run45.sh` the Adafactor arms at 5e-6 and 2e-5.
+Under AdamW the rate moves the control by 0.079 nats and the loop by 0.069:
+twenty-two times the loop's lead at 1e-5. And the loop's contrast follows
+where the rate sits for the control. Under AdamW the control is best at 5e-6
+(2.3116), and there the two are level, -0.0003 at equal steps and +0.0003 at
+equal FLOPs. Above the best rate the loop leads, by 0.0049 at 1e-5 and 0.0131
+at 2e-5, where the rate is too high for either arm. Below it the loop is
+behind, by 0.0008 at 2.5e-6 at equal steps and 0.0022 at equal FLOPs. Under
+Adafactor the control is best at 1e-5 (2.2860), and there the two are level at
+equal steps and the loop is 0.0027 behind at equal FLOPs; at 5e-6 and 2e-5,
+either side of it, the loop is behind at both, by 0.002-0.004. The worse the
+dense model is trained relative to its best rate, the more the loop appears to
+add. A loop arm takes 12% fewer steps on a schedule of its own length, which
+above the best rate is worth about what 12% less rate is: on the control's own
+response that is 0.005 at 1e-5 and 0.014 at 2e-5, against 0.0036 and 0.0103
+observed. The gate grows with the rate, fourfold from 2.5e-6 to 2e-5, and
+explains none of it: the loop is 0.002 behind with the smallest gates under
+AdamW and with the largest under Adafactor. So at the dense model's best rate
+the loop is level or behind under both optimizers, and the end is bracketed on
+both sides.
 
 **The pass itself is worth 0.0002 nats.** The gates fold into the output
 projections of the exported checkpoint, so the file holds a plain 32-layer
@@ -910,13 +976,17 @@ shorter, and a looped checkpoint does not work at depths other than the one it
 was trained at. On code the loop arms are below the dense arm in every
 placement. The middle layers are redundant and
 specialised by depth: a layer can trade places with its neighbour for free but
-not with one eight layers away. A 4-layer block run twice is within 0.01 of the
-dense model at equal tokens in three of four placements and loses at equal FLOPs
-in all four. In continued pretraining on broad data a zero-initialised gate on
+not with one eight layers away. A 4-layer block run twice loses to the dense
+model at equal FLOPs in all four placements, and at equal tokens once the
+dense model is trained on the loop's schedule: by 0.002 at the front and
+0.005-0.020 elsewhere. In continued pretraining on broad data a zero-initialised gate on
 the second pass opens to a stable 0.012-0.017 in every run, five seeds and two
 optimizers; the loop's contrast with the control is -0.0033 +- 0.0005 under
 AdamW on three seeds and +0.0030 +- 0.0005 under Adafactor on two; and a gate
-computed from the input does no better than a constant one. Continued
+computed from the input does no better than a constant one. The loop's
+contrast there follows the learning rate: level with the dense model at its
+best rate and behind below it, ahead only where the rate is too high, and a
+dense model trained on the loop's schedule matches it. Continued
 pretraining on 80% web text costs a fifth of HumanEval and the chat format,
 the same in the loop arms as in the control.
 
@@ -929,9 +999,10 @@ two front windows that cost about the same to duplicate end 0.018 apart is not
 explained. Nor
 has any gate learned to allocate depth by difficulty: findings 3-6 are
 single-seed synthetic results and were not re-run. Which way the loop compares
-in continued pretraining: -0.0033 under AdamW and +0.0030 under Adafactor, an
-effect that reverses with the optimizer, and no rate has been tuned for any
-arm. All of it is at 135M-1.7B;
+in continued pretraining is settled for the wrong kind of model: both arms
+grow out of a dense checkpoint, and across a tenfold range of rates the loop's
+contrast with the control (-0.013 to +0.002) is what a 12% shorter schedule
+does to the dense model. All of it is at 135M-1.7B;
 GLM-5.4 reports its gain from a 30B ablation with a middle-block loop, and
 nothing here contradicts that.
 
@@ -959,7 +1030,8 @@ were wrong for the same reason — runs stopped before the phase change:
 | width cannot replace depth | unlooped 16- and 24-layer stacks solve 4 hops as well as the loop; the loop saves parameters |
 | weight sharing costs 0.018 | three seeds: -0.0025 +- 0.0027, sign not consistent |
 | validation loss tables mixing best and final checkpoints | with cosine, final is best in all 6 runs |
-| which layers are repeated is not the main factor | at matched width front against middle is 0.003, not 0.027; the front loop beats dense by 0.007 at equal tokens |
+| which layers are repeated is not the main factor | at matched width front against middle is 0.003, not 0.027 |
+| a loop at the front beats the dense model by 0.007 at equal tokens (section 13, second version) | the loop arms were on a 3086-step cosine and the dense arm on a 3600-step one, read at step 2000, where the two stood at different fractions of their peak rate. With the dense arm trained on the loop's schedule every window is behind at equal tokens: the front one by +0.0019 +- 0.0012 at the last step, the others by +0.005 to +0.020 |
 | the untrained duplication cost is a good prior for where to put a loop | 2:6, 5:9 and 9:13 cost +0.07 to +0.08 to duplicate and finish 0.018 apart at equal FLOPs; 17:21 costs 3.5 times as much and trains within 0.007 of 2:6 |
 | after the answer is settled the extra passes become near-identity | they still move the state 10-16% per pass; what is true is that on this task each pass is one step of the chase |
 | a zero-gated loop is 0.003 nats ahead at equal FLOPs in continued pretraining (run37, reported from one seed) | under Adafactor it is +0.0030 behind on both seeds, and Adafactor's control is 0.045 better than AdamW's. The seeds agreed to 0.0005; what the one-seed interval could not see was the optimizer |
@@ -995,6 +1067,7 @@ six-step smoke test before the long run.
 | step-0 losses differ by 0.0004 between the compiled and the eager path | the order of bfloat16 arithmetic. Compare arms compiled the same way, never an arm against a log from the other path. |
 | three checkpoints with commonsense scores and no code scores | the audit was requeued onto a card whose training run had not finished, and vLLM could not start there; the run marked them done all the same. Mark a checkpoint done when its score file exists. |
 | an effect of 0.003 whose interval excludes zero, and reverses | the paired bootstrap over 256 validation blocks measures which blocks were scored, not the seed or the optimizer. Here the seeds agreed to 0.0005 and the optimizer flipped the sign, and moved the control fifteen times further than the effect. Give every arm its own best settings before reading a loop effect. |
+| a loop arm 0.007 ahead of the dense arm at equal tokens, in all three seeds | every arm had a cosine of its own length, 3086 steps for the loop and 3600 for the dense model, so at the equal-token step the loop arm was further down its schedule, 0.36 of peak against 0.49, and at lr 1e-4 that was worth more than the pass. The seeds agreed because they shared the schedule. Train the control on the other arm's schedule, or compare at the same fraction of it, before reading equal tokens. |
 
 ## What to try next
 

@@ -16,3 +16,18 @@
   step  6000 train 2.3886 n=1 2.3400 70.39min
   step  6500 train 2.3576 n=1 2.3379 76.28min
   step  7000 train 2.4171 n=1 2.3369 82.15min
+  step  7500 train 2.4155 n=1 2.3349 88.01min
+  step  8000 train 2.3826 n=1 2.3337 93.88min
+  step  8500 train 2.3758 n=1 2.3329 99.72min
+  step  9000 train 2.4088 n=1 2.3322 105.59min
+  step  9500 train 2.3678 n=1 2.3312 111.47min
+  step 10000 train 2.3731 n=1 2.3293 117.33min
+  step 10500 train 2.3854 n=1 2.3283 123.2min
+  step 11000 train 2.3656 n=1 2.3282 129.07min
+  step 11500 train 2.3722 n=1 2.3277 134.94min
+  step 12000 train 2.3676 n=1 2.3269 140.78min
+  step 12207 train 0.9835 n=1 2.3269 143.25min
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:01<00:00,  1.51s/it]Writing model shards: 100%|██████████| 1/1 [00:01<00:00,  1.51s/it]
+  exported /data/wangyue/runs/mech_l40/ckpt/c12_ctrl_s2_s12207
+[c12_ctrl_s2] dynamo graphs {'calls_captured': 4198, 'unique_graphs': 2} frames {'total': 3, 'ok': 3}
+[c12_ctrl_s2] done

@@ -15,3 +15,19 @@
   step  5500 train 2.3845 n=2 2.3424 gates 0.0000-0.0000 68.58min
   step  6000 train 2.3948 n=2 2.3402 gates 0.0000-0.0000 74.83min
   step  6500 train 2.3881 n=2 2.3390 gates 0.0000-0.0000 81.08min
+  step  7000 train 2.4101 n=2 2.3385 gates 0.0000-0.0000 87.31min
+  step  7500 train 2.3820 n=2 2.3370 gates 0.0000-0.0000 93.56min
+  step  8000 train 2.3759 n=2 2.3352 gates 0.0000-0.0000 99.77min
+  step  8500 train 2.3874 n=2 2.3341 gates 0.0000-0.0000 106.0min
+  step  9000 train 2.3860 n=2 2.3326 gates 0.0000-0.0000 112.24min
+  step  9500 train 2.3811 n=2 2.3323 gates 0.0000-0.0000 118.47min
+  step 10000 train 2.3734 n=2 2.3316 gates 0.0000-0.0000 124.7min
+  step 10500 train 2.3982 n=2 2.3305 gates 0.0000-0.0000 130.94min
+  step 11000 train 2.3451 n=2 2.3283 gates 0.0000-0.0000 137.19min
+  step 11500 train 2.3940 n=2 2.3283 gates 0.0000-0.0000 143.37min
+  step 12000 train 2.3635 n=2 2.3275 gates 0.0000-0.0000 149.57min
+  step 12207 train 0.9781 n=2 2.3274 gates 0.0000-0.0000 152.19min
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:01<00:00,  1.62s/it]Writing model shards: 100%|██████████| 1/1 [00:01<00:00,  1.62s/it]
+  exported /data/wangyue/runs/mech_l40/ckpt/fz_17_21_s1_s12207
+[fz_17_21_s1] dynamo graphs {'calls_captured': 4806, 'unique_graphs': 2} frames {'total': 3, 'ok': 3}
+[fz_17_21_s1] done

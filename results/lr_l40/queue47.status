@@ -1,0 +1,6 @@
+START 08:04:21
+DONE k_ctrl_a25 10:45:14
+PT k_ctrl_a25 {"model": "k_ctrl_a25_s13950", "n": 1319, "acc": 0.1213, "mean_tokens": 49.3, "capped": 1}
+DONE k_17_21_a25 11:36:36
+PT k_17_21_a25 {"model": "k_17_21_a25_s12207", "n": 1319, "acc": 0.1137, "mean_tokens": 48.3, "capped": 3}
+ALL DONE 11:38:00

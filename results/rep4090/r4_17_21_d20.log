@@ -1,0 +1,33 @@
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:   0%|          | 1/311 [00:00<01:58,  2.61it/s]Loading weights:  33%|███▎      | 103/311 [00:00<00:01, 127.74it/s]Loading weights:  37%|███▋      | 115/311 [00:02<00:04, 45.74it/s] Loading weights:  42%|████▏     | 130/311 [00:02<00:03, 51.28it/s]Loading weights:  46%|████▌     | 142/311 [00:02<00:03, 54.90it/s]Loading weights:  48%|████▊     | 150/311 [00:02<00:02, 55.21it/s]Loading weights:  51%|█████     | 158/311 [00:03<00:05, 27.01it/s]Loading weights:  54%|█████▍    | 169/311 [00:04<00:06, 21.05it/s]Loading weights:  56%|█████▌    | 173/311 [00:04<00:06, 21.54it/s]Loading weights:  58%|█████▊    | 180/311 [00:05<00:06, 20.46it/s]Loading weights:  62%|██████▏   | 193/311 [00:06<00:07, 15.34it/s]Loading weights:  65%|██████▍   | 202/311 [00:06<00:05, 19.45it/s]Loading weights:  68%|██████▊   | 213/311 [00:06<00:04, 19.77it/s]Loading weights:  72%|███████▏  | 224/311 [00:07<00:03, 26.19it/s]Loading weights:  74%|███████▎  | 229/311 [00:07<00:03, 24.42it/s]Loading weights:  78%|███████▊  | 244/311 [00:07<00:01, 35.36it/s]Loading weights:  80%|████████  | 250/311 [00:07<00:02, 30.30it/s]Loading weights:  83%|████████▎ | 257/311 [00:07<00:01, 31.18it/s]Loading weights:  84%|████████▍ | 262/311 [00:08<00:02, 24.29it/s]Loading weights:  86%|████████▌ | 268/311 [00:08<00:01, 21.74it/s]Loading weights:  90%|████████▉ | 279/311 [00:09<00:01, 26.46it/s]Loading weights:  92%|█████████▏| 285/311 [00:09<00:00, 30.36it/s]Loading weights:  93%|█████████▎| 290/311 [00:09<00:00, 30.67it/s]Loading weights:  95%|█████████▍| 294/311 [00:09<00:00, 27.04it/s]Loading weights:  97%|█████████▋| 301/311 [00:09<00:00, 33.75it/s]Loading weights: 100%|██████████| 311/311 [00:09<00:00, 32.33it/s]
+[load_blocks] /data/wangyue/runs/cache/cache_mix_train_512.pt holds the whole corpus, 157676 blocks; 160000 were asked for
+[r4_17_21_d20] layers=28 middle=17:21 loops=2 passes=32 (+14%) gates=off
+  step     0 val n=2 2.7052
+[transformers] `use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
+  step   500 train 2.4599 n=2 2.3807 gates 0.0066-0.0071 7.06min
+  step  1000 train 2.3934 n=2 2.3788 gates 0.0106-0.0117 14.1min
+  step  1500 train 2.4341 n=2 2.3763 gates 0.0134-0.0149 21.16min
+  step  2000 train 2.4510 n=2 2.3728 gates 0.0153-0.0173 28.22min
+  step  2500 train 2.4449 n=2 2.3705 gates 0.0166-0.0195 35.27min
+  step  3000 train 2.4158 n=2 2.3669 gates 0.0179-0.0210 42.32min
+  step  3500 train 2.4086 n=2 2.3590 gates 0.0185-0.0224 49.38min
+  step  4000 train 2.4177 n=2 2.3570 gates 0.0193-0.0236 56.43min
+  step  4500 train 2.3946 n=2 2.3544 gates 0.0196-0.0244 63.49min
+  step  5000 train 2.3794 n=2 2.3509 gates 0.0203-0.0252 70.54min
+  step  5500 train 2.3838 n=2 2.3455 gates 0.0204-0.0260 77.59min
+  step  6000 train 2.3902 n=2 2.3390 gates 0.0206-0.0262 84.65min
+  step  6500 train 2.3797 n=2 2.3344 gates 0.0207-0.0267 91.7min
+  step  7000 train 2.3982 n=2 2.3307 gates 0.0207-0.0272 98.75min
+  step  7500 train 2.3662 n=2 2.3250 gates 0.0207-0.0275 105.81min
+  step  8000 train 2.3568 n=2 2.3208 gates 0.0206-0.0278 112.87min
+  step  8500 train 2.3649 n=2 2.3165 gates 0.0207-0.0281 119.92min
+  step  9000 train 2.3615 n=2 2.3130 gates 0.0205-0.0282 126.97min
+  step  9500 train 2.3541 n=2 2.3106 gates 0.0203-0.0283 134.03min
+  step 10000 train 2.3439 n=2 2.3080 gates 0.0203-0.0282 141.09min
+  step 10500 train 2.3663 n=2 2.3048 gates 0.0202-0.0282 148.14min
+  step 11000 train 2.3135 n=2 2.3023 gates 0.0202-0.0283 155.19min
+  step 11500 train 2.3595 n=2 2.3010 gates 0.0201-0.0283 162.25min
+  step 12000 train 2.3285 n=2 2.2993 gates 0.0200-0.0284 169.31min
+  step 12207 train 0.9629 n=2 2.2993 gates 0.0200-0.0284 172.28min
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:05<00:00,  5.09s/it]Writing model shards: 100%|██████████| 1/1 [00:05<00:00,  5.09s/it]
+  exported /data/wangyue/runs/rep4090/ckpt/r4_17_21_d20_s12207
+[r4_17_21_d20] done

@@ -4,3 +4,5 @@ EVAL FAILED r4_17_21_s0
 DONE r4_ctrl_s0 03:34:12
 EVAL FAILED r4_ctrl_s0
 ALL DONE 03:34:12
+PT r4_ctrl_s0 {"model": "r4_ctrl_s0_s13950", "n": 1319, "acc": 0.144, "mean_tokens": 53.0, "capped": 2}
+PT r4_17_21_s0 {"model": "r4_17_21_s0_s12207", "n": 1319, "acc": 0.1486, "mean_tokens": 53.9, "capped": 3}

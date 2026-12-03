@@ -1,0 +1,18 @@
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights:  10%|▉         | 21/218 [00:00<00:00, 206.39it/s]Loading weights:  30%|███       | 66/218 [00:00<00:00, 339.62it/s]Loading weights:  51%|█████     | 111/218 [00:00<00:00, 376.33it/s]Loading weights:  72%|███████▏  | 156/218 [00:00<00:00, 399.57it/s]Loading weights:  92%|█████████▏| 201/218 [00:00<00:00, 413.47it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 399.72it/s]
+[cd12_s1] layers=24 middle=11:21 loops=2 passes=24 (+0%) gates=off
+  step     0 val n=1 1.6967
+[transformers] `use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
+  step   250 train 1.3666 n=1 1.3656 3.99min
+  step   500 train 1.2978 n=1 1.3327 7.83min
+  step   750 train 1.2659 n=1 1.3088 11.68min
+  step  1000 train 1.2536 n=1 1.2935 15.54min
+  step  1250 train 1.2202 n=1 1.2772 19.39min
+  step  1500 train 1.2022 n=1 1.2594 23.22min
+  step  1750 train 1.1771 n=1 1.2434 27.06min
+  step  2000 train 1.1504 n=1 1.2277 30.9min
+  step  2250 train 1.1423 n=1 1.2169 34.73min
+  step  2500 train 1.1399 n=1 1.2064 38.58min
+  step  2750 train 1.1198 n=1 1.1999 42.43min
+  step  3000 train 1.1208 n=1 1.1956 46.31min
+  step  3086 train 0.3817 n=1 1.1939 47.78min
+[cd12_s1] done

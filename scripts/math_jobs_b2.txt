@@ -1,0 +1,4 @@
+# L40 cards 2 and 3: seed 1 of the two brackets, then the adjacent loop on seed 0
+dense24_s1|--arch dense --layers 24 --loops 2  --seed 1 --steps 24000 --pool /data/wangyue/runs/math_scratch/pool.pt --valid_jsonl /data/wangyue/runs/math_scratch/valid.jsonl --export_dir /data/wangyue/runs/math_scratch/ckpt --out /data/wangyue/runs/math_scratch --bs 16 --eval_bs 16 --compile
+loop12_s1|--arch loop --layers 12 --loops 2  --seed 1 --steps 24000 --pool /data/wangyue/runs/math_scratch/pool.pt --valid_jsonl /data/wangyue/runs/math_scratch/valid.jsonl --export_dir /data/wangyue/runs/math_scratch/ckpt --out /data/wangyue/runs/math_scratch --bs 16 --eval_bs 16 --compile
+adj12_s0|--arch adjacent --layers 12 --loops 2  --seed 0 --steps 24000 --pool /data/wangyue/runs/math_scratch/pool.pt --valid_jsonl /data/wangyue/runs/math_scratch/valid.jsonl --export_dir /data/wangyue/runs/math_scratch/ckpt --out /data/wangyue/runs/math_scratch --bs 16 --eval_bs 16 --compile

@@ -1,0 +1,19 @@
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights:   8%|▊         | 18/218 [00:00<00:01, 178.82it/s]Loading weights:  21%|██        | 46/218 [00:00<00:00, 229.97it/s]Loading weights:  33%|███▎      | 73/218 [00:00<00:00, 243.26it/s]Loading weights:  50%|█████     | 109/218 [00:00<00:00, 287.91it/s]Loading weights:  72%|███████▏  | 156/218 [00:00<00:00, 347.99it/s]Loading weights:  96%|█████████▋| 210/218 [00:00<00:00, 390.52it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 344.61it/s]
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (96779 > 8192). Running this sequence through the model will result in indexing errors
+[cd12_s0] layers=24 middle=11:21 loops=2 passes=24 (+0%) gates=off
+  step     0 val n=1 1.6967
+[transformers] `use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
+  step   250 train 1.3710 n=1 1.3534 3.9min
+  step   500 train 1.2940 n=1 1.3293 7.85min
+  step   750 train 1.2687 n=1 1.3212 11.79min
+  step  1000 train 1.2223 n=1 1.2944 15.72min
+  step  1250 train 1.2188 n=1 1.2575 19.66min
+  step  1500 train 1.1792 n=1 1.2437 23.62min
+  step  1750 train 1.1508 n=1 1.2349 27.57min
+  step  2000 train 1.1458 n=1 1.2262 31.47min
+  step  2250 train 1.1476 n=1 1.2162 35.42min
+  step  2500 train 1.1289 n=1 1.2098 39.35min
+  step  2750 train 1.1187 n=1 1.2027 43.28min
+  step  3000 train 1.1099 n=1 1.1983 47.22min
+  step  3086 train 0.3775 n=1 1.1975 48.72min
+[cd12_s0] done

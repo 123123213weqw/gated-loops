@@ -1,0 +1,36 @@
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:   0%|          | 1/311 [00:00<01:23,  3.69it/s]Loading weights:  36%|███▌      | 111/311 [00:00<00:00, 371.26it/s]Loading weights:  59%|█████▊    | 182/311 [00:00<00:00, 474.08it/s]Loading weights:  83%|████████▎ | 257/311 [00:00<00:00, 547.70it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 472.46it/s]
+[load_blocks] /data/wangyue/runs/cache/cache_mix_train_512.pt holds the whole corpus, 157676 blocks; 160000 were asked for
+[k_ctrl_a25] layers=28 middle=11:21 loops=2 passes=28 (+0%) gates=off
+  step     0 val n=1 2.7055
+  step   500 train 2.5215 n=1 2.3738 5.74min
+  step  1000 train 2.3780 n=1 2.3542 11.47min
+  step  1500 train 2.4092 n=1 2.3450 17.2min
+  step  2000 train 2.4222 n=1 2.3397 22.93min
+  step  2500 train 2.4152 n=1 2.3364 28.67min
+  step  3000 train 2.3867 n=1 2.3328 34.42min
+  step  3500 train 2.3815 n=1 2.3298 40.14min
+  step  4000 train 2.3929 n=1 2.3271 45.88min
+  step  4500 train 2.3730 n=1 2.3258 51.59min
+  step  5000 train 2.3610 n=1 2.3249 57.31min
+  step  5500 train 2.3692 n=1 2.3232 63.05min
+  step  6000 train 2.3796 n=1 2.3219 68.77min
+  step  6500 train 2.3733 n=1 2.3201 74.52min
+  step  7000 train 2.3946 n=1 2.3199 80.26min
+  step  7500 train 2.3671 n=1 2.3185 85.98min
+  step  8000 train 2.3617 n=1 2.3176 91.73min
+  step  8500 train 2.3738 n=1 2.3167 97.44min
+  step  9000 train 2.3728 n=1 2.3160 103.19min
+  step  9500 train 2.3682 n=1 2.3156 108.92min
+  step 10000 train 2.3611 n=1 2.3153 114.64min
+  step 10500 train 2.3866 n=1 2.3147 120.37min
+  step 11000 train 2.3348 n=1 2.3135 126.11min
+  step 11500 train 2.3834 n=1 2.3135 131.85min
+  step 12000 train 2.3534 n=1 2.3136 137.58min
+  step 12500 train 2.3615 n=1 2.3132 143.3min
+  step 13000 train 2.3504 n=1 2.3124 149.04min
+  step 13500 train 2.3731 n=1 2.3120 154.77min
+  step 13950 train 2.1425 n=1 2.3122 159.97min
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:01<00:00,  1.51s/it]Writing model shards: 100%|██████████| 1/1 [00:01<00:00,  1.51s/it]
+  exported /data/wangyue/runs/lr_l40/ckpt/k_ctrl_a25_s13950
+[k_ctrl_a25] dynamo graphs {'calls_captured': 4198, 'unique_graphs': 2} frames {'total': 3, 'ok': 3}
+[k_ctrl_a25] done
