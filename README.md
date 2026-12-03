@@ -1090,7 +1090,7 @@ Loss by seed, loop minus dense-12: -0.0167 [-0.0182, -0.0152], -0.0141
 [+0.0047, +0.0078], +0.0082 [+0.0067, +0.0096], +0.0068 [+0.0053, +0.0082].
 Every one of those intervals excludes zero, and so do the three for held-out
 accuracy against dense-12 (+0.058, +0.061, +0.058). On GSM8K one or two seeds
-in three do; on GSM-Plus, where an interval is about 0.004 either side, two
+in three do; on GSM-Plus, where an interval is about 0.007 either side, two
 seeds in three for the loop against dense-12 and all three for mid-12.
 
 Four things follow.
