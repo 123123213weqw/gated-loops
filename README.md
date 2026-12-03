@@ -1237,6 +1237,48 @@ would have to go past 85M to reach it. The curve is flat after 20 layers,
 0.4074 to 0.4053 for 14M more parameters, so the last step of the loop's
 advantage is small in nats and costs 1.7 times the compute.
 
+**Problems it was not trained on.** The held-out problems are written in the
+training corpus's genre, and GSM8K's test set is the same kind of problem as
+the pool. Three further sets, none of them in the pool
+(`scripts/ood_problems.py`, `scripts/eval_more.sh`; seed 0):
+
+- GSM-Symbolic: the 100 templates behind GSM8K's test questions, each with 50
+  new numberings, 5,000 problems; and two variants, one with a clause added
+  to each question (p1, 5,000) and one with a sentence of irrelevant detail
+  (p2, 2,500). Its intervals are bootstrapped over the 100 templates, not the
+  5,000 problems, because fifty renumberings of one question fail together.
+- GSM1k: 1,205 GSM8K-style problems written independently, 4 of which are in
+  the pool.
+- MATH: 5,000 competition problems, 1 of which is in the pool.
+
+| arm | parameters | passes | GSM8K | GSM-Plus | GSM-Symbolic | GSM1k |
+|---|---|---|---|---|---|---|
+| dense-24 | 84.9M | 24 | 0.271 | 0.1550 | 0.1534 | 0.2025 |
+| **mid-12** | 42.5M | 20 | 0.254 | **0.1666** | **0.1692** | **0.2133** |
+| loop-12x2 | 42.5M | 24 | 0.241 | 0.1483 | 0.1646 | 0.2100 |
+| adjacent-12x2 | 42.5M | 24 | 0.255 | 0.1515 | 0.1570 | 0.1975 |
+| dense-12 | 42.5M | 12 | 0.253 | 0.1397 | 0.1308 | 0.1900 |
+
+GSM-Symbolic is the harder set, 13-17% against 24-27% on GSM8K, and it
+resolves the difference the equal-parameter comparison turns on: mid-12 is
++0.0158 on dense-24, which has twice its parameters (432/353 discordant,
+p = 0.005), and +0.0384 on dense-12 (468/276, p < 0.001); loop-12x2 is +0.0112
+on dense-24 (377/321, p = 0.037) and +0.0338 on dense-12 (438/269). On GSM1k
+the same order holds but with too few problems, 1,205, to settle it: mid-12
++0.0108 over dense-24 (118/105, p = 0.42) and +0.0232 over dense-12 (113/85,
+p = 0.055). The two hard variants are floors for models this size, 4.6-6.6%
+on p1 and 1.2-1.6% on p2, and MATH is 2.5-2.8%, so none of them says anything
+beyond that.
+
+Per template, the gain is not spread evenly: loop-12x2 is ahead on 44 of the
+100 templates and behind on 30 (26 tie), so the mean difference comes from a
+subset of problem types, not from a uniform edge. Two facts about this set
+argue for it nonetheless: each template contributes fifty problems, so the
+clustered interval already accounts for that correlation (+0.026 [+0.005,
++0.048] for the adjacent repeat against dense-12), and it is the only set on
+which a 42.5M loop is ahead of the 84.9M dense model in three separate arms
+(mid-12, loop-12x2 and the adjacent repeat, the last level with dense-24).
+
 **Where the loss comes from.** The held-out problems are written in the same
 genre as the training corpus, so a model could lower its loss there by
 matching the corpus's phrasing as much as its reasoning. The check is the

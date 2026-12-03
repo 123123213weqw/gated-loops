@@ -1,0 +1,152 @@
+QUEUE START 10:55:13, 0 jobs, cards 0 1
+ALL DONE 10:55:13
+QUEUE START 10:57:40, 4 jobs, cards 0 1
+START dense24_s0 gpu0 10:57:40
+START loop12_s0 gpu1 10:58:25
+QUEUE START 11:31:52, 2 jobs, cards 0 1
+QUEUE START 11:31:52, 3 jobs, cards 2 3
+START dense24_s1 gpu2 11:31:52
+START loop12_s1 gpu3 11:33:38
+QUEUE START 12:28:53, 2 jobs, cards 7
+START dense12_s1 gpu7 12:28:53
+START dense12_s0 gpu0 12:47:59
+EVAL FAILED dense24_s0
+EVAL dense24_s0 {"model": "dense24_s0", "file": "gsm8k_test.jsonl", "n": 1319, "acc": 0.2707, "capped": 24, "acc_finished": 0.2757, "mean_tokens": 181.6} (0.2 min) {"model": "dense24_s0", "file": "valid.jsonl", "n": 3000, "acc": 0.4663, "capped": 25, "acc_finished": 0.4703, "mean_tokens": 178.0} (0.5 min) 
+DONE loop12_s0 12:51:04   step  24000 train 0.5104 n=1 0.4116 per token 0.4576 112.45min
+START mid12_s0 gpu1 12:51:15
+EVAL loop12_s0 {"model": "loop12_s0", "file": "gsm8k_test.jsonl", "n": 1319, "acc": 0.2411, "capped": 32, "acc_finished": 0.2471, "mean_tokens": 193.5} (0.1 min) {"model": "loop12_s0", "file": "valid.jsonl", "n": 3000, "acc": 0.4633, "capped": 27, "acc_finished": 0.4675, "mean_tokens": 182.4} (0.3 min) 
+QUEUE START 12:56:17, 4 jobs, cards 0 1 2 3 7
+DONE dense24_s1 13:22:34   step  24000 train 0.5014 n=1 0.4051 per token 0.4507 110.49min
+DONE loop12_s1 13:23:27   step  24000 train 0.5128 n=1 0.4133 per token 0.4590 109.62min
+EVAL dense24_s1 {"model": "dense24_s1", "file": "gsm8k_test.jsonl", "n": 1319, "acc": 0.2767, "capped": 21, "acc_finished": 0.2812, "mean_tokens": 189.4} (0.1 min) {"model": "dense24_s1", "file": "valid.jsonl", "n": 3000, "acc": 0.4923, "capped": 35, "acc_finished": 0.4981, "mean_tokens": 183.1} (0.3 min) 
+START adj12_s0 gpu2 13:24:34
+EVAL loop12_s1 {"model": "loop12_s1", "file": "gsm8k_test.jsonl", "n": 1319, "acc": 0.2585, "capped": 21, "acc_finished": 0.2627, "mean_tokens": 186.0} (0.1 min) {"model": "loop12_s1", "file": "valid.jsonl", "n": 3000, "acc": 0.446, "capped": 33, "acc_finished": 0.451, "mean_tokens": 180.0} (0.3 min) 
+START dense12_l5_s0 gpu3 13:25:18
+DONE dense12_s1 13:41:19   step  24000 train 0.5385 n=1 0.4274 per token 0.4750 72.26min
+EVAL dense12_s1 {"model": "dense12_s1", "file": "gsm8k_test.jsonl", "n": 1319, "acc": 0.2305, "capped": 33, "acc_finished": 0.2364, "mean_tokens": 185.7} (0.1 min) {"model": "dense12_s1", "file": "valid.jsonl", "n": 3000, "acc": 0.3853, "capped": 30, "acc_finished": 0.3892, "mean_tokens": 179.8} (0.3 min) 
+START mid12_s1 gpu7 13:43:14
+QUEUE START 13:46:44, 2 jobs, cards 3 7
+DONE dense12_s0 13:59:04   step  24000 train 0.5394 n=1 0.4284 per token 0.4763 70.89min
+EVAL dense12_s0 {"model": "dense12_s0", "file": "gsm8k_test.jsonl", "n": 1319, "acc": 0.2532, "capped": 31, "acc_finished": 0.2593, "mean_tokens": 186.8} (0.1 min) {"model": "dense12_s0", "file": "valid.jsonl", "n": 3000, "acc": 0.4053, "capped": 32, "acc_finished": 0.4097, "mean_tokens": 178.6} (0.3 min) 
+START loop12_l5_s0 gpu0 14:02:05
+QUEUE START 14:02:41, 2 jobs, cards 3 7
+QUEUE START 14:02:41, 2 jobs, cards 0 1 2 3 7
+DONE mid12_s0 14:34:21   step  24000 train 0.5111 n=1 0.4095 per token 0.4550 102.91min
+EVAL mid12_s0 {"model": "mid12_s0", "file": "gsm8k_test.jsonl", "n": 1319, "acc": 0.254, "capped": 19, "acc_finished": 0.2577, "mean_tokens": 183.1} (0.1 min) {"model": "mid12_s0", "file": "valid.jsonl", "n": 3000, "acc": 0.4817, "capped": 30, "acc_finished": 0.4865, "mean_tokens": 181.9} (0.3 min) 
+DONE dense12_l5_s0 14:35:45   step  24000 train 0.5332 n=1 0.4305 per token 0.4787 70.27min
+ALL DONE 14:36:32
+EVAL dense12_l5_s0 {"model": "dense12_l5_s0", "file": "gsm8k_test.jsonl", "n": 1319, "acc": 0.2153, "capped": 33, "acc_finished": 0.2208, "mean_tokens": 182.3} (0.1 min) {"model": "dense12_l5_s0", "file": "valid.jsonl", "n": 3000, "acc": 0.39, "capped": 35, "acc_finished": 0.3946, "mean_tokens": 179.0} (0.3 min) 
+START dense12_l20_s0 gpu1 14:37:27
+START loop8x3_s0 gpu3 14:38:49
+DONE adj12_s0 15:16:16   step  24000 train 0.5319 n=1 0.4213 per token 0.4686 111.51min
+EVAL adj12_s0 {"model": "adj12_s0", "file": "gsm8k_test.jsonl", "n": 1319, "acc": 0.2547, "capped": 23, "acc_finished": 0.2593, "mean_tokens": 181.9} (0.1 min) {"model": "adj12_s0", "file": "valid.jsonl", "n": 3000, "acc": 0.423, "capped": 23, "acc_finished": 0.4263, "mean_tokens": 178.4} (0.3 min) 
+ALL DONE 15:18:19
+START loop12_l20_s0 gpu2 15:19:28
+QUEUE START 15:19:57, 3 jobs, cards 0 1 2 3 7
+QUEUE START 15:20:19, 5 jobs, cards 0 1 2 3 7
+QUEUE START 15:20:56, 5 jobs, cards 0 1 2 3 7
+DONE mid12_s1 15:23:07   step  24000 train 0.5108 n=1 0.4083 per token 0.4540 99.7min
+EVAL mid12_s1 {"model": "mid12_s1", "file": "gsm8k_test.jsonl", "n": 1319, "acc": 0.2707, "capped": 18, "acc_finished": 0.2744, "mean_tokens": 183.0} (0.1 min) {"model": "mid12_s1", "file": "valid.jsonl", "n": 3000, "acc": 0.4683, "capped": 19, "acc_finished": 0.4713, "mean_tokens": 179.5} (0.3 min) 
+ALL DONE 15:24:59
+START loop6x4_s0 gpu7 15:26:00
+OOD START adj12_s0 15:39:09
+OOD adj12_s0 {"model": "adj12_s0", "file": "gsmplus.jsonl", "n": 9205, "acc": 0.1515, "capped": 206, "acc_finished": 0.155, "mean_tok {"model": "adj12_s0", "file": "svamp.jsonl", "n": 1000, "acc": 0.379, "capped": 3, "acc_finished": 0.3801, "mean_tokens" {"model": "adj12_s0", "file": "asdiv.jsonl", "n": 2159, "acc": 0.4655, "capped": 35, "acc_finished": 0.4732, "mean_token 
+OOD START dense12_l5_s0 15:42:09
+OOD dense12_l5_s0 {"model": "dense12_l5_s0", "file": "gsmplus.jsonl", "n": 9205, "acc": 0.1275, "capped": 236, "acc_finished": 0.1309, "me {"model": "dense12_l5_s0", "file": "svamp.jsonl", "n": 1000, "acc": 0.317, "capped": 9, "acc_finished": 0.3199, "mean_to {"model": "dense12_l5_s0", "file": "asdiv.jsonl", "n": 2159, "acc": 0.4275, "capped": 37, "acc_finished": 0.435, "mean_t 
+OOD START dense12_s0 15:44:03
+OOD dense12_s0 {"model": "dense12_s0", "file": "gsmplus.jsonl", "n": 9205, "acc": 0.1397, "capped": 260, "acc_finished": 0.1438, "mean_ {"model": "dense12_s0", "file": "svamp.jsonl", "n": 1000, "acc": 0.349, "capped": 4, "acc_finished": 0.3504, "mean_token {"model": "dense12_s0", "file": "asdiv.jsonl", "n": 2159, "acc": 0.4456, "capped": 31, "acc_finished": 0.4521, "mean_tok 
+OOD START dense12_s1 15:45:57
+OOD dense12_s1 {"model": "dense12_s1", "file": "gsmplus.jsonl", "n": 9205, "acc": 0.1323, "capped": 333, "acc_finished": 0.1373, "mean_ {"model": "dense12_s1", "file": "svamp.jsonl", "n": 1000, "acc": 0.339, "capped": 5, "acc_finished": 0.3407, "mean_token {"model": "dense12_s1", "file": "asdiv.jsonl", "n": 2159, "acc": 0.4419, "capped": 55, "acc_finished": 0.4534, "mean_tok 
+OOD START dense24_s0 15:47:59
+DONE dense12_l20_s0 15:49:10   step  24000 train 0.5543 n=1 0.4321 per token 0.4794 71.53min
+EVAL dense12_l20_s0 {"model": "dense12_l20_s0", "file": "gsm8k_test.jsonl", "n": 1319, "acc": 0.2305, "capped": 31, "acc_finished": 0.236, "mean_tokens": 186.8} (0.1 min) {"model": "dense12_l20_s0", "file": "valid.jsonl", "n": 3000, "acc": 0.392, "capped": 38, "acc_finished": 0.397, "mean_tokens": 183.5} (0.3 min) 
+OOD dense24_s0 {"model": "dense24_s0", "file": "gsmplus.jsonl", "n": 9205, "acc": 0.155, "capped": 238, "acc_finished": 0.1591, "mean_t {"model": "dense24_s0", "file": "svamp.jsonl", "n": 1000, "acc": 0.367, "capped": 3, "acc_finished": 0.3681, "mean_token {"model": "dense24_s0", "file": "asdiv.jsonl", "n": 2159, "acc": 0.4868, "capped": 23, "acc_finished": 0.492, "mean_toke 
+OOD START dense24_s1 15:50:45
+START dense6_s0 gpu1 15:51:55
+OOD dense24_s1 {"model": "dense24_s1", "file": "gsmplus.jsonl", "n": 9205, "acc": 0.1577, "capped": 312, "acc_finished": 0.1633, "mean_ {"model": "dense24_s1", "file": "svamp.jsonl", "n": 1000, "acc": 0.416, "capped": 2, "acc_finished": 0.4168, "mean_token {"model": "dense24_s1", "file": "asdiv.jsonl", "n": 2159, "acc": 0.5169, "capped": 41, "acc_finished": 0.5269, "mean_tok 
+OOD START loop12_s0 15:53:38
+OOD loop12_s0 {"model": "loop12_s0", "file": "gsmplus.jsonl", "n": 9205, "acc": 0.1483, "capped": 322, "acc_finished": 0.1537, "mean_t {"model": "loop12_s0", "file": "svamp.jsonl", "n": 1000, "acc": 0.383, "capped": 3, "acc_finished": 0.3842, "mean_tokens {"model": "loop12_s0", "file": "asdiv.jsonl", "n": 2159, "acc": 0.4711, "capped": 39, "acc_finished": 0.4797, "mean_toke 
+OOD START loop12_s1 15:56:30
+DONE loop12_l5_s0 15:59:00   step  24000 train 0.5116 n=1 0.4169 per token 0.4636 116.72min
+OOD loop12_s1 {"model": "loop12_s1", "file": "gsmplus.jsonl", "n": 9205, "acc": 0.1519, "capped": 268, "acc_finished": 0.1564, "mean_t {"model": "loop12_s1", "file": "svamp.jsonl", "n": 1000, "acc": 0.373, "capped": 2, "acc_finished": 0.3737, "mean_tokens {"model": "loop12_s1", "file": "asdiv.jsonl", "n": 2159, "acc": 0.4752, "capped": 26, "acc_finished": 0.481, "mean_token 
+OOD START mid12_s0 15:59:13
+EVAL loop12_l5_s0 {"model": "loop12_l5_s0", "file": "gsm8k_test.jsonl", "n": 1319, "acc": 0.2282, "capped": 18, "acc_finished": 0.2314, "mean_tokens": 180.7} (0.2 min) {"model": "loop12_l5_s0", "file": "valid.jsonl", "n": 3000, "acc": 0.4357, "capped": 19, "acc_finished": 0.4384, "mean_tokens": 176.7} (0.3 min) 
+OOD mid12_s0 {"model": "mid12_s0", "file": "gsmplus.jsonl", "n": 9205, "acc": 0.1666, "capped": 228, "acc_finished": 0.1709, "mean_to {"model": "mid12_s0", "file": "svamp.jsonl", "n": 1000, "acc": 0.394, "capped": 4, "acc_finished": 0.3956, "mean_tokens" {"model": "mid12_s0", "file": "asdiv.jsonl", "n": 2159, "acc": 0.4914, "capped": 26, "acc_finished": 0.4974, "mean_token 
+OOD START mid12_s1 16:01:02
+OOD mid12_s1 {"model": "mid12_s1", "file": "gsmplus.jsonl", "n": 9205, "acc": 0.159, "capped": 222, "acc_finished": 0.163, "mean_toke {"model": "mid12_s1", "file": "svamp.jsonl", "n": 1000, "acc": 0.386, "capped": 3, "acc_finished": 0.3872, "mean_tokens" {"model": "mid12_s1", "file": "asdiv.jsonl", "n": 2159, "acc": 0.4845, "capped": 40, "acc_finished": 0.4936, "mean_token 
+OOD ALL DONE 16:02:49
+START mid12x3_s0 gpu0 16:04:40
+DONE loop8x3_s0 16:31:44   step  24000 train 0.5264 n=1 0.4175 per token 0.4639 112.72min
+EVAL loop8x3_s0 {"model": "loop8x3_s0", "file": "gsm8k_test.jsonl", "n": 1319, "acc": 0.2328, "capped": 33, "acc_finished": 0.2387, "mean_tokens": 197.5} (0.2 min) {"model": "loop8x3_s0", "file": "valid.jsonl", "n": 3000, "acc": 0.4227, "capped": 37, "acc_finished": 0.4279, "mean_tokens": 185.8} (0.3 min) 
+START dense8_s0 gpu3 16:33:46
+DONE dense6_s0 16:45:04   step  24000 train 0.5997 n=1 0.4639 per token 0.5152 52.97min
+EVAL dense6_s0 {"model": "dense6_s0", "file": "gsm8k_test.jsonl", "n": 1319, "acc": 0.1547, "capped": 29, "acc_finished": 0.1581, "mean_tokens": 181.8} (0.1 min) {"model": "dense6_s0", "file": "valid.jsonl", "n": 3000, "acc": 0.2843, "capped": 28, "acc_finished": 0.287, "mean_tokens": 175.0} (0.2 min) 
+START dense12_48k_s0 gpu1 16:46:56
+DONE dense12_48k_s0 16:47:00 
+START dense20_s0 gpu1 16:48:11
+DONE loop12_l20_s0 17:11:07   step  24000 train 0.5199 n=1 0.4112 per token 0.4568 111.45min
+EVAL loop12_l20_s0 {"model": "loop12_l20_s0", "file": "gsm8k_test.jsonl", "n": 1319, "acc": 0.2638, "capped": 25, "acc_finished": 0.2689, "mean_tokens": 184.6} (0.1 min) {"model": "loop12_l20_s0", "file": "valid.jsonl", "n": 3000, "acc": 0.4703, "capped": 44, "acc_finished": 0.4773, "mean_tokens": 183.3} (0.3 min) 
+ALL DONE 17:13:24
+START dense16_s0 gpu2 17:14:03
+QUEUE START 17:14:25, 1 jobs, cards 0 1 2 3 7
+DONE loop6x4_s0 17:22:30   step  24000 train 0.5508 n=1 0.4298 per token 0.4777 116.3min
+EVAL loop6x4_s0 {"model": "loop6x4_s0", "file": "gsm8k_test.jsonl", "n": 1319, "acc": 0.2426, "capped": 26, "acc_finished": 0.2475, "mean_tokens": 184.8} (0.1 min) {"model": "loop6x4_s0", "file": "valid.jsonl", "n": 3000, "acc": 0.386, "capped": 28, "acc_finished": 0.3896, "mean_tokens": 180.8} (0.3 min) 
+ALL DONE 17:24:25
+START dense12_48k_s0 gpu7 17:25:31
+NLL ALL DONE 17:31:51
+DONE dense8_s0 17:32:34   step  24000 train 0.5732 n=1 0.4511 per token 0.5009 58.61min
+EVAL dense8_s0 {"model": "dense8_s0", "file": "gsm8k_test.jsonl", "n": 1319, "acc": 0.1873, "capped": 39, "acc_finished": 0.193, "mean_tokens": 188.1} (0.1 min) {"model": "dense8_s0", "file": "valid.jsonl", "n": 3000, "acc": 0.3183, "capped": 34, "acc_finished": 0.322, "mean_tokens": 177.4} (0.3 min) 
+ALL DONE 17:34:37
+START mid1_12_s0 gpu3 17:35:23
+MORE START adj12_s0 17:36:54
+QUEUE START 17:40:50, 3 jobs, cards 2 3 7
+MORE adj12_s0 {"model": "adj12_s0", "file": "gsmsym.jsonl", "n": 5000, "acc": 0.157, "capped": 129, "acc_finished": 0.1612,  {"model": "adj12_s0", "file": "gsmsym_p1.jsonl", "n": 5000, "acc": 0.0462, "capped": 152, "acc_finished": 0.04 {"model": "adj12_s0", "file": "gsmsym_p2.jsonl", "n": 2500, "acc": 0.0072, "capped": 128, "acc_finished": 0.00 {"model": "adj12_s0", "file": "gsm1k.jsonl", "n": 1205, "acc": 0.1975, "capped": 23, "acc_finished": 0.2014, " {"model": "adj12_s0", "file": "math.jsonl", "n": 5000, "acc": 0.0256, "capped": 1885, "acc_finished": 0.0411,  
+MORE START dense12_l20_s0 17:42:50
+MORE dense12_l20_s0 {"model": "dense12_l20_s0", "file": "gsmsym.jsonl", "n": 5000, "acc": 0.1412, "capped": 259, "acc_finished": 0 {"model": "dense12_l20_s0", "file": "gsmsym_p1.jsonl", "n": 5000, "acc": 0.051, "capped": 356, "acc_finished": {"model": "dense12_l20_s0", "file": "gsmsym_p2.jsonl", "n": 2500, "acc": 0.0128, "capped": 277, "acc_finished" {"model": "dense12_l20_s0", "file": "gsm1k.jsonl", "n": 1205, "acc": 0.1867, "capped": 49, "acc_finished": 0.1 {"model": "dense12_l20_s0", "file": "math.jsonl", "n": 5000, "acc": 0.0276, "capped": 2048, "acc_finished": 0. 
+MORE START dense12_l5_s0 17:47:03
+MORE dense12_l5_s0 {"model": "dense12_l5_s0", "file": "gsmsym.jsonl", "n": 5000, "acc": 0.1296, "capped": 261, "acc_finished": 0. {"model": "dense12_l5_s0", "file": "gsmsym_p1.jsonl", "n": 5000, "acc": 0.0476, "capped": 338, "acc_finished": {"model": "dense12_l5_s0", "file": "gsmsym_p2.jsonl", "n": 2500, "acc": 0.012, "capped": 266, "acc_finished":  {"model": "dense12_l5_s0", "file": "gsm1k.jsonl", "n": 1205, "acc": 0.1784, "capped": 53, "acc_finished": 0.18 {"model": "dense12_l5_s0", "file": "math.jsonl", "n": 5000, "acc": 0.0266, "capped": 1907, "acc_finished": 0.0 
+MORE START dense12_s0 17:51:49
+MORE dense12_s0 {"model": "dense12_s0", "file": "gsmsym.jsonl", "n": 5000, "acc": 0.1308, "capped": 147, "acc_finished": 0.134 {"model": "dense12_s0", "file": "gsmsym_p1.jsonl", "n": 5000, "acc": 0.0458, "capped": 242, "acc_finished": 0. {"model": "dense12_s0", "file": "gsmsym_p2.jsonl", "n": 2500, "acc": 0.0128, "capped": 228, "acc_finished": 0. {"model": "dense12_s0", "file": "gsm1k.jsonl", "n": 1205, "acc": 0.19, "capped": 26, "acc_finished": 0.1942, " {"model": "dense12_s0", "file": "math.jsonl", "n": 5000, "acc": 0.0304, "capped": 2069, "acc_finished": 0.0519 
+MORE START dense12_s1 17:57:20
+MAJ dense12_s0 {"model": "dense12_s0", "file": "gsmplus.jsonl", "k": 8, "temp": 0.7, "n": 9205, "acc_maj": 0.1834, "acc_greedy_of_samples": 0.1234} (13.3 min)
+MORE dense12_s1 {"model": "dense12_s1", "file": "gsmsym.jsonl", "n": 5000, "acc": 0.1114, "capped": 192, "acc_finished": 0.115 {"model": "dense12_s1", "file": "gsmsym_p1.jsonl", "n": 5000, "acc": 0.0334, "capped": 266, "acc_finished": 0. {"model": "dense12_s1", "file": "gsmsym_p2.jsonl", "n": 2500, "acc": 0.01, "capped": 254, "acc_finished": 0.01 {"model": "dense12_s1", "file": "gsm1k.jsonl", "n": 1205, "acc": 0.1876, "capped": 58, "acc_finished": 0.197,  {"model": "dense12_s1", "file": "math.jsonl", "n": 5000, "acc": 0.0258, "capped": 2208, "acc_finished": 0.0462 
+MORE START dense24_s0 18:02:52
+MAJ FAILED loop12_s0
+MORE dense24_s0 {"model": "dense24_s0", "file": "gsmsym.jsonl", "n": 5000, "acc": 0.1534, "capped": 129, "acc_finished": 0.157 {"model": "dense24_s0", "file": "gsmsym_p1.jsonl", "n": 5000, "acc": 0.0656, "capped": 230, "acc_finished": 0. {"model": "dense24_s0", "file": "gsmsym_p2.jsonl", "n": 2500, "acc": 0.0168, "capped": 153, "acc_finished": 0. {"model": "dense24_s0", "file": "gsm1k.jsonl", "n": 1205, "acc": 0.2025, "capped": 33, "acc_finished": 0.2082, {"model": "dense24_s0", "file": "math.jsonl", "n": 5000, "acc": 0.029, "capped": 1752, "acc_finished": 0.0446, 
+MORE START dense24_s1 18:11:25
+DONE mid12x3_s0 18:11:58   step  24000 train 0.5007 n=1 0.3991 per token 0.4442 127.1min
+EVAL mid12x3_s0 {"model": "mid12x3_s0", "file": "gsm8k_test.jsonl", "n": 1319, "acc": 0.2949, "capped": 16, "acc_finished": 0.2985, "mean_tokens": 179.1} (0.1 min) {"model": "mid12x3_s0", "file": "valid.jsonl", "n": 3000, "acc": 0.4997, "capped": 19, "acc_finished": 0.5029, "mean_tokens": 178.5} (0.3 min) 
+START mid4_12_s0 gpu0 18:14:12
+MORE dense24_s1 {"model": "dense24_s1", "file": "gsmsym.jsonl", "n": 5000, "acc": 0.1574, "capped": 185, "acc_finished": 0.163 {"model": "dense24_s1", "file": "gsmsym_p1.jsonl", "n": 5000, "acc": 0.0584, "capped": 328, "acc_finished": 0. {"model": "dense24_s1", "file": "gsmsym_p2.jsonl", "n": 2500, "acc": 0.0136, "capped": 299, "acc_finished": 0. {"model": "dense24_s1", "file": "gsm1k.jsonl", "n": 1205, "acc": 0.2041, "capped": 53, "acc_finished": 0.2135, {"model": "dense24_s1", "file": "math.jsonl", "n": 5000, "acc": 0.0254, "capped": 2209, "acc_finished": 0.0455 
+MORE START dense6_s0 18:20:53
+MAJ mid12_s0 {"model": "mid12_s0", "file": "gsmplus.jsonl", "k": 8, "temp": 0.7, "n": 9205, "acc_maj": 0.2021, "acc_greedy_of_samples": 0.1393} (20.2 min)
+MORE dense6_s0 {"model": "dense6_s0", "file": "gsmsym.jsonl", "n": 5000, "acc": 0.0866, "capped": 145, "acc_finished": 0.0892 {"model": "dense6_s0", "file": "gsmsym_p1.jsonl", "n": 5000, "acc": 0.028, "capped": 250, "acc_finished": 0.02 {"model": "dense6_s0", "file": "gsmsym_p2.jsonl", "n": 2500, "acc": 0.0152, "capped": 140, "acc_finished": 0.0 {"model": "dense6_s0", "file": "gsm1k.jsonl", "n": 1205, "acc": 0.1237, "capped": 45, "acc_finished": 0.1284,  {"model": "dense6_s0", "file": "math.jsonl", "n": 5000, "acc": 0.0246, "capped": 1999, "acc_finished": 0.041,  
+MORE START dense8_s0 18:24:40
+DONE dense20_s0 18:29:14   step  24000 train 0.5064 n=1 0.4074 per token 0.4539 100.85min
+MORE dense8_s0 {"model": "dense8_s0", "file": "gsmsym.jsonl", "n": 5000, "acc": 0.107, "capped": 173, "acc_finished": 0.1108, {"model": "dense8_s0", "file": "gsmsym_p1.jsonl", "n": 5000, "acc": 0.035, "capped": 229, "acc_finished": 0.03 {"model": "dense8_s0", "file": "gsmsym_p2.jsonl", "n": 2500, "acc": 0.0076, "capped": 166, "acc_finished": 0.0 {"model": "dense8_s0", "file": "gsm1k.jsonl", "n": 1205, "acc": 0.1502, "capped": 38, "acc_finished": 0.1551,  {"model": "dense8_s0", "file": "math.jsonl", "n": 5000, "acc": 0.0256, "capped": 2267, "acc_finished": 0.0468, 
+MORE START loop12_l20_s0 18:29:42
+EVAL dense20_s0 {"model": "dense20_s0", "file": "gsm8k_test.jsonl", "n": 1319, "acc": 0.2616, "capped": 25, "acc_finished": 0.2666, "mean_tokens": 182.1} (0.1 min) {"model": "dense20_s0", "file": "valid.jsonl", "n": 3000, "acc": 0.4627, "capped": 28, "acc_finished": 0.467, "mean_tokens": 178.3} (0.3 min) 
+QUEUE START 18:32:09, 2 jobs, cards 2 3 7
+QUEUE START 18:32:09, 1 jobs, cards 1
+START d360_24_s0 gpu1 18:33:40
+MORE loop12_l20_s0 {"model": "loop12_l20_s0", "file": "gsmsym.jsonl", "n": 5000, "acc": 0.155, "capped": 298, "acc_finished": 0.1 {"model": "loop12_l20_s0", "file": "gsmsym_p1.jsonl", "n": 5000, "acc": 0.0596, "capped": 391, "acc_finished": {"model": "loop12_l20_s0", "file": "gsmsym_p2.jsonl", "n": 2500, "acc": 0.0128, "capped": 308, "acc_finished": {"model": "loop12_l20_s0", "file": "gsm1k.jsonl", "n": 1205, "acc": 0.2083, "capped": 48, "acc_finished": 0.21 {"model": "loop12_l20_s0", "file": "math.jsonl", "n": 5000, "acc": 0.0304, "capped": 2011, "acc_finished": 0.0 
+MORE START loop12_l5_s0 18:39:24
+DONE dense16_s0 18:40:40   step  24000 train 0.5246 n=1 0.4200 per token 0.4671 86.43min
+EVAL dense16_s0 {"model": "dense16_s0", "file": "gsm8k_test.jsonl", "n": 1319, "acc": 0.2358, "capped": 19, "acc_finished": 0.2392, "mean_tokens": 176.8} (0.1 min) {"model": "dense16_s0", "file": "valid.jsonl", "n": 3000, "acc": 0.4387, "capped": 17, "acc_finished": 0.4412, "mean_tokens": 175.8} (0.3 min) 
+START d360_12_s0 gpu2 18:43:43
+MAJ dense24_s0 {"model": "dense24_s0", "file": "gsmplus.jsonl", "k": 8, "temp": 0.7, "n": 9205, "acc_maj": 0.1926, "acc_greedy_of_samples": 0.1341} (20.3 min)
+MAJ ALL DONE 18:44:25
+MORE loop12_l5_s0 {"model": "loop12_l5_s0", "file": "gsmsym.jsonl", "n": 5000, "acc": 0.1434, "capped": 143, "acc_finished": 0.1 {"model": "loop12_l5_s0", "file": "gsmsym_p1.jsonl", "n": 5000, "acc": 0.0454, "capped": 190, "acc_finished":  {"model": "loop12_l5_s0", "file": "gsmsym_p2.jsonl", "n": 2500, "acc": 0.016, "capped": 143, "acc_finished": 0 {"model": "loop12_l5_s0", "file": "gsm1k.jsonl", "n": 1205, "acc": 0.19, "capped": 33, "acc_finished": 0.1954, {"model": "loop12_l5_s0", "file": "math.jsonl", "n": 5000, "acc": 0.0256, "capped": 1725, "acc_finished": 0.03 
+MORE START loop12_s0 18:47:29
+MORE loop12_s0 {"model": "loop12_s0", "file": "gsmsym.jsonl", "n": 5000, "acc": 0.1646, "capped": 171, "acc_finished": 0.1704 {"model": "loop12_s0", "file": "gsmsym_p1.jsonl", "n": 5000, "acc": 0.0554, "capped": 324, "acc_finished": 0.0 {"model": "loop12_s0", "file": "gsmsym_p2.jsonl", "n": 2500, "acc": 0.016, "capped": 250, "acc_finished": 0.01 {"model": "loop12_s0", "file": "gsm1k.jsonl", "n": 1205, "acc": 0.21, "capped": 59, "acc_finished": 0.2208, "m {"model": "loop12_s0", "file": "math.jsonl", "n": 5000, "acc": 0.028, "capped": 1819, "acc_finished": 0.044, " 
+MORE START loop12_s1 18:57:04
+MORE loop12_s1 {"model": "loop12_s1", "file": "gsmsym.jsonl", "n": 5000, "acc": 0.1602, "capped": 181, "acc_finished": 0.1662 {"model": "loop12_s1", "file": "gsmsym_p1.jsonl", "n": 5000, "acc": 0.052, "capped": 310, "acc_finished": 0.05 {"model": "loop12_s1", "file": "gsmsym_p2.jsonl", "n": 2500, "acc": 0.0112, "capped": 278, "acc_finished": 0.0 {"model": "loop12_s1", "file": "gsm1k.jsonl", "n": 1205, "acc": 0.1917, "capped": 53, "acc_finished": 0.2005,  {"model": "loop12_s1", "file": "math.jsonl", "n": 5000, "acc": 0.0358, "capped": 2119, "acc_finished": 0.0621, 
+MORE START loop6x4_s0 19:06:49
+MAJ loop12_s0 {"model": "loop12_s0", "file": "gsmplus.jsonl", "k": 8, "temp": 0.7, "n": 9205, "acc_maj": 0.1905, "acc_greedy_of_samples": 0.1311} (22.4 min)
+MORE loop6x4_s0 {"model": "loop6x4_s0", "file": "gsmsym.jsonl", "n": 5000, "acc": 0.1124, "capped": 178, "acc_finished": 0.116 {"model": "loop6x4_s0", "file": "gsmsym_p1.jsonl", "n": 5000, "acc": 0.0404, "capped": 247, "acc_finished": 0. {"model": "loop6x4_s0", "file": "gsmsym_p2.jsonl", "n": 2500, "acc": 0.0148, "capped": 196, "acc_finished": 0. {"model": "loop6x4_s0", "file": "gsm1k.jsonl", "n": 1205, "acc": 0.1842, "capped": 56, "acc_finished": 0.1932, {"model": "loop6x4_s0", "file": "math.jsonl", "n": 5000, "acc": 0.0266, "capped": 1944, "acc_finished": 0.0435 
+MORE START loop8x3_s0 19:13:19
+MORE loop8x3_s0 {"model": "loop8x3_s0", "file": "gsmsym.jsonl", "n": 5000, "acc": 0.1498, "capped": 217, "acc_finished": 0.156 {"model": "loop8x3_s0", "file": "gsmsym_p1.jsonl", "n": 5000, "acc": 0.0462, "capped": 323, "acc_finished": 0. {"model": "loop8x3_s0", "file": "gsmsym_p2.jsonl", "n": 2500, "acc": 0.0184, "capped": 282, "acc_finished": 0. {"model": "loop8x3_s0", "file": "gsm1k.jsonl", "n": 1205, "acc": 0.1851, "capped": 43, "acc_finished": 0.1919, {"model": "loop8x3_s0", "file": "math.jsonl", "n": 5000, "acc": 0.0284, "capped": 2034, "acc_finished": 0.0479 
+MORE START mid12_s0 19:19:47
+DONE mid1_12_s0 19:21:39   step  24000 train 0.5082 n=1 0.4106 per token 0.4567 106.07min
+EVAL mid1_12_s0 {"model": "mid1_12_s0", "file": "gsm8k_test.jsonl", "n": 1319, "acc": 0.2585, "capped": 21, "acc_finished": 0.2627, "mean_tokens": 182.4} (0.1 min) {"model": "mid1_12_s0", "file": "valid.jsonl", "n": 3000, "acc": 0.465, "capped": 31, "acc_finished": 0.4699, "mean_tokens": 181.0} (0.3 min) 
+START loop360_12x2_s0 gpu3 19:24:36

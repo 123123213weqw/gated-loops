@@ -1,0 +1,1 @@
+{"model": "loop8x3_s0", "file": "gsm1k.jsonl", "n": 1205, "acc": 0.1851, "capped": 43, "acc_finished": 0.1919, "mean_tokens": 241.8}
