@@ -1335,8 +1335,13 @@ At equal parameters the loop is 0.0164 nats and 11.4 points of held-out
 accuracy ahead of dense-12 (559/216 discordant, p < 0.001) and 3.6 points of
 GSM8K (157/110, p = 0.005); at 135M the same numbers were 0.0148, 5.9 and
 1.0. At equal passes it is 0.0039 nats behind dense-24, less than the 0.0071
-it was behind at 135M, and ahead of it on answers: +2.0 points of held-out
-accuracy (409/348, p = 0.029) and level on GSM8K (151/148, p = 0.91). Read
+it was behind at 135M, and its answers are mixed: ahead by +2.0 points of
+held-out accuracy (409/348, p = 0.029) and +2.2 of GSM-Symbolic (505/396,
+p < 0.001), level on GSM8K (151/148, p = 0.91), behind by 1.2 on GSM-Plus
+(682/791, p = 0.005). At 135M the same comparisons were -0.024, level,
+-0.022 and -0.008. So at 2.7 times the parameters the half-parameter loop is
+level with the doubled dense model on the average of the answer sets, while
+still 0.0039 behind it on the loss. Read
 off the two dense arms, its 0.3788 is worth a 213M dense model, 1.8 times its
 size, against 1.55 at 135M. So the parameter saving grows a little with scale
 and the loss gap to the equal-pass model shrinks.
