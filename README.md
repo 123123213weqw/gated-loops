@@ -1168,13 +1168,18 @@ and 0.12, where 1,319 problems a kind do not tell 0.01 apart. SVAMP
 and ASDiv were scored too, but orca-math holds most of their questions, 700
 of 1,000 and 1,483 of 2,159, and the rest is too few to resolve anything.
 
-**What it costs.** Twice the training and decode compute of dense-12 per
-token, and the same as dense-24. The dense-12 model trained on the loop's
-compute, 48,000 steps, is running: at 41,000 steps it reads 0.4104, already
-past the loop's 0.4116 at the same number of layer passes, so at equal compute
-the dense model recovers what the loop gains at equal parameters. Both
-statements are true at once and the choice between them is the user's: same
-parameters and more compute, or same compute and more parameters.
+**What it costs, and what the same compute buys a dense model.** Twice the
+training and decode compute of dense-12 per token, and the same as dense-24.
+The dense-12 model trained on the loop's compute, 48,000 steps — the same
+576,000 layer passes over the same tokens as the other two at 24,000 — reads
+0.4020 at 45,000 steps and still falling, against loop-12x2's 0.4116 and
+dense-24's 0.4053. At equal compute the dense model recovers what the loop
+gains at equal parameters and more. mid-12, at 480,000 passes, is level with
+dense-12 at 40,000 steps (0.4095 against 0.4097-0.4104); a third pass through
+the middle costs 672,000 passes, and no dense model at that compute was run.
+So the loop buys parameters, not compute: at equal parameters it wins, at
+equal compute it does not, and which of those matters is the user's
+constraint.
 
 **Eight samples and a vote help all three, and do not change the order.** The
 loop's case here is compute that is not parameters, so the natural question is
