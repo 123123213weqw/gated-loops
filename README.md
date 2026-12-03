@@ -1165,7 +1165,7 @@ of 1,000 and 1,483 of 2,159, and the rest is too few to resolve anything.
 token, and the same as dense-24. The dense-12 model trained on the loop's
 compute, 48,000 steps, is running.
 
-**Eight samples and a vote help both, the dense model slightly more.** The
+**Eight samples and a vote help all three, and do not change the order.** The
 loop's case here is compute that is not parameters, so the natural question is
 whether its answers gain more from sampling. Each problem of GSM-Plus is
 sampled eight times at temperature 0.7 and the modal answer scored
@@ -1173,15 +1173,17 @@ sampled eight times at temperature 0.7 and the modal answer scored
 
 | arm | greedy | majority of 8 | gain | top vote gets |
 |---|---|---|---|---|
-| dense-12 | 0.1397 | 0.1834 | +0.0437 (774/372, p < 0.001) | 2.35 of 8 |
+| dense-24 | 0.1550 | 0.1926 | +0.0376 (733/387, p < 0.001) | 2.51 of 8 |
 | mid-12 | 0.1666 | 0.2021 | +0.0354 (740/414, p < 0.001) | 2.54 of 8 |
+| dense-12 | 0.1397 | 0.1834 | +0.0437 (774/372, p < 0.001) | 2.35 of 8 |
 
-mid-12 stays ahead under majority voting, 0.0187 (773/601, p < 0.001), a
-smaller gap than greedy's 0.0269: the dense model gains 0.9 points more from
-the eight samples than the loop does. Its votes agree slightly more often,
-2.54 against 2.35 of 8. So the pass buys something that eight samples of the
-dense model do not fully recover, and the loop is not specially helped by
-sampling either.
+The gains are alike, 3.5 to 4.4 points, so sampling does not favour the loop:
+mid-12 against dense-12 is +0.0269 greedy and +0.0187 under the vote (773/601,
+p < 0.001), and dense-12 gains 0.9 points more than it. What sampling changes
+is the size of the gap, not its sign or its order. mid-12 is ahead of
+dense-24, which has twice its parameters, by +0.0116 greedy (752/645,
+p = 0.005) and +0.0095 under the vote (724/637, p = 0.020), and its votes
+agree as often as dense-24's, 2.54 against 2.51 of 8 against dense-12's 2.35.
 
 **The rate does not change the sign.** The two arms of the equal-parameter
 comparison at half and at double 1e-3, two seeds each (a third is running):
