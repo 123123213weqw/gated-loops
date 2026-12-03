@@ -1,0 +1,3 @@
+# L40: the rate-sweep jobs that had not started when the queue was replaced (dense12_l5_s0 and loop12_l5_s0 were already running), same order
+dense12_l20_s0|--arch dense --layers 12 --seed 0 --lr 2e-3 --steps 24000 --pool /data/wangyue/runs/math_scratch/pool.pt --valid_jsonl /data/wangyue/runs/math_scratch/valid.jsonl --export_dir /data/wangyue/runs/math_scratch/ckpt --out /data/wangyue/runs/math_scratch --bs 16 --eval_bs 16 --compile
+loop12_l20_s0|--arch loop --layers 12 --loops 2 --seed 0 --lr 2e-3 --steps 24000 --pool /data/wangyue/runs/math_scratch/pool.pt --valid_jsonl /data/wangyue/runs/math_scratch/valid.jsonl --export_dir /data/wangyue/runs/math_scratch/ckpt --out /data/wangyue/runs/math_scratch --bs 16 --eval_bs 16 --compile

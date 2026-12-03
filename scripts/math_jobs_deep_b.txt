@@ -1,0 +1,5 @@
+# L40, once the rate-sweep jobs have all been assigned a card: the four-pass loop, its equal-parameter dense arm, and the
+# 12-layer dense model on the loop's compute (48,000 steps), seed 0
+loop6x4_s0|--arch loop --layers 6 --loops 4 --seed 0 --steps 24000 --pool /data/wangyue/runs/math_scratch/pool.pt --valid_jsonl /data/wangyue/runs/math_scratch/valid.jsonl --export_dir /data/wangyue/runs/math_scratch/ckpt --out /data/wangyue/runs/math_scratch --bs 16 --eval_bs 16 --compile
+dense6_s0|--arch dense --layers 6 --seed 0 --steps 24000 --pool /data/wangyue/runs/math_scratch/pool.pt --valid_jsonl /data/wangyue/runs/math_scratch/valid.jsonl --export_dir /data/wangyue/runs/math_scratch/ckpt --out /data/wangyue/runs/math_scratch --bs 16 --eval_bs 16 --compile
+dense12_48k_s0|--arch dense --layers 12 --seed 0 0 --steps 48000 --pool /data/wangyue/runs/math_scratch/pool.pt --valid_jsonl /data/wangyue/runs/math_scratch/valid.jsonl --export_dir /data/wangyue/runs/math_scratch/ckpt --out /data/wangyue/runs/math_scratch --bs 16 --eval_bs 16 --compile

@@ -1,0 +1,1 @@
+{"model": "loop12_s2", "file": "valid.jsonl", "n": 3000, "acc": 0.455, "capped": 33, "acc_finished": 0.4601, "mean_tokens": 185.6}

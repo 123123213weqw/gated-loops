@@ -4,13 +4,15 @@
 #   scripts/gpu_queue.sh JOBS "0 1 2 3 7" LOGDIR PYTHON [VLLM_PYTHON CKPT_DIR PROBLEMS_DIR]
 #
 # JOBS holds one job a line, "tag|arguments" for scratch_lm.py; blank lines and
-# lines starting with # are skipped. A card counts as free when it holds less
-# than 1.5GB and has done for 90 seconds, so a card that another queue is
-# still evaluating on is left alone, and so is one whose run has just ended:
-# the evaluation claims its memory about 40 seconds later. Jobs start in the
-# order of the file, one to a card. With VLLM_PYTHON and the directories
-# given, each finished checkpoint is then asked to answer the held-out
-# problems (scratch_eval.py) on the same card.
+# lines starting with # are skipped. A card counts as free when no training
+# run or evaluation of this script is assigned to it (read from the processes'
+# CUDA_VISIBLE_DEVICES, because an evaluation of these small models holds
+# under 1.5GB and a run that has just started holds almost nothing yet), when
+# it holds less than 1.5GB in total, and when it has been that way for 90
+# seconds. So two queues polling the same cards do not both take one. Jobs
+# start in the order of the file, one to a card. With VLLM_PYTHON and the
+# directories given, each finished checkpoint is then asked to answer the
+# held-out problems (scratch_eval.py) on the same card.
 JOBS=$1; CARDS=$2; LOGDIR=$3; P=$4; VLLM=${5:-}; CKPT=${6:-}; PROB=${7:-}
 cd "$(dirname "$0")/.." || exit 1
 mkdir -p "$LOGDIR"
@@ -19,10 +21,23 @@ mapfile -t jobs < <(grep -v '^#' "$JOBS" | grep -v '^[[:space:]]*$')
 if [ ${#jobs[@]} -eq 0 ]; then echo "QUEUE ABORT: no jobs read from $JOBS" >> "$LOGDIR/queue.status"; exit 1; fi
 i=0
 declare -A busy free_since
+
+
+taken() {   # is a training run or an evaluation assigned to card $1?
+  for p in $(pgrep -f "scratch_(lm|eval)\.py"); do
+    tr '\0' '\n' < "/proc/$p/environ" 2>/dev/null | grep -qx "CUDA_VISIBLE_DEVICES=$1" && return 0
+  done
+  return 1
+}
+
 echo "QUEUE START $(date +%H:%M:%S), ${#jobs[@]} jobs, cards $CARDS" >> "$LOGDIR/queue.status"
 while [ $i -lt ${#jobs[@]} ] || [ ${#busy[@]} -gt 0 ]; do
   for g in $CARDS; do
     [ -n "${busy[$g]:-}" ] && continue
+    if taken "$g"; then
+      unset "free_since[$g]"
+      continue
+    fi
     used=$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits -i "$g")
     if [ "$used" -lt 1500 ]; then
       now=$(date +%s)

@@ -1,0 +1,54 @@
+[dense24_s1] arch dense x2: 24 distinct layers, 24 passes; 84.9M parameters in the body, 113.3M with the embeddings
+  step      0 train    -- n=1 10.8400 per token 10.8361 0.34min
+  step    500 train 3.7084 n=1 1.7677 per token 1.8417 2.66min
+  step   1000 train 1.8227 n=1 1.0499 per token 1.1251 4.96min
+  step   1500 train 1.4173 n=1 0.8653 per token 0.9360 7.26min
+  step   2000 train 1.2564 n=1 0.7776 per token 0.8465 9.56min
+  step   2500 train 1.1726 n=1 0.7295 per token 0.7968 11.86min
+  step   3000 train 1.1043 n=1 0.6863 per token 0.7517 14.16min
+  step   3500 train 1.0519 n=1 0.6605 per token 0.7250 16.45min
+  step   4000 train 1.0121 n=1 0.6422 per token 0.7053 18.73min
+  step   4500 train 0.9748 n=1 0.6234 per token 0.6851 21.03min
+  step   5000 train 0.9390 n=1 0.6076 per token 0.6693 23.32min
+  step   5500 train 0.9111 n=1 0.5940 per token 0.6542 25.6min
+  step   6000 train 0.8871 n=1 0.5805 per token 0.6389 27.89min
+  step   6500 train 0.8629 n=1 0.5676 per token 0.6273 30.18min
+  step   7000 train 0.8441 n=1 0.5621 per token 0.6205 32.49min
+  step   7500 train 0.8281 n=1 0.5526 per token 0.6101 34.77min
+  step   8000 train 0.8133 n=1 0.5402 per token 0.5979 37.07min
+  step   8500 train 0.7891 n=1 0.5364 per token 0.5934 39.36min
+  step   9000 train 0.7766 n=1 0.5313 per token 0.5863 41.65min
+  step   9500 train 0.7624 n=1 0.5201 per token 0.5748 43.94min
+  step  10000 train 0.7484 n=1 0.5137 per token 0.5696 46.24min
+  step  10500 train 0.7308 n=1 0.5114 per token 0.5653 48.53min
+  step  11000 train 0.7238 n=1 0.5043 per token 0.5586 50.83min
+  step  11500 train 0.7104 n=1 0.4938 per token 0.5482 53.14min
+  step  12000 train 0.6945 n=1 0.4905 per token 0.5437 55.43min
+  step  12500 train 0.6861 n=1 0.4850 per token 0.5378 57.72min
+  step  13000 train 0.6746 n=1 0.4784 per token 0.5309 60.01min
+  step  13500 train 0.6647 n=1 0.4737 per token 0.5255 62.3min
+  step  14000 train 0.6563 n=1 0.4695 per token 0.5202 64.58min
+  step  14500 train 0.6442 n=1 0.4645 per token 0.5156 66.88min
+  step  15000 train 0.6305 n=1 0.4592 per token 0.5098 69.16min
+  step  15500 train 0.6248 n=1 0.4555 per token 0.5054 71.45min
+  step  16000 train 0.6120 n=1 0.4513 per token 0.5007 73.74min
+  step  16500 train 0.6042 n=1 0.4448 per token 0.4938 76.04min
+  step  17000 train 0.5941 n=1 0.4409 per token 0.4891 78.35min
+  step  17500 train 0.5669 n=1 0.4384 per token 0.4863 80.64min
+  step  18000 train 0.5488 n=1 0.4347 per token 0.4823 82.94min
+  step  18500 train 0.5463 n=1 0.4313 per token 0.4789 85.24min
+  step  19000 train 0.5407 n=1 0.4269 per token 0.4741 87.55min
+  step  19500 train 0.5291 n=1 0.4249 per token 0.4722 89.85min
+  step  20000 train 0.5317 n=1 0.4208 per token 0.4678 92.15min
+  step  20500 train 0.5194 n=1 0.4183 per token 0.4652 94.45min
+  step  21000 train 0.5134 n=1 0.4152 per token 0.4617 96.74min
+  step  21500 train 0.5100 n=1 0.4135 per token 0.4600 99.03min
+  step  22000 train 0.5132 n=1 0.4107 per token 0.4568 101.31min
+  step  22500 train 0.5047 n=1 0.4087 per token 0.4548 103.61min
+  step  23000 train 0.5014 n=1 0.4073 per token 0.4531 105.91min
+  step  23500 train 0.4998 n=1 0.4063 per token 0.4521 108.2min
+  step  24000 train 0.5014 n=1 0.4051 per token 0.4507 110.49min
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  9.06it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  9.04it/s]
+  exported /data/wangyue/runs/math_scratch/ckpt/dense24_s1
+[dense24_s1] dynamo graphs {'calls_captured': 5966, 'unique_graphs': 4} frames {'total': 5, 'ok': 5}
+[dense24_s1] done

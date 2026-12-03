@@ -55,8 +55,10 @@ for name, tag, colour, style in ARMS:
     steps = sorted(set.intersection(*(set(c) for c in curves[name])))
     if steps[0] == 0:
         steps = steps[1:]
+    end = max(k for cs in curves.values() for c in cs for k in c)   # the step the finished runs reach
+    done = sum(max(c) >= end for c in curves[name])
     ax.plot(steps, [st.mean(c[k] for c in curves[name]) for k in steps], style, color=colour, lw=1.4,
-            label=f"{name} ({len(curves[name])} seeds)")
+            label=f"{name} ({done} of {len(curves[name])} seeds to step {end:,})")
 ax.set_xlabel("step")
 ax.set_ylabel("loss on held-out solutions")
 ax.set_ylim(0.38, 1.0)
@@ -80,8 +82,9 @@ for label, ta, tb, colour, style in CONTRASTS:
     common = sorted(set.intersection(*(set(c) for c in per)))
     for c in per:
         bx.plot(sorted(c), [c[s] for s in sorted(c)], color=colour, lw=0.5, alpha=0.45)
-    bx.plot(common, [st.mean(c[k] for c in per) for k in common],
-            style, color=colour, lw=1.6, label=f"{label} ({len(per)} seeds)")
+    end = max(k for c in per for k in c)
+    bx.plot(common, [st.mean(c[k] for c in per) for k in common], style, color=colour, lw=1.6,
+            label=f"{label} ({sum(max(c) >= end for c in per)} seeds to step {end:,})")
 bx.set_xlabel("step")
 bx.set_ylabel("loss, first minus second")
 bx.axvline(24000, color="k", lw=0.6, ls=":")

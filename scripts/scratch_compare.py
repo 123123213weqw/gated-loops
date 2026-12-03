@@ -83,20 +83,20 @@ def main():
         print(f"\n{title}:")
         for a, b in CONTRASTS:
             ta, tb = dict(ARMS)[a], dict(ARMS)[b]
-            per = []
+            per = []          # (seed, mean, low, high), for the seeds in which both arms have finished
             for s in args.seeds:
                 if what == "loss":
                     if f"{ta}{s}" in done and f"{tb}{s}" in done:
-                        per.append(boot([x - y for x, y in zip(done[f"{ta}{s}"], done[f"{tb}{s}"])]))
+                        per.append((s,) + boot([x - y for x, y in zip(done[f"{ta}{s}"], done[f"{tb}{s}"])]))
                 elif f"{ta}{s}" in okv and f"{tb}{s}" in okv:
-                    per.append(boot([x - y for x, y in zip(okv[f"{ta}{s}"], okv[f"{tb}{s}"])]))
+                    per.append((s,) + boot([x - y for x, y in zip(okv[f"{ta}{s}"], okv[f"{tb}{s}"])]))
             if not per:
                 continue
-            mu = sum(p[0] for p in per) / len(per)
-            sd = (sum((p[0] - mu) ** 2 for p in per) / max(1, len(per) - 1)) ** 0.5
-            excl = sum(p[1] * p[2] > 0 for p in per)
+            mu = sum(p[1] for p in per) / len(per)
+            sd = (sum((p[1] - mu) ** 2 for p in per) / max(1, len(per) - 1)) ** 0.5
+            excl = sum(p[2] * p[3] > 0 for p in per)
             w, p_ = (".4f", ".4f") if what == "loss" else (".3f", ".3f")
-            cells = [f"s{i} {m:+{w}} [{lo:+{w}},{hi:+{w}}]" for i, (m, lo, hi) in zip(args.seeds, per)]
+            cells = [f"s{i} {m:+{w}} [{lo:+{w}},{hi:+{w}}]" for i, m, lo, hi in per]
             print(f"  {a:14s} minus {b:14s} " + "  ".join(cells)
                   + f"   mean {mu:+{p_}} sd {sd:{p_}}   {excl}/{len(per)} exclude 0")
 

@@ -1,0 +1,18 @@
+QUEUE START 10:59:46, 4 jobs, cards 0 1 2
+START dense24_s2 gpu2 11:15:29
+QUEUE START 11:33:29, 4 jobs, cards 0 1 2
+START loop12_s2 gpu0 12:23:53
+DONE dense24_s2 12:49:39   step  24000 train 0.5025 n=1 0.4077 per token 0.4536 93.88min
+START dense12_s2 gpu2 12:49:52
+EVAL dense24_s2 {"model": "dense24_s2", "file": "gsm8k_test.jsonl", "n": 1319, "acc": 0.2555, "capped": 16, "acc_finished": 0.2586, "mean_tokens": 184.9} (0.2 min) {"model": "dense24_s2", "file": "valid.jsonl", "n": 3000, "acc": 0.4787, "capped": 40, "acc_finished": 0.4851, "mean_tokens": 184.5} (0.5 min) 
+START mid12_s2 gpu1 12:57:54
+QUEUE START 13:01:56, 6 jobs, cards 0 1 2
+DONE dense12_s2 13:51:18   step  24000 train 0.5390 n=1 0.4280 per token 0.4756 61.2min
+EVAL dense12_s2 {"model": "dense12_s2", "file": "gsm8k_test.jsonl", "n": 1319, "acc": 0.2237, "capped": 31, "acc_finished": 0.229, "mean_tokens": 188.2} (0.1 min) {"model": "dense12_s2", "file": "valid.jsonl", "n": 3000, "acc": 0.3973, "capped": 36, "acc_finished": 0.4022, "mean_tokens": 180.7} (0.3 min) 
+START dense12_l5_s1 gpu2 13:53:00
+START adj12_s1 gpu2 13:53:15
+DONE loop12_s2 13:56:46   step  24000 train 0.5106 n=1 0.4145 per token 0.4606 92.6min
+EVAL loop12_s2 {"model": "loop12_s2", "file": "gsm8k_test.jsonl", "n": 1319, "acc": 0.2373, "capped": 39, "acc_finished": 0.2445, "mean_tokens": 203.6} (0.2 min) {"model": "loop12_s2", "file": "valid.jsonl", "n": 3000, "acc": 0.455, "capped": 33, "acc_finished": 0.4601, "mean_tokens": 185.6} (0.4 min) 
+START loop12_l5_s1 gpu0 13:59:47
+DONE adj12_s1 14:01:14   step    500 train 3.7336 n=1 1.7173 per token 1.7943 7.01min
+QUEUE START 14:02:55, 5 jobs, cards 0 1 2
