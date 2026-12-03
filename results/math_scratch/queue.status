@@ -150,3 +150,11 @@ MORE START mid12_s0 19:19:47
 DONE mid1_12_s0 19:21:39   step  24000 train 0.5082 n=1 0.4106 per token 0.4567 106.07min
 EVAL mid1_12_s0 {"model": "mid1_12_s0", "file": "gsm8k_test.jsonl", "n": 1319, "acc": 0.2585, "capped": 21, "acc_finished": 0.2627, "mean_tokens": 182.4} (0.1 min) {"model": "mid1_12_s0", "file": "valid.jsonl", "n": 3000, "acc": 0.465, "capped": 31, "acc_finished": 0.4699, "mean_tokens": 181.0} (0.3 min) 
 START loop360_12x2_s0 gpu3 19:24:36
+MORE mid12_s0 {"model": "mid12_s0", "file": "gsmsym.jsonl", "n": 5000, "acc": 0.1692, "capped": 176, "acc_finished": 0.1754, {"model": "mid12_s0", "file": "gsmsym_p1.jsonl", "n": 5000, "acc": 0.0572, "capped": 230, "acc_finished": 0.06 {"model": "mid12_s0", "file": "gsmsym_p2.jsonl", "n": 2500, "acc": 0.0232, "capped": 226, "acc_finished": 0.02 {"model": "mid12_s0", "file": "gsm1k.jsonl", "n": 1205, "acc": 0.2133, "capped": 36, "acc_finished": 0.2198, " {"model": "mid12_s0", "file": "math.jsonl", "n": 5000, "acc": 0.0302, "capped": 1821, "acc_finished": 0.0475,  
+MORE START mid12_s1 19:25:09
+MORE mid12_s1 {"model": "mid12_s1", "file": "gsmsym.jsonl", "n": 5000, "acc": 0.1538, "capped": 135, "acc_finished": 0.1581, {"model": "mid12_s1", "file": "gsmsym_p1.jsonl", "n": 5000, "acc": 0.0486, "capped": 224, "acc_finished": 0.05 {"model": "mid12_s1", "file": "gsmsym_p2.jsonl", "n": 2500, "acc": 0.0116, "capped": 206, "acc_finished": 0.01 {"model": "mid12_s1", "file": "gsm1k.jsonl", "n": 1205, "acc": 0.2116, "capped": 40, "acc_finished": 0.2189, " {"model": "mid12_s1", "file": "math.jsonl", "n": 5000, "acc": 0.0284, "capped": 2204, "acc_finished": 0.0508,  
+MORE ALL DONE 19:30:44
+DONE mid4_12_s0 19:40:18   step  24000 train 0.5244 n=1 0.4177 per token 0.4645 85.9min
+EVAL mid4_12_s0 {"model": "mid4_12_s0", "file": "gsm8k_test.jsonl", "n": 1319, "acc": 0.2525, "capped": 22, "acc_finished": 0.2567, "mean_tokens": 184.3} (0.1 min) {"model": "mid4_12_s0", "file": "valid.jsonl", "n": 3000, "acc": 0.4173, "capped": 31, "acc_finished": 0.4217, "mean_tokens": 181.0} (0.3 min) 
+ALL DONE 19:42:20
+DONE dense12_48k_s0 19:50:11   step  48000 train 0.4846 n=1 0.3974 per token 0.4416 144.48min

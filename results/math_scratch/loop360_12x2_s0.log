@@ -1,1 +1,7 @@
 [loop360_12x2_s0] arch loop x2: 12 distinct layers, 24 passes; 118.0M parameters in the body, 165.2M with the embeddings
+  step      0 train    -- n=1 10.9199 per token 10.9144 1.21min
+  step    500 train 3.2963 n=1 1.4967 per token 1.5711 7.1min
+  step   1000 train 1.6877 n=1 0.9939 per token 1.0662 11.51min
+  step   1500 train 1.3837 n=1 0.8485 per token 0.9194 15.9min
+  step   2000 train 1.2465 n=1 0.7732 per token 0.8405 20.34min
+  step   2500 train 1.1550 n=1 0.7236 per token 0.7902 24.75min
