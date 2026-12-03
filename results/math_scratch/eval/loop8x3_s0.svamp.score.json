@@ -1,0 +1,1 @@
+{"model": "loop8x3_s0", "file": "svamp.jsonl", "n": 1000, "acc": 0.379, "capped": 3, "acc_finished": 0.3801, "mean_tokens": 116.4}

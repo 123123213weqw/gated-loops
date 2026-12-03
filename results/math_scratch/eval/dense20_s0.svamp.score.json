@@ -1,0 +1,1 @@
+{"model": "dense20_s0", "file": "svamp.jsonl", "n": 1000, "acc": 0.419, "capped": 4, "acc_finished": 0.4207, "mean_tokens": 102.0}

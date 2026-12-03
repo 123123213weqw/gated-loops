@@ -1,0 +1,1 @@
+{"model": "dense12_48k_s0", "file": "asdiv.jsonl", "n": 2159, "acc": 0.4766, "capped": 47, "acc_finished": 0.4872, "mean_tokens": 135.6}

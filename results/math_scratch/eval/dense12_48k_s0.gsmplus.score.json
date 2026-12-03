@@ -1,0 +1,1 @@
+{"model": "dense12_48k_s0", "file": "gsmplus.jsonl", "n": 9205, "acc": 0.1668, "capped": 407, "acc_finished": 0.1745, "mean_tokens": 237.4}
