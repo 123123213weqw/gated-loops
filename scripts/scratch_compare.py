@@ -47,6 +47,22 @@ GROUPS = {
 ARMS, CONTRASTS = GROUPS["main"]
 
 
+def mcnemar(first, second):
+    """the discordant pairs and the exact two-sided p of a paired accuracy comparison
+
+    b counts the problems the first arm gets right and the second wrong, c the
+    other way round; under the null b is binomial(b + c, 1/2)."""
+    from math import comb
+
+    b = sum(1 for x, y in zip(first, second) if x and not y)
+    c = sum(1 for x, y in zip(first, second) if y and not x)
+    if b + c == 0:
+        return "  [0/0]"
+    k = min(b, c)
+    p = 2 * sum(comb(b + c, i) for i in range(k + 1)) / 2 ** (b + c)
+    return f"  [{b}/{c} p={min(1.0, p):.3f}]"
+
+
 def boot(d, n=4000, groups=None):
     """paired bootstrap over problems, or over clusters of them when groups is given
 
@@ -157,7 +173,8 @@ def main():
             sd = (sum((p[1] - mu) ** 2 for p in per) / max(1, len(per) - 1)) ** 0.5
             excl = sum(p[2] * p[3] > 0 for p in per)
             w, p_ = (".4f", ".4f") if what == "loss" else (".3f", ".3f")
-            cells = [f"s{i} {m:+{w}} [{lo:+{w}},{hi:+{w}}]" for i, m, lo, hi in per]
+            cells = [f"s{i} {m:+{w}} [{lo:+{w}},{hi:+{w}}]" + (mcnemar(okv[f"{ta}{i}"], okv[f"{tb}{i}"]) if what == "acc" else "")
+                     for i, m, lo, hi in per]
             print(f"  {a:22s} minus {b:22s} " + "  ".join(cells)
                   + f"   mean {mu:+{p_}} sd {sd:{p_}}   {excl}/{len(per)} exclude 0")
 
