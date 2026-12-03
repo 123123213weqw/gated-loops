@@ -1228,7 +1228,7 @@ comparison at half and at double 1e-3, two seeds each (a third is running):
 |---|---|---|---|---|---|
 | 5e-4 | 0, 1, 2 | 0.4265 | 0.4173 | -0.0092 +- 0.0026 | dense-12's, within 0.0004 of its best |
 | 1e-3 | 0, 1, 2 | 0.4279 | 0.4131 | -0.0148 +- 0.0017 | both, within 0.0001 |
-| 2e-3 | 0, 1 | 0.4318 | 0.4130 | -0.0188 +- 0.0029 | the loop's, within 0.0000 |
+| 2e-3 | 0, 1, 2 | 0.4325 | 0.4132 | -0.0193 +- 0.0022 | the loop's, within 0.0000 |
 
 The dense model is flat from 5e-4 to 1e-3 (+0.0004) and 0.0039 worse at 2e-3;
 the loop is best at 1e-3 and at 2e-3, 0.0042 worse at 5e-4. So each arm is
@@ -1348,8 +1348,7 @@ running. Absolute losses here are not comparable with the column beside them:
 the genre is far from the training corpus, so every arm reads 2.46-2.68 rather
 than 0.41.
 
-**What this does not settle.** A third seed at 2e-3, the one rate still on
-two seeds. Five passes through the middle. Whether the lead survives at twice
+**What this does not settle.** Five passes through the middle. Whether the lead survives at twice
 the parameter count: the 360M-shape arms are running. And whether it survives
 a corpus whose solutions are not this formulaic — every set here is GSM8K
 word problems or a variant of them. And it is 71M-113M parameters and 393M tokens of
