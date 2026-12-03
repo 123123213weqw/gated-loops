@@ -1163,7 +1163,11 @@ of 1,000 and 1,483 of 2,159, and the rest is too few to resolve anything.
 
 **What it costs.** Twice the training and decode compute of dense-12 per
 token, and the same as dense-24. The dense-12 model trained on the loop's
-compute, 48,000 steps, is running.
+compute, 48,000 steps, is running: at 41,000 steps it reads 0.4104, already
+past the loop's 0.4116 at the same number of layer passes, so at equal compute
+the dense model recovers what the loop gains at equal parameters. Both
+statements are true at once and the choice between them is the user's: same
+parameters and more compute, or same compute and more parameters.
 
 **Eight samples and a vote help all three, and do not change the order.** The
 loop's case here is compute that is not parameters, so the natural question is
