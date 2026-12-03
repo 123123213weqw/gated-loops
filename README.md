@@ -46,7 +46,10 @@ with Adafactor it is 0.0030 behind on two. The lead is the loop's 12% shorter
 schedule: a dense model trained on that schedule matches the loop to 0.0002,
 and across four rates the loop is level at the dense model's best rate and
 behind below it under AdamW, behind at every rate under Adafactor. Removing
-the second pass from a trained loop costs 0.0002 nats. The optimizer moves
+the second pass from a trained loop costs 0.0002 nats. Without the gate and
+with the dense model's own schedule, a block at the front run twice at full
+strength is 0.023 behind the dense model on two seeds, with a third more
+compute. The optimizer moves
 the control by 0.045, fifteen times the loop effect, and the best loop is
 behind the best control. A gate
 computed from the input grows four times as large and buys nothing over the
@@ -522,8 +525,10 @@ whole of what separated the loop arms from the dense arm before.
 
 ![matched windows](figures/fig9_matched_windows.png)
 
-The figure compares the loop arms with the dense arm on its 3600-step cosine
-and predates the schedule-matched arm; read it for the order among the loops.
+Each loop against the dense arm trained on the loop's schedule, at every
+step: the three-seed mean is above zero at every step for all four windows,
+nearest at the front. The same four curves against the 3600-step dense arm,
+in which three of them cross zero, is `figures/fig9_vs_long_cosine.png` (`fig_windows.py --dense long`).
 
 **Where the arms separate.** Against the dense arm on its 3600-step cosine the
 loops sit 0.003-0.008 behind it at step 250 (the 2:6 mean of -0.008 is one seed
@@ -892,6 +897,25 @@ AdamW and with the largest under Adafactor. So at the dense model's best rate
 the loop is level or behind under both optimizers, and the end is bracketed on
 both sides.
 
+**A loop at full strength, on the dense model's own schedule, is 0.023
+behind.** Every arm above gave the loop a gate the model kept at 1.5% and a
+schedule 12% shorter. This is the loop without either: the block 2:6 run
+twice at full strength from the first step, no gate, and the control's own
+13,950 steps and cosine, so the loop reads the same tokens and spends a third
+more compute on them. Adafactor at 1e-5, the recipe of the best control, two
+seeds (`scripts/run49.sh`). The cost is paid at step 0, +0.0301 on both
+seeds, and it is not earned back: loop minus control +0.020 to +0.030 at
+every evaluation, and at the last step +0.0222 [+0.0200, +0.0244] and +0.0232
+[+0.0211, +0.0254] (2.3083 and 2.3091 against 2.2861 and 2.2860). At equal
+FLOPs, the loop at 12,000 steps, it is +0.0247 and +0.0250. This is the
+comparison for a reader who does not mind the extra training compute, and the
+answer is the same as at equal FLOPs. Here the model does rely on its second
+pass: taken out of the trained checkpoint it costs +0.0297 [+0.0269, +0.0325]
+and +0.0303 [+0.0276, +0.0331] (`scripts/probe_pass.py`), which is what the
+duplication cost at step 0. The pass pays for its own insertion and adds
+nothing on top: without it the 28 layers it was inserted into are 0.037 behind
+the control (2.3235 against 2.2866), with it the whole loop is 0.022 behind.
+
 **The pass itself is worth 0.0002 nats.** The gates fold into the output
 projections of the exported checkpoint, so the file holds a plain 32-layer
 stack in which the second pass is four layers with scaled-down weights. Take
@@ -1067,6 +1091,7 @@ six-step smoke test before the long run.
 | step-0 losses differ by 0.0004 between the compiled and the eager path | the order of bfloat16 arithmetic. Compare arms compiled the same way, never an arm against a log from the other path. |
 | three checkpoints with commonsense scores and no code scores | the audit was requeued onto a card whose training run had not finished, and vLLM could not start there; the run marked them done all the same. Mark a checkpoint done when its score file exists. |
 | an effect of 0.003 whose interval excludes zero, and reverses | the paired bootstrap over 256 validation blocks measures which blocks were scored, not the seed or the optimizer. Here the seeds agreed to 0.0005 and the optimizer flipped the sign, and moved the control fifteen times further than the effect. Give every arm its own best settings before reading a loop effect. |
+| the next queued job lands on a card whose evaluation is about to start | the queue took a card as free the moment its training run exited; the evaluation that follows the run claims its memory about 40 seconds later, and two queues polling the same cards both saw it free. One evaluation started on 0.15 of the card and could not fit its cache; one training run started under an evaluation that wanted 60% of the card. A card now counts as free only after 90 seconds below the threshold, and an evaluation gets at least 0.45 of a card. |
 | a loop arm 0.007 ahead of the dense arm at equal tokens, in all three seeds | every arm had a cosine of its own length, 3086 steps for the loop and 3600 for the dense model, so at the equal-token step the loop arm was further down its schedule, 0.36 of peak against 0.49, and at lr 1e-4 that was worth more than the pass. The seeds agreed because they shared the schedule. Train the control on the other arm's schedule, or compare at the same fraction of it, before reading equal tokens. |
 
 ## What to try next
@@ -1145,7 +1170,7 @@ measure.py       pretrained baselines: BPB, MC accuracy, decode throughput
 eval_mc.py       multiple-choice scoring by log-likelihood
 figures.py       builds figures/ from results/
 fig_identity.py  builds fig8 from the layer_identity logs
-fig_windows.py   builds fig9 from the matched-window retrofit runs
+fig_windows.py   builds fig9 from the matched-window retrofit runs, against the dense arm on the loop's schedule or on its own
 serve_status.py  read-only live status page over the jsonl logs
 verify_stats.py  paired bootstrap over per-block validation losses
 oracle_check.py  HumanEval harness check against the canonical solutions
@@ -1175,9 +1200,18 @@ scripts/probe_pass.py  what the second pass is worth to a trained looped checkpo
 scripts/diag_clip.py  the gates' share of the clipped gradient norm
 scripts/smoke_compile.sh  the fast configuration against the old one on the same twelve steps
 scripts/bench_decode.py  how long one decode step takes, by dtype and batch size
+scratch_lm.py    from-scratch trainer: dense, looped, adjacent and block stacks at one parameter count (section 17)
+scratch_eval.py  generated answers to held-out problems and to the GSM8K test set, with vLLM
+scripts/math_pool.py  the training pool and the held-out problems for the from-scratch runs, split by problem
+scripts/math_overlap.py  do the scored test problems appear in that pool
+scripts/scratch_pool.py  the TinyStories version of the pool; built, and not trained on
+scripts/scratch_compare.py  the from-scratch arms against each other: loss and accuracy, paired within a seed
+scripts/gpu_queue.sh  run the jobs of a file as cards come free, and score each checkpoint on its card
+fig_scratch.py   builds fig10 from the from-scratch logs
 scripts/         run launchers and log analysers
 results/         raw jsonl and per-item scores (loopgate/, retrofit*/, qwen3/, gsm8k/, gsm8k3/, code2/, measure.jsonl,
-                 pretrain1/, gatein1/, rep4090/, rep_l40/, lr_l40/ and mech_l40/ for section 16, pretrain_damage/ for its cost table);
+                 pretrain1/, gatein1/, rep4090/, rep_l40/, lr_l40/ and mech_l40/ for section 16, pretrain_damage/ for its cost table,
+                 retrofit11/ for section 13's dense arm on the loop's schedule, math_scratch/ and math_scratch/eval/ for section 17);
                  results/identity/ has the layer scans, results/gsm8k3/eval, results/code2/exp/eval and
                  results/pretrain1/eval/pt the per-problem results
 ```

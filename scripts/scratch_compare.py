@@ -50,6 +50,7 @@ def main():
     ap.add_argument("--results", default="results/math_scratch")
     ap.add_argument("--seeds", type=int, nargs="*", default=[0, 1, 2])
     ap.add_argument("--bench", default="gsm8k_test", help="which scored problem file to read")
+    ap.add_argument("--trace", nargs=2, metavar=("ARM", "ARM"), help="also print this contrast at every evaluation step")
     args = ap.parse_args()
     res = args.results
     loss, acc, okv, done = {}, {}, {}, {}
@@ -98,6 +99,17 @@ def main():
             cells = [f"s{i} {m:+{w}} [{lo:+{w}},{hi:+{w}}]" for i, (m, lo, hi) in zip(args.seeds, per)]
             print(f"  {a:14s} minus {b:14s} " + "  ".join(cells)
                   + f"   mean {mu:+{p_}} sd {sd:{p_}}   {excl}/{len(per)} exclude 0")
+
+    if args.trace:
+        ta, tb = args.trace
+        print(f"\n{ta} minus {tb} on held-out solutions at every evaluation, by seed "
+              f"(positive: {ta} worse):")
+        logs = {f"{t}{k}": {r["step"]: r["samples"] for r in rows(res, f"{t}{k}")} for t in (ta, tb) for k in args.seeds}
+        common = set.intersection(*(set(v) for v in logs.values()))
+        for s in sorted(common):
+            vals = [sum(p - q for p, q in zip(logs[f"{ta}{k}"][s], logs[f"{tb}{k}"][s])) / len(logs[f"{ta}{k}"][s])
+                    for k in args.seeds]
+            print(f"  step {s:>6d}  mean {sum(vals) / len(vals):+.4f}   " + "  ".join(f"{v:+.4f}" for v in vals))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,11 @@
+== p5_2_6_s0_s13950
+Loading weights:   0%|          | 0/354 [00:00<?, ?it/s]Loading weights: 100%|██████████| 354/354 [00:00<00:00, 5150.42it/s]
+with the second pass   32 layers  loss 2.2938
+without it             28 layers  loss 2.3235
+removing the pass costs +0.0297 [+0.0269, +0.0325] nats (19s)
+== p5_2_6_s1_s13950
+Loading weights:   0%|          | 0/354 [00:00<?, ?it/s]Loading weights: 100%|██████████| 354/354 [00:00<00:00, 7946.82it/s]
+with the second pass   32 layers  loss 2.2948
+without it             28 layers  loss 2.3251
+removing the pass costs +0.0303 [+0.0276, +0.0331] nats (13s)
+PROBE DONE

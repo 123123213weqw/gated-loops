@@ -29,3 +29,8 @@
   step 12000 train 2.3302 n=2 2.3110 199.1min
   step 12500 train 2.3373 n=2 2.3111 207.18min
   step 13000 train 2.3262 n=2 2.3097 215.17min
+  step 13500 train 2.3478 n=2 2.3091 223.18min
+  step 13950 train 2.1192 n=2 2.3091 230.87min
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:06<00:00,  6.18s/it]Writing model shards: 100%|██████████| 1/1 [00:06<00:00,  6.18s/it]
+  exported /data/wangyue/runs/rep4090/ckpt/p5_2_6_s1_s13950
+[p5_2_6_s1] done
