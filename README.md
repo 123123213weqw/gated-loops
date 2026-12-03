@@ -1077,6 +1077,12 @@ added. 9,205 problems, none of them in the pool.
 | mid-12 - loop-12x2 | -0.0032 +- 0.0015 | +0.011 +- 0.016 | +0.010 +- 0.004 | +0.013 +- 0.006 |
 | adjacent-12x2 - loop-12x2 (seed 0) | +0.0096 | -0.040 | +0.014 | +0.003 |
 
+On GSM-Plus the discordant pairs of the accuracy comparison, first arm right
+and second wrong against the other way round, McNemar's test within a seed:
+mid-12 against dense-12, 812/564, 788/542 and 754/568 on the three seeds,
+p < 0.001 in each; loop-12x2 against dense-12, 720/641 (p = 0.034), 760/580
+(p < 0.001) and 718/648 (p = 0.062).
+
 Loss by seed, loop minus dense-12: -0.0167 [-0.0182, -0.0152], -0.0141
 [-0.0156, -0.0126], -0.0135 [-0.0150, -0.0120]; loop minus dense-24: +0.0063
 [+0.0047, +0.0078], +0.0082 [+0.0067, +0.0096], +0.0068 [+0.0053, +0.0082].
