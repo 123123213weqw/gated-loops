@@ -1,0 +1,1 @@
+{"model": "adj12_s0", "file": "valid.jsonl", "n": 3000, "acc": 0.423, "capped": 23, "acc_finished": 0.4263, "mean_tokens": 178.4}

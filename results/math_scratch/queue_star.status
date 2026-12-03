@@ -16,3 +16,7 @@ EVAL loop12_s2 {"model": "loop12_s2", "file": "gsm8k_test.jsonl", "n": 1319, "ac
 START loop12_l5_s1 gpu0 13:59:47
 DONE adj12_s1 14:01:14   step    500 train 3.7336 n=1 1.7173 per token 1.7943 7.01min
 QUEUE START 14:02:55, 5 jobs, cards 0 1 2
+DONE mid12_s2 14:56:52   step  24000 train 0.5118 n=1 0.4119 per token 0.4582 117.72min
+EVAL mid12_s2 {"model": "mid12_s2", "file": "gsm8k_test.jsonl", "n": 1319, "acc": 0.2426, "capped": 19, "acc_finished": 0.2462, "mean_tokens": 188.5} (0.3 min) {"model": "mid12_s2", "file": "valid.jsonl", "n": 3000, "acc": 0.4487, "capped": 32, "acc_finished": 0.4535, "mean_tokens": 183.4} (0.4 min) 
+ALL DONE 15:01:52
+START dense12_l20_s1 gpu1 15:03:05

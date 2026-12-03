@@ -1,0 +1,1 @@
+{"model": "mid12_s0", "file": "valid.jsonl", "n": 3000, "acc": 0.4817, "capped": 30, "acc_finished": 0.4865, "mean_tokens": 181.9}

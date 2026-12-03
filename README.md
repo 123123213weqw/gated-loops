@@ -76,7 +76,10 @@ weights, on 393M tokens of maths word problems, 12 layers run twice against
 held-out solutions and +5.9 +- 0.2 points of held-out accuracy, at twice the
 compute. Against 24 distinct layers, the same passes with twice the
 parameters, it is 0.0071 +- 0.0010 nats behind. It recovers two thirds of
-what doubling the layers buys. GSM8K, which does not resolve a difference of
+what doubling the layers buys. Leaving the first two and the last two layers
+unshared is better still: four passes fewer, 0.0032 +- 0.0015 nats ahead of
+the whole stack twice, and 0.0038 +- 0.0005 nats behind dense-24, which has
+twice the parameters. GSM8K, which does not resolve a difference of
 this size: 0.246, 0.236 and 0.268 (section 17).
 
 **Is the loop used at all?** Yes, but differently in the two settings. On the
@@ -104,7 +107,7 @@ generation cap had invalidated a whole section. Everything below was re-run.
 | inference cost never measured | decode benchmark | linear in passes: 32 vs 24 passes is 0.77x |
 | which layers get repeated was never varied | four 4-layer windows (2:6, 5:9, 9:13, 17:21), 3 seeds each, equal width; run twice, the second time with the training pool cleaned and 512 blocks scored | front beats middle by 0.003 and back by 0.007 at equal FLOPs; the earlier 0.027 was mostly window width |
 | a loop arm ahead of the dense arm at equal tokens (section 13, second version) | the dense arm trained on the loop's own 3086-step schedule, 3 seeds (`results/retrofit11`) | behind in every window: front +0.0019 +- 0.0012 at the last step, the others +0.005 to +0.020 |
-| every language run added a pass to a dense checkpoint; none trained a looped model from scratch against a dense one with as many parameters | five stacks from random weights on maths word problems, 3 seeds (`results/math_scratch`) | 12 layers twice against 12 once: **-0.0148 +- 0.0017** nats on held-out solutions and +0.059 +- 0.002 of held-out accuracy, at twice the compute; against 24 layers, +0.0071 +- 0.0010 |
+| every language run added a pass to a dense checkpoint; none trained a looped model from scratch against a dense one with as many parameters | five stacks from random weights on maths word problems, 3 seeds (`results/math_scratch`) | 12 layers twice against 12 once: **-0.0148 +- 0.0017** nats on held-out solutions and +0.059 +- 0.002 of held-out accuracy, at twice the compute; against 24 layers, +0.0071 +- 0.0010. With the first two and last two layers unshared, -0.0180 and +0.0038 |
 | thinking regime never tested properly | self-distillation on own traces, four windows, 2 seeds, 500 held-out traces scored one by one, all 1319 test problems at three caps | no window differs from dense: 0.870-0.883 against 0.881; every loop 0.013-0.025 nats behind on held-out traces |
 | code experiments void | the model's own passing solutions to 427 MBPP problems; harness checked against the reference solutions | fine-tuning costs 0.125 on HumanEval; the loops are a further 0.01-0.06 below dense |
 | is the loop doing anything at all? | pass-by-pass probes | synthetic: one hop per pass; LM: second pass worth 0.016 nats, 40% of the first pass's update |
@@ -1047,12 +1050,14 @@ to GSM8K at a 640-token cap, the last boxed expression or number compared with
 the answer. Paired over problems within a seed, mean +- sd over seeds, loss of
 the first named minus the second and accuracy of the first minus the second.
 
-**Three seeds** (`results/math_scratch`):
+**Three seeds** (`results/math_scratch`; adjacent-12x2 one seed so far):
 
 | arm | passes | parameters | loss on held-out solutions | held-out accuracy (3,000) | GSM8K (1,319) |
 |---|---|---|---|---|---|
 | dense-24 | 24 | 113.3M | 0.4061 | 0.479 | 0.268 |
+| mid-12 | 20 | 70.8M | 0.4099 | 0.466 | 0.256 |
 | loop-12x2 | 24 | 70.8M | 0.4131 | 0.455 | 0.246 |
+| adjacent-12x2 | 24 | 70.8M | 0.4213 | 0.423 | 0.255 |
 | dense-12 | 12 | 70.8M | 0.4279 | 0.396 | 0.236 |
 
 | first minus second | loss on held-out solutions | held-out accuracy | GSM8K |
@@ -1060,6 +1065,10 @@ the first named minus the second and accuracy of the first minus the second.
 | loop-12x2 - dense-12, same parameters | **-0.0148 +- 0.0017** | **+0.059 +- 0.002** | +0.010 +- 0.020 |
 | loop-12x2 - dense-24, same passes | +0.0071 +- 0.0010 | -0.024 +- 0.022 | -0.022 +- 0.007 |
 | dense-12 - dense-24 | +0.0218 +- 0.0014 | -0.083 +- 0.023 | -0.032 +- 0.014 |
+| mid-12 - dense-12, same parameters | **-0.0180 +- 0.0016** | **+0.070 +- 0.017** | +0.020 +- 0.020 |
+| mid-12 - dense-24 | +0.0038 +- 0.0005 | -0.013 +- 0.025 | -0.012 +- 0.005 |
+| mid-12 - loop-12x2 | -0.0032 +- 0.0015 | +0.011 +- 0.016 | +0.010 +- 0.004 |
+| adjacent-12x2 - loop-12x2 (seed 0) | +0.0096 | -0.040 | +0.014 |
 
 Loss by seed, loop minus dense-12: -0.0167 [-0.0182, -0.0152], -0.0141
 [-0.0156, -0.0126], -0.0135 [-0.0150, -0.0120]; loop minus dense-24: +0.0063
@@ -1092,6 +1101,24 @@ the extra parameters pay late.
 
 ![from scratch](figures/fig10_from_scratch.png)
 
+**Where the repeat sits matters as much as how many passes it makes.** mid-12
+runs layers 2 to 9 twice and keeps two layers of its own at each end. It
+makes four passes fewer than the whole stack twice and is 0.0032 +- 0.0015
+nats better than it (-0.0021, -0.0050, -0.0026; every interval excluding
+zero), and 1.1 points better on both accuracy measures (+0.011 +- 0.016 on
+held-out accuracy, +0.010 +- 0.004 on GSM8K). It recovers 83% of the loss
+between dense-12 and dense-24, where the whole stack twice recovers 68%.
+Against dense-24 it is level on GSM8K, -0.012 +- 0.005 with no interval
+excluding zero, and 0.013 +- 0.025 behind on held-out accuracy, the seeds on
+both sides of zero (+0.015, -0.024, -0.030). adjacent-12x2, each
+pair of layers twice in a row, has loop-12x2's parameters and its passes and
+a third of its gain: -0.0071 against dense-12 and +0.0096 against loop-12x2
+on its one seed, and 0.040 behind it on held-out accuracy. So the first two
+and last two layers are better left unshared, and the shared block wants to
+be whole rather than a pair of neighbours. Two is not a tuned number here:
+one layer and four layers left unshared at each end, and a third pass through
+the middle, are running.
+
 **GSM8K does not resolve the equal-parameter difference.** +0.010 +- 0.020,
 with one seed's interval excluding zero. At 1,319 problems and accuracies near
 a quarter a paired interval is about 0.025 either side, where the loss on
@@ -1104,8 +1131,8 @@ token, and the same as dense-24. The dense-12 model trained on the loop's
 compute, 48,000 steps, is running.
 
 **What this does not settle.** One rate, 1e-3, for every arm; the two arms of
-the equal-parameter comparison are being rerun at half and at double it.
-Where the repeat sits, and more of it: adjacent-12x2, mid-12, and 8 layers
+the equal-parameter comparison are being rerun at half and at double it. How
+many layers to leave unshared, a third pass through the middle, and 8 layers
 three times and 6 layers four times against dense models with as many
 parameters are running. And it is 71M-113M parameters and 393M tokens of
 GSM8K-style word problems. The direction is the synthetic task's: a shared

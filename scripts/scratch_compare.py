@@ -15,14 +15,36 @@ import json
 import os
 import random
 
-# name, tag prefix; parameters and passes per arm: dense-24 84.9M and 24
-# passes, dense-12 42.5M and 12, loop-12x2 and adjacent-12x2 42.5M and 24,
-# mid-12 42.5M and 20
-ARMS = [("dense-24", "dense24_s"), ("dense-12", "dense12_s"), ("loop-12x2", "loop12_s"),
-        ("mid-12", "mid12_s"), ("adjacent-12x2", "adj12_s")]
-CONTRASTS = [("loop-12x2", "dense-12"), ("mid-12", "dense-12"), ("adjacent-12x2", "dense-12"),
-             ("loop-12x2", "dense-24"), ("mid-12", "dense-24"), ("adjacent-12x2", "dense-24"),
-             ("dense-12", "dense-24"), ("adjacent-12x2", "loop-12x2"), ("mid-12", "loop-12x2")]
+# name, tag prefix, parameters in the body in millions, passes per token
+GROUPS = {
+    "main": (
+        [("dense-24", "dense24_s", 84.9, 24), ("dense-12", "dense12_s", 42.5, 12), ("loop-12x2", "loop12_s", 42.5, 24),
+         ("mid-12", "mid12_s", 42.5, 20), ("adjacent-12x2", "adj12_s", 42.5, 24)],
+        [("loop-12x2", "dense-12"), ("mid-12", "dense-12"), ("adjacent-12x2", "dense-12"),
+         ("loop-12x2", "dense-24"), ("mid-12", "dense-24"), ("adjacent-12x2", "dense-24"),
+         ("dense-12", "dense-24"), ("mid-12", "loop-12x2"), ("adjacent-12x2", "loop-12x2")]),
+    # more sharing at 24 passes; the loop with unique entry and exit layers pushed further; dense references
+    "deep": (
+        [("dense-24", "dense24_s", 84.9, 24), ("dense-20", "dense20_s", 70.7, 20), ("dense-16", "dense16_s", 56.6, 16),
+         ("dense-12", "dense12_s", 42.5, 12), ("mid-12", "mid12_s", 42.5, 20), ("mid-12x3", "mid12x3_s", 42.5, 28),
+         ("mid-1-12x2", "mid1_12_s", 42.5, 22), ("mid-4-12x2", "mid4_12_s", 42.5, 16),
+         ("loop-12x2", "loop12_s", 42.5, 24), ("dense-8", "dense8_s", 28.3, 8), ("loop-8x3", "loop8x3_s", 28.3, 24),
+         ("dense-6", "dense6_s", 21.2, 6), ("loop-6x4", "loop6x4_s", 21.2, 24),
+         ("dense-12, 48k steps", "dense12_48k_s", 42.5, 12)],
+        [("mid-12x3", "mid-12"), ("mid-12x3", "dense-24"), ("mid-1-12x2", "mid-12"), ("mid-4-12x2", "mid-12"),
+         ("loop-8x3", "dense-8"), ("loop-8x3", "dense-12"), ("loop-6x4", "dense-6"), ("loop-6x4", "dense-8"),
+         ("dense-12, 48k steps", "loop-12x2"), ("dense-20", "mid-12x3"), ("dense-20", "mid-12"),
+         ("dense-16", "mid-4-12x2"), ("dense-16", "loop-8x3")]),
+    # the equal-parameter comparison at half and at double the rate, against the runs at 1e-3
+    "lr": (
+        [("dense-12 1e-3", "dense12_s", 42.5, 12), ("loop-12x2 1e-3", "loop12_s", 42.5, 24),
+         ("dense-12 5e-4", "dense12_l5_s", 42.5, 12), ("loop-12x2 5e-4", "loop12_l5_s", 42.5, 24),
+         ("dense-12 2e-3", "dense12_l20_s", 42.5, 12), ("loop-12x2 2e-3", "loop12_l20_s", 42.5, 24)],
+        [("loop-12x2 5e-4", "dense-12 5e-4"), ("loop-12x2 2e-3", "dense-12 2e-3"),
+         ("dense-12 5e-4", "dense-12 1e-3"), ("dense-12 2e-3", "dense-12 1e-3"),
+         ("loop-12x2 5e-4", "loop-12x2 1e-3"), ("loop-12x2 2e-3", "loop-12x2 1e-3")]),
+}
+ARMS, CONTRASTS = GROUPS["main"]
 
 
 def boot(d, n=4000):
@@ -46,16 +68,19 @@ def planned(results, tag):
 
 
 def main():
+    global ARMS, CONTRASTS
     ap = argparse.ArgumentParser()
     ap.add_argument("--results", default="results/math_scratch")
     ap.add_argument("--seeds", type=int, nargs="*", default=[0, 1, 2])
     ap.add_argument("--bench", default="gsm8k_test", help="which scored problem file to read")
-    ap.add_argument("--trace", nargs=2, metavar=("ARM", "ARM"), help="also print this contrast at every evaluation step")
+    ap.add_argument("--trace", nargs=2, metavar=("TAG", "TAG"), help="also print this contrast at every evaluation step, by tag prefix")
+    ap.add_argument("--group", default="main", choices=sorted(GROUPS), help="which arms to compare")
     args = ap.parse_args()
+    ARMS, CONTRASTS = GROUPS[args.group]
     res = args.results
     loss, acc, okv, done = {}, {}, {}, {}
-    print(f"{'arm':14s}" + "".join(f"{'seed' + str(s):>22s}" for s in args.seeds) + f"{'mean':>16s}")
-    for name, tag in ARMS:
+    print(f"{'arm':22s}{'params':>7s}{'passes':>7s}" + "".join(f"{'seed' + str(s):>22s}" for s in args.seeds) + f"{'mean':>16s}")
+    for name, tag, params, passes in ARMS:
         cells, ls, acls = [], [], []
         for s in args.seeds:
             t = f"{tag}{s}"
@@ -76,13 +101,14 @@ def main():
                 cells.append(f"{sum(sp) / len(sp):9.4f}  {'--':>9s}".rjust(22))
             ls.append(sum(sp) / len(sp))
         m = f"{sum(ls) / len(ls):9.4f}  {sum(acls) / len(acls):.3f}" if ls and len(acls) == len(ls) else ""
-        print(f"{name:14s}" + "".join(cells) + m.rjust(16))
+        print(f"{name:22s}{params:6.1f}M{passes:>7d}" + "".join(cells) + m.rjust(16))
 
+    tags = {name: tag for name, tag, _, _ in ARMS}
     for what, title in (("loss", "loss on held-out solutions, first minus second (negative is better)"),
                         ("acc", f"accuracy on {args.bench}, first minus second (positive is better)")):
         print(f"\n{title}:")
         for a, b in CONTRASTS:
-            ta, tb = dict(ARMS)[a], dict(ARMS)[b]
+            ta, tb = tags[a], tags[b]
             per = []          # (seed, mean, low, high), for the seeds in which both arms have finished
             for s in args.seeds:
                 if what == "loss":
@@ -97,11 +123,11 @@ def main():
             excl = sum(p[2] * p[3] > 0 for p in per)
             w, p_ = (".4f", ".4f") if what == "loss" else (".3f", ".3f")
             cells = [f"s{i} {m:+{w}} [{lo:+{w}},{hi:+{w}}]" for i, m, lo, hi in per]
-            print(f"  {a:14s} minus {b:14s} " + "  ".join(cells)
+            print(f"  {a:22s} minus {b:22s} " + "  ".join(cells)
                   + f"   mean {mu:+{p_}} sd {sd:{p_}}   {excl}/{len(per)} exclude 0")
 
     if args.trace:
-        ta, tb = args.trace
+        ta, tb = (tags[t] if t in tags else t for t in args.trace)
         print(f"\n{ta} minus {tb} on held-out solutions at every evaluation, by seed "
               f"(positive: {ta} worse):")
         logs = {f"{t}{k}": {r["step"]: r["samples"] for r in rows(res, f"{t}{k}")} for t in (ta, tb) for k in args.seeds}
