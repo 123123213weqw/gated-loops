@@ -1135,14 +1135,16 @@ be whole rather than a pair of neighbours.
 
 **A third pass through the middle keeps paying, and at three the 42.5M model
 is ahead of dense-24.** mid-12x3 runs layers 2 to 9 three times, 28 passes,
-seed 0: 0.3991 on held-out solutions, 0.0105 [-0.0119, -0.0090] better than
-the same block twice, and 0.0063 [-0.0077, -0.0048] better than dense-24,
-which has twice the parameters and four fewer passes. On GSM8K it reads
-0.2949 against mid-12's 0.2540 (+4.1 points, 172/118 discordant, p = 0.002)
-and dense-24's 0.2707 (+2.4, 152/120, p = 0.06). So two passes is not an
-optimum, it is the number every earlier run happened to use: the middle block
-can be run three times and the model gets better at a linear cost in compute.
-One seed, and a fourth and fifth pass are not measured.
+two seeds: 0.3991 and 0.3999 on held-out solutions, 0.0094 +- 0.0014 better
+than the same block twice (-0.0104, -0.0084) and 0.0057 +- 0.0007 better than
+dense-24 (-0.0062, -0.0052), which has twice the parameters and four fewer
+passes. On GSM8K it reads 0.2949 and 0.2782 against dense-24's 0.2707 and
+0.2767: +2.4 points on the first seed (152/120, p = 0.06) and +0.2 on the
+second (150/148, p = 0.95), so the accuracy does not confirm the loss
+difference on one seed of two. So two passes is not an optimum, it is the
+number every earlier run happened to use: the middle block can be run three
+times and the model gets better at a linear cost in compute. A fourth and
+fifth pass are not measured.
 
 **On perturbed problems the equal-parameter difference is resolved, and mid-12
 is level with dense-24.** GSM8K gives +0.010 +- 0.020 for the loop against
