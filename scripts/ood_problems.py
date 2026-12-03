@@ -33,6 +33,11 @@ ap.add_argument("--gsmplus", default="/data/wangyue/datasets/ood/gsmplus_test.js
 ap.add_argument("--svamp", default="/data/wangyue/datasets/ood/svamp_test.json,/data/wangyue/datasets/ood/svamp_train.json",
                 help="the models never trained on SVAMP as such, so its train split is like its test split")
 ap.add_argument("--asdiv", default="/data/wangyue/datasets/ood/asdiv_validation.parquet")
+ap.add_argument("--gsmsym", default="/data/wangyue/datasets/ood/gsmsym_main.jsonl,/data/wangyue/datasets/ood/gsmsym_p1.jsonl,/data/wangyue/datasets/ood/gsmsym_p2.jsonl",
+                help="GSM-Symbolic: the same templates as GSM8K's test problems with new numbers (main), a clause added (p1), "
+                     "and a sentence of irrelevant detail (p2)")
+ap.add_argument("--gsm1k", default="/data/wangyue/datasets/ood/gsm1k_test.arrow")
+ap.add_argument("--math", default="/data/wangyue/datasets/ood/math_*.parquet")
 ap.add_argument("--data", default="/data/wangyue/datasets/openmath2/data", help="OpenMathInstruct-2, for the pool's questions")
 ap.add_argument("--orca", default="/data/wangyue/datasets/math/orca.parquet", help="orca-math, for the pool's questions")
 ap.add_argument("--out", default="/data/wangyue/runs/math_scratch")
@@ -70,15 +75,23 @@ for r in pq.read_table(args.orca, columns=["question"]).to_pylist():
     pool.add(key(r["question"]))
 print(f"pool: {len(pool)} distinct questions")
 
-records = []
+records, with_solution = [], []
 for line in open(args.gsmplus):
     r = json.loads(line)
     m = PLAIN.match(str(r["answer"]).strip())
     if not m:                      # the unanswerable ones, whose answer is "None", and a few fractions
         continue
-    records.append({"prompt": PROMPT.format(r["question"].strip()), "answer": num(m.group(1)),
-                    "type": r["perturbation_type"]})
+    rec = {"prompt": PROMPT.format(r["question"].strip()), "answer": num(m.group(1)),
+           "type": r["perturbation_type"]}
+    records.append(rec)
+    # the same problems with the worked solution, for the loss on solution tokens of
+    # text from outside the training distribution (scripts/eval_nll.py)
+    with_solution.append(dict(rec, solution=r["solution"].strip()))
 write("gsmplus", records)
+with open(f"{args.out}/gsmplus_sol.jsonl", "w") as f:
+    for r in with_solution:
+        f.write(json.dumps(r) + "\n")
+print(f"gsmplus_sol: {len(with_solution)} problems with their solutions")
 
 records = []
 for path in filter(None, args.svamp.split(",")):
@@ -87,6 +100,52 @@ for path in filter(None, args.svamp.split(",")):
         records.append({"prompt": PROMPT.format(q), "answer": num(r["Answer"]), "type": r.get("Type", ""),
                         "seen": key(q) in pool})
 write("svamp", records)
+
+# GSM-Symbolic: the worked solution is in "answer" and ends with "#### <number>"
+for path, stem in zip(args.gsmsym.split(","), ("gsmsym", "gsmsym_p1", "gsmsym_p2")):
+    if not path:
+        continue
+    records = []
+    for line in open(path):
+        r = json.loads(line)
+        ans = str(r["answer"]).rsplit("####", 1)[-1].strip().replace(",", "")
+        if not re.match(r"^-?\d+(\.\d+)?$", ans):
+            continue
+        records.append({"prompt": PROMPT.format(r["question"].strip()), "answer": num(ans)})
+    write(stem, records)
+
+# GSM1k: an independent set of GSM8K-style problems, arrow format
+import pyarrow as pa
+
+with pa.memory_map(args.gsm1k) as src:
+    table = pa.ipc.open_stream(src).read_all()
+records = []
+for r in table.to_pylist():
+    ans = str(r["answer"]).rsplit("####", 1)[-1].strip().replace(",", "")
+    if re.match(r"^-?\d+(\.\d+)?$", ans):
+        records.append({"prompt": PROMPT.format(r["question"].strip()), "answer": num(ans)})
+write("gsm1k", records)
+
+# MATH: the answer is the last \boxed{} of the worked solution, kept as written
+records = []
+for path in sorted(glob.glob(args.math)):
+    for r in pq.read_table(path).to_pylist():
+        sol = r["solution"]
+        k = sol.rfind("\\boxed{")
+        if k < 0:
+            continue
+        depth, j = 0, k + len("\\boxed")
+        while j < len(sol):
+            depth += (sol[j] == "{") - (sol[j] == "}")
+            if depth == 0:
+                break
+            j += 1
+        inner = sol[k + len("\\boxed{"):j].strip()
+        if not inner:
+            continue
+        records.append({"prompt": PROMPT.format(r["problem"].strip()), "answer": inner,
+                        "type": r["type"], "level": r["level"]})
+write("math", records)
 
 records = []
 for r in pq.read_table(args.asdiv).to_pylist():
