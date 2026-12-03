@@ -1,0 +1,2 @@
+[dense16_s0] arch dense x2: 16 distinct layers, 16 passes; 56.6M parameters in the body, 85.0M with the embeddings
+  step      0 train    -- n=1 10.9666 per token 10.9592 1.32min

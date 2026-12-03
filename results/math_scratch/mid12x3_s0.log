@@ -25,3 +25,4 @@
   step  11500 train 0.7010 n=1 0.4821 per token 0.5341 62.84min
   step  12000 train 0.6820 n=1 0.4752 per token 0.5263 65.41min
   step  12500 train 0.6741 n=1 0.4718 per token 0.5231 67.99min
+  step  13000 train 0.6619 n=1 0.4651 per token 0.5168 70.58min

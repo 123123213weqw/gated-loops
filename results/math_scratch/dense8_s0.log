@@ -31,3 +31,6 @@
   step  14500 train 0.7126 n=1 0.5081 per token 0.5623 35.89min
   step  15000 train 0.7011 n=1 0.5027 per token 0.5571 37.08min
   step  15500 train 0.6899 n=1 0.4977 per token 0.5520 38.28min
+  step  16000 train 0.6818 n=1 0.4935 per token 0.5472 39.47min
+  step  16500 train 0.6749 n=1 0.4893 per token 0.5422 40.67min
+  step  17000 train 0.6679 n=1 0.4845 per token 0.5373 41.87min

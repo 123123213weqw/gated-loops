@@ -1,0 +1,2 @@
+# L40: the compute-matched dense-12 run, requeued after its first launch died on a stray argument
+dense12_48k_s0|--arch dense --layers 12 --seed 0 --steps 48000 --pool /data/wangyue/runs/math_scratch/pool.pt --valid_jsonl /data/wangyue/runs/math_scratch/valid.jsonl --export_dir /data/wangyue/runs/math_scratch/ckpt --out /data/wangyue/runs/math_scratch --bs 16 --eval_bs 16 --compile

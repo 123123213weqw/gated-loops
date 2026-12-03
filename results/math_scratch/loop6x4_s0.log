@@ -44,3 +44,4 @@
   step  21000 train 0.5683 n=1 0.4372 per token 0.4859 102.04min
   step  21500 train 0.5659 n=1 0.4357 per token 0.4841 104.4min
   step  22000 train 0.5635 n=1 0.4341 per token 0.4828 106.78min
+  step  22500 train 0.5558 n=1 0.4316 per token 0.4802 109.16min

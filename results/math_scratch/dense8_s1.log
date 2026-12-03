@@ -47,3 +47,8 @@
   step  22500 train 0.5781 n=1 0.4490 per token 0.4993 49.31min
   step  23000 train 0.5748 n=1 0.4481 per token 0.4980 50.37min
   step  23500 train 0.5727 n=1 0.4471 per token 0.4969 51.44min
+  step  24000 train 0.5752 n=1 0.4460 per token 0.4956 52.51min
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:01<00:00,  1.18s/it]Writing model shards: 100%|██████████| 1/1 [00:01<00:00,  1.18s/it]
+  exported /data/wangyue/runs/math_scratch/ckpt/dense8_s1
+[dense8_s1] dynamo graphs {'calls_captured': 1595, 'unique_graphs': 3} frames {'total': 3, 'ok': 3}
+[dense8_s1] done

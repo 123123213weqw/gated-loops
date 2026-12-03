@@ -1164,10 +1164,32 @@ and by 0.019 where the rate is too high for the dense model. The sign does not
 reverse: the loop's advantage is largest where the dense model is worst, which
 is the direction section 16 found, but here it never goes below zero.
 
+**More sharing buys more, per parameter.** Sharing fewer layers more times,
+24 passes each, two seeds of the 8-layer stack and the first of the 6-layer
+one so far:
+
+| loop | parameters | passes | its dense arm | loss | the dense arm |
+|---|---|---|---|---|---|
+| loop-12x2 | 42.5M | 24 | dense-12 | 0.4131 | 0.4279 |
+| loop-8x3 | 28.3M | 24 | dense-8 | 0.4175, 0.4202 | 0.4460 (seed 1) |
+| loop-6x4 | 21.2M | 24 | dense-6 | running | 0.4639 |
+
+loop-8x3 is 0.0259 +- 0.0017 nats ahead of dense-8 on seed 1, where the
+12-layer loop is 0.0141 ahead of dense-12 on the same seed: the gain from a
+second pass grows as the shared block gets smaller, as the synthetic task's
+does. And 28.3M parameters with 24 passes is 0.0090 +- 0.0026 ahead of the
+42.5M dense model with 12 on two seeds. The price is real: loop-8x3 is
+0.006-0.007 behind loop-12x2, so three passes of eight layers do not quite
+buy what two passes of twelve do at the same pass count. The 12-layer loop
+remains the best of the three on loss, and 8 layers three times is the
+cheapest stack that beats a dense model with half again its parameters.
+
+![loss against parameters](figures/fig11_params.png)
+
 **What this does not settle.** A third seed at each of the two other rates.
-How many layers to leave unshared, a third pass through the middle, and 8
-layers three times and 6 layers four times against dense models with as many
-parameters are running. And it is 71M-113M parameters and 393M tokens of
+How many layers to leave unshared (1 and 4 at each end are running), a third
+pass through the middle, and the dense references between 12 and 24 layers
+are running. And it is 71M-113M parameters and 393M tokens of
 GSM8K-style word problems. The direction is the synthetic task's: a shared
 second pass supplies depth that would otherwise cost parameters. How much of
 a doubled stack it supplies at a size where the dense model is not this small

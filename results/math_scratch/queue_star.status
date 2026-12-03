@@ -51,3 +51,5 @@ QUEUE START 16:20:40, 3 jobs, cards 0 1 2
 DONE loop12_l20_s1 17:07:33   step  24000 train 0.5278 n=1 0.4147 per token 0.4609 93.34min
 EVAL loop12_l20_s1 {"model": "loop12_l20_s1", "file": "gsm8k_test.jsonl", "n": 1319, "acc": 0.2487, "capped": 26, "acc_finished": 0.2537, "mean_tokens": 191.8} (0.3 min) {"model": "loop12_l20_s1", "file": "valid.jsonl", "n": 3000, "acc": 0.4417, "capped": 41, "acc_finished": 0.4478, "mean_tokens": 186.2} (0.6 min) 
 START adj12_s1 gpu2 17:10:16
+DONE dense8_s1 17:13:44   step  24000 train 0.5752 n=1 0.4460 per token 0.4956 52.51min
+DONE loop8x3_s1 17:15:42   step  24000 train 0.5338 n=1 0.4202 per token 0.4670 95.7min

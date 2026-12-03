@@ -1,3 +1,5 @@
 [adj12_s1] arch adjacent x2: 12 distinct layers, 24 passes; 42.5M parameters in the body, 70.8M with the embeddings
   step      0 train    -- n=1 10.8175 per token 10.8152 0.35min
   step    500 train 3.7321 n=1 1.7185 per token 1.7930 2.36min
+  step   1000 train 1.7967 n=1 1.0257 per token 1.0999 4.25min
+  step   1500 train 1.4060 n=1 0.8509 per token 0.9217 6.13min
