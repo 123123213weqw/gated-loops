@@ -1,0 +1,15 @@
+[loop8x3_s1] arch loop x3: 8 distinct layers, 24 passes; 28.3M parameters in the body, 56.6M with the embeddings
+  step      0 train    -- n=1 10.9122 per token 10.9108 1.62min
+  step    500 train 3.7288 n=1 1.6301 per token 1.7059 5.57min
+  step   1000 train 1.7542 n=1 1.0136 per token 1.0857 7.47min
+  step   1500 train 1.3999 n=1 0.8528 per token 0.9230 9.37min
+  step   2000 train 1.2495 n=1 0.7663 per token 0.8339 11.28min
+  step   2500 train 1.1693 n=1 0.7221 per token 0.7885 13.2min
+  step   3000 train 1.1025 n=1 0.6794 per token 0.7443 15.14min
+  step   3500 train 1.0527 n=1 0.6529 per token 0.7170 17.05min
+  step   4000 train 1.0139 n=1 0.6393 per token 0.7018 18.94min
+  step   4500 train 0.9794 n=1 0.6181 per token 0.6790 20.86min
+  step   5000 train 0.9449 n=1 0.6050 per token 0.6661 22.77min
+  step   5500 train 0.9184 n=1 0.5930 per token 0.6528 24.7min
+  step   6000 train 0.8961 n=1 0.5828 per token 0.6411 26.62min
+  step   6500 train 0.8725 n=1 0.5689 per token 0.6279 28.54min

@@ -23,6 +23,7 @@ ap.add_argument("--data", default="/data/wangyue/datasets/openmath2/data")
 ap.add_argument("--orca", default="/data/wangyue/datasets/math/orca.parquet")
 ap.add_argument("--gsm8k_test", default="/data/wangyue/datasets/gsm8k/test.parquet")
 ap.add_argument("--sources", default="augmented_gsm8k,gsm8k")
+ap.add_argument("--extra", default="", help="further jsonl files of {prompt, answer} to check, as ood_problems.py writes them")
 args = ap.parse_args()
 
 
@@ -58,3 +59,14 @@ print(f"identical once punctuation is dropped too, and not already counted: {len
 for q, hits in loose_hits[:5]:
     print("  test:", q[:110])
     print("  pool:", hits[0][:110])
+
+for path in filter(None, args.extra.split(",")):
+    qs = []
+    for line in open(path):
+        o = json.loads(line)
+        assert o["prompt"].startswith("Problem:\n") and o["prompt"].endswith("\n\nSolution:\n"), o["prompt"][:40]
+        qs.append(norm(o["prompt"][len("Problem:\n"):-len("\n\nSolution:\n")]))
+    e = sum(q in train for q in qs)
+    l = sum(q not in train and loose(q) in loose_train for q in qs)
+    print(f"{path.split('/')[-1]}: {len(qs)} problems; identical to a pool question after folding case and whitespace: {e}; "
+          f"once punctuation is dropped too: {l}")

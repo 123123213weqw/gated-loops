@@ -1,0 +1,2 @@
+[mid12x3_s0] arch block x3: 12 distinct layers, 28 passes; 42.5M parameters in the body, 70.8M with the embeddings
+  step      0 train    -- n=1 10.8006 per token 10.7946 2.24min

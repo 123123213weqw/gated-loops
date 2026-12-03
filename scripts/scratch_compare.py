@@ -75,10 +75,18 @@ def main():
     ap.add_argument("--bench", default="gsm8k_test", help="which scored problem file to read")
     ap.add_argument("--trace", nargs=2, metavar=("TAG", "TAG"), help="also print this contrast at every evaluation step, by tag prefix")
     ap.add_argument("--group", default="main", choices=sorted(GROUPS), help="which arms to compare")
+    ap.add_argument("--only_unseen", action="store_true",
+                    help="score only the problems of the file that are not in the training pool (problems/<bench>.jsonl has a seen field)")
+    ap.add_argument("--type", default="", help="score only the problems of one type (the type field of problems/<bench>.jsonl)")
     args = ap.parse_args()
     ARMS, CONTRASTS = GROUPS[args.group]
     res = args.results
     loss, acc, okv, done = {}, {}, {}, {}
+    keep = None          # which problems of the scored file count, when a subset is asked for
+    if args.only_unseen or args.type:
+        probs = [json.loads(l) for l in open(os.path.join(res, "problems", f"{args.bench}.jsonl"))]
+        keep = [(not p.get("seen", False) or not args.only_unseen) and (p.get("type") == args.type or not args.type)
+                for p in probs]
     print(f"{'arm':22s}{'params':>7s}{'passes':>7s}" + "".join(f"{'seed' + str(s):>22s}" for s in args.seeds) + f"{'mean':>16s}")
     for name, tag, params, passes in ARMS:
         cells, ls, acls = [], [], []
@@ -95,7 +103,11 @@ def main():
                 e = json.load(open(ev))
                 acc[t] = e["acc"]
                 okv[t] = [json.loads(l)["ok"] for l in open(os.path.join(res, "eval", f"{t}.{args.bench}.jsonl"))]
-                cells.append(f"{sum(sp) / len(sp):9.4f}  {e['acc']:.3f} ({e['capped']:3d})".rjust(22))
+                if keep:
+                    assert len(keep) == len(okv[t]), "the score file and the problem file differ in length"
+                    okv[t] = [x for x, k in zip(okv[t], keep) if k]
+                    acc[t] = sum(okv[t]) / len(okv[t])
+                cells.append(f"{sum(sp) / len(sp):9.4f}  {acc[t]:.3f} ({e['capped']:3d})".rjust(22))
                 acls.append(e["acc"])
             else:
                 cells.append(f"{sum(sp) / len(sp):9.4f}  {'--':>9s}".rjust(22))

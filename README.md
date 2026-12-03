@@ -79,8 +79,9 @@ parameters, it is 0.0071 +- 0.0010 nats behind. It recovers two thirds of
 what doubling the layers buys. Leaving the first two and the last two layers
 unshared is better still: four passes fewer, 0.0032 +- 0.0015 nats ahead of
 the whole stack twice, and 0.0038 +- 0.0005 nats behind dense-24, which has
-twice the parameters. GSM8K, which does not resolve a difference of
-this size: 0.246, 0.236 and 0.268 (section 17).
+twice the parameters (section 17). On 9,205 perturbed copies of the GSM8K
+test problems, where an accuracy interval is about 0.004 either side: loop
+0.147 and mid-12 0.160 against dense-12's 0.135 and dense-24's 0.155.
 
 **Is the loop used at all?** Yes, but differently in the two settings. On the
 synthetic task each pass of the shared block performs exactly one step of the
@@ -1049,33 +1050,40 @@ tokens of the held-out problems, mean per problem; greedy answers to those and
 to GSM8K at a 640-token cap, the last boxed expression or number compared with
 the answer. Paired over problems within a seed, mean +- sd over seeds, loss of
 the first named minus the second and accuracy of the first minus the second.
+Because GSM8K is too small to resolve a difference of two points, the
+checkpoints are also asked GSM-Plus (`scripts/ood_problems.py`,
+`scripts/eval_ood.sh`): each of its 1,319 test problems changed seven ways,
+with the numbers replaced, made larger, made decimals, with a step added,
+with the question reversed, reworded, or with a sentence of irrelevant detail
+added. 9,205 problems, none of them in the pool.
 
 **Three seeds** (`results/math_scratch`; adjacent-12x2 one seed so far):
 
-| arm | passes | parameters | loss on held-out solutions | held-out accuracy (3,000) | GSM8K (1,319) |
-|---|---|---|---|---|---|
-| dense-24 | 24 | 113.3M | 0.4061 | 0.479 | 0.268 |
-| mid-12 | 20 | 70.8M | 0.4099 | 0.466 | 0.256 |
-| loop-12x2 | 24 | 70.8M | 0.4131 | 0.455 | 0.246 |
-| adjacent-12x2 | 24 | 70.8M | 0.4213 | 0.423 | 0.255 |
-| dense-12 | 12 | 70.8M | 0.4279 | 0.396 | 0.236 |
+| arm | passes | parameters | loss on held-out solutions | held-out accuracy (3,000) | GSM8K (1,319) | GSM-Plus (9,205) |
+|---|---|---|---|---|---|---|
+| dense-24 | 24 | 113.3M | 0.4061 | 0.479 | 0.268 | 0.155 |
+| mid-12 | 20 | 70.8M | 0.4099 | 0.466 | 0.256 | 0.160 |
+| loop-12x2 | 24 | 70.8M | 0.4131 | 0.455 | 0.246 | 0.147 |
+| adjacent-12x2 | 24 | 70.8M | 0.4213 | 0.423 | 0.255 | 0.152 |
+| dense-12 | 12 | 70.8M | 0.4279 | 0.396 | 0.236 | 0.135 |
 
-| first minus second | loss on held-out solutions | held-out accuracy | GSM8K |
-|---|---|---|---|
-| loop-12x2 - dense-12, same parameters | **-0.0148 +- 0.0017** | **+0.059 +- 0.002** | +0.010 +- 0.020 |
-| loop-12x2 - dense-24, same passes | +0.0071 +- 0.0010 | -0.024 +- 0.022 | -0.022 +- 0.007 |
-| dense-12 - dense-24 | +0.0218 +- 0.0014 | -0.083 +- 0.023 | -0.032 +- 0.014 |
-| mid-12 - dense-12, same parameters | **-0.0180 +- 0.0016** | **+0.070 +- 0.017** | +0.020 +- 0.020 |
-| mid-12 - dense-24 | +0.0038 +- 0.0005 | -0.013 +- 0.025 | -0.012 +- 0.005 |
-| mid-12 - loop-12x2 | -0.0032 +- 0.0015 | +0.011 +- 0.016 | +0.010 +- 0.004 |
-| adjacent-12x2 - loop-12x2 (seed 0) | +0.0096 | -0.040 | +0.014 |
+| first minus second | loss on held-out solutions | held-out accuracy | GSM8K | GSM-Plus |
+|---|---|---|---|---|
+| loop-12x2 - dense-12, same parameters | **-0.0148 +- 0.0017** | **+0.059 +- 0.002** | +0.010 +- 0.020 | **+0.012 +- 0.007** |
+| loop-12x2 - dense-24, same passes | +0.0071 +- 0.0010 | -0.024 +- 0.022 | -0.022 +- 0.007 | -0.008 +- 0.004 |
+| dense-12 - dense-24 | +0.0218 +- 0.0014 | -0.083 +- 0.023 | -0.032 +- 0.014 | -0.020 +- 0.005 |
+| mid-12 - dense-12, same parameters | **-0.0180 +- 0.0016** | **+0.070 +- 0.017** | +0.020 +- 0.020 | **+0.025 +- 0.004** |
+| mid-12 - dense-24 | +0.0038 +- 0.0005 | -0.013 +- 0.025 | -0.012 +- 0.005 | +0.004 +- 0.006 |
+| mid-12 - loop-12x2 | -0.0032 +- 0.0015 | +0.011 +- 0.016 | +0.010 +- 0.004 | +0.013 +- 0.006 |
+| adjacent-12x2 - loop-12x2 (seed 0) | +0.0096 | -0.040 | +0.014 | +0.003 |
 
 Loss by seed, loop minus dense-12: -0.0167 [-0.0182, -0.0152], -0.0141
 [-0.0156, -0.0126], -0.0135 [-0.0150, -0.0120]; loop minus dense-24: +0.0063
 [+0.0047, +0.0078], +0.0082 [+0.0067, +0.0096], +0.0068 [+0.0053, +0.0082].
 Every one of those intervals excludes zero, and so do the three for held-out
 accuracy against dense-12 (+0.058, +0.061, +0.058). On GSM8K one or two seeds
-in three do.
+in three do; on GSM-Plus, where an interval is about 0.004 either side, two
+seeds in three for the loop against dense-12 and all three for mid-12.
 
 Four things follow.
 
@@ -1119,12 +1127,22 @@ be whole rather than a pair of neighbours. Two is not a tuned number here:
 one layer and four layers left unshared at each end, and a third pass through
 the middle, are running.
 
-**GSM8K does not resolve the equal-parameter difference.** +0.010 +- 0.020,
-with one seed's interval excluding zero. At 1,319 problems and accuracies near
-a quarter a paired interval is about 0.025 either side, where the loss on
-3,000 held-out solutions resolves 0.0015. The 3,000 held-out problems are
-drawn from the training distribution and GSM8K's test set is not; the
-ordering in the mean is the same on both, dense-24, loop, dense-12.
+**On perturbed problems the equal-parameter difference is resolved, and mid-12
+is level with dense-24.** GSM8K gives +0.010 +- 0.020 for the loop against
+dense-12: at 1,319 problems and accuracies near a quarter a paired interval
+is about 0.025 either side, where the loss on 3,000 held-out solutions
+resolves 0.0015. Every arm loses about ten points on GSM-Plus, dense-24 from
+0.268 to 0.155. There the loop is +0.012 +- 0.007 against dense-12 and mid-12
++0.025 +- 0.004, every seed's interval excluding zero for mid-12 and ahead on
+all seven kinds of change, from +0.012 on the reversed questions to +0.041
+on the reworded ones. Against dense-24 mid-12 is +0.004 +- 0.006, ahead on
+four kinds of change and behind on three, and the whole-stack loop -0.008
++- 0.004. So mid-12, with 42.5M parameters to dense-24's 84.9M, gets as many
+of these right as dense-24 does. On the three hardest kinds of change, the
+added step, the distraction and the reversed question, both are between 0.07
+and 0.12, where 1,319 problems a kind do not tell 0.01 apart. SVAMP
+and ASDiv were scored too, but orca-math holds most of their questions, 700
+of 1,000 and 1,483 of 2,159, and the rest is too few to resolve anything.
 
 **What it costs.** Twice the training and decode compute of dense-12 per
 token, and the same as dense-24. The dense-12 model trained on the loop's
@@ -1374,6 +1392,8 @@ scratch_lm.py    from-scratch trainer: dense, looped, adjacent and block stacks 
 scratch_eval.py  generated answers to held-out problems and to the GSM8K test set, with vLLM
 scripts/math_pool.py  the training pool and the held-out problems for the from-scratch runs, split by problem
 scripts/math_overlap.py  do the scored test problems appear in that pool
+scripts/ood_problems.py  GSM-Plus, SVAMP and ASDiv in the same format, with a note of which of them are in the pool
+scripts/eval_ood.sh  score every exported from-scratch checkpoint on those three sets
 scripts/scratch_pool.py  the TinyStories version of the pool; built, and not trained on
 scripts/scratch_compare.py  the from-scratch arms against each other: loss and accuracy, paired within a seed
 scripts/gpu_queue.sh  run the jobs of a file as cards come free, and score each checkpoint on its card
@@ -1381,7 +1401,8 @@ fig_scratch.py   builds fig10 from the from-scratch logs
 scripts/         run launchers and log analysers
 results/         raw jsonl and per-item scores (loopgate/, retrofit*/, qwen3/, gsm8k/, gsm8k3/, code2/, measure.jsonl,
                  pretrain1/, gatein1/, rep4090/, rep_l40/, lr_l40/ and mech_l40/ for section 16, pretrain_damage/ for its cost table,
-                 retrofit11/ for section 13's dense arm on the loop's schedule, math_scratch/ and math_scratch/eval/ for section 17);
+                 retrofit11/ for section 13's dense arm on the loop's schedule, math_scratch/, math_scratch/eval/ and
+                 math_scratch/problems/ for section 17);
                  results/identity/ has the layer scans, results/gsm8k3/eval, results/code2/exp/eval and
                  results/pretrain1/eval/pt the per-problem results
 ```

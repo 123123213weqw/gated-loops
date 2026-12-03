@@ -1,0 +1,18 @@
+[loop6x4_s0] arch loop x4: 6 distinct layers, 24 passes; 21.2M parameters in the body, 49.6M with the embeddings
+  step      0 train    -- n=1 10.8701 per token 10.8650 1.92min
+  step    500 train 3.7708 n=1 1.6996 per token 1.7748 5.71min
+  step   1000 train 1.7936 n=1 1.0201 per token 1.0952 8.07min
+  step   1500 train 1.4042 n=1 0.8491 per token 0.9200 10.43min
+  step   2000 train 1.2565 n=1 0.7671 per token 0.8354 12.75min
+  step   2500 train 1.1703 n=1 0.7198 per token 0.7864 15.08min
+  step   3000 train 1.1084 n=1 0.6824 per token 0.7481 17.42min
+  step   3500 train 1.0627 n=1 0.6569 per token 0.7207 19.75min
+  step   4000 train 1.0194 n=1 0.6391 per token 0.7019 22.09min
+  step   4500 train 0.9861 n=1 0.6220 per token 0.6824 24.44min
+  step   5000 train 0.9532 n=1 0.6080 per token 0.6693 26.78min
+  step   5500 train 0.9324 n=1 0.5955 per token 0.6565 29.12min
+  step   6000 train 0.9073 n=1 0.5830 per token 0.6424 31.48min
+  step   6500 train 0.8892 n=1 0.5748 per token 0.6344 33.84min
+  step   7000 train 0.8712 n=1 0.5641 per token 0.6220 36.2min
+  step   7500 train 0.8565 n=1 0.5589 per token 0.6166 38.57min
+  step   8000 train 0.8387 n=1 0.5492 per token 0.6062 40.93min

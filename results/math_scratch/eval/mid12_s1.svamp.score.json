@@ -1,0 +1,1 @@
+{"model": "mid12_s1", "file": "svamp.jsonl", "n": 1000, "acc": 0.386, "capped": 3, "acc_finished": 0.3872, "mean_tokens": 105.5}
