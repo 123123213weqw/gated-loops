@@ -104,6 +104,7 @@ generation cap had invalidated a whole section. Everything below was re-run.
 | inference cost never measured | decode benchmark | linear in passes: 32 vs 24 passes is 0.77x |
 | which layers get repeated was never varied | four 4-layer windows (2:6, 5:9, 9:13, 17:21), 3 seeds each, equal width; run twice, the second time with the training pool cleaned and 512 blocks scored | front beats middle by 0.003 and back by 0.007 at equal FLOPs; the earlier 0.027 was mostly window width |
 | a loop arm ahead of the dense arm at equal tokens (section 13, second version) | the dense arm trained on the loop's own 3086-step schedule, 3 seeds (`results/retrofit11`) | behind in every window: front +0.0019 +- 0.0012 at the last step, the others +0.005 to +0.020 |
+| every language run added a pass to a dense checkpoint; none trained a looped model from scratch against a dense one with as many parameters | five stacks from random weights on maths word problems, 3 seeds (`results/math_scratch`) | 12 layers twice against 12 once: **-0.0148 +- 0.0017** nats on held-out solutions and +0.059 +- 0.002 of held-out accuracy, at twice the compute; against 24 layers, +0.0071 +- 0.0010 |
 | thinking regime never tested properly | self-distillation on own traces, four windows, 2 seeds, 500 held-out traces scored one by one, all 1319 test problems at three caps | no window differs from dense: 0.870-0.883 against 0.881; every loop 0.013-0.025 nats behind on held-out traces |
 | code experiments void | the model's own passing solutions to 427 MBPP problems; harness checked against the reference solutions | fine-tuning costs 0.125 on HumanEval; the loops are a further 0.01-0.06 below dense |
 | is the loop doing anything at all? | pass-by-pass probes | synthetic: one hop per pass; LM: second pass worth 0.016 nats, 40% of the first pass's update |
@@ -113,7 +114,9 @@ generation cap had invalidated a whole section. Everything below was re-run.
 Three things did not survive and are retracted below: the GSM8K section, the
 sharing-cost decomposition and the front loop's lead over the dense model. One
 thing did not change: at equal FLOPs the loop loses on next-token prediction,
-by about the same margin as before.
+by about the same margin as before. And one thing was never tried until
+section 17, training a looped model from scratch against a dense model with as
+many parameters, where the loop wins.
 
 ## 1. Looping buys depth; what it saves is parameters
 
@@ -1073,18 +1076,19 @@ held-out solutions than twelve layers run once, and 5.9 points better at
 getting the answer right. Doubling the layers is worth 0.0218 nats and 8.3
 points. The second pass recovers 68% of the loss and 71% of the accuracy.
 
-**At equal passes it loses, by a third of what it saves.** With half the
-parameters of dense-24 the loop is 0.0071 nats behind it. On the two accuracy
-measures it is 0.024 +- 0.022 and 0.022 +- 0.007 behind, which the seeds
-agree on in two cases out of three and one out of three.
+**At equal passes it loses, having closed two thirds of the gap.** With half
+the parameters of dense-24 the loop is 0.0071 nats behind it, where dense-12
+is 0.0218 behind. On the two accuracy measures it is 0.024 +- 0.022 and 0.022
++- 0.007 behind, which the seeds agree on in two cases out of three and one
+out of three.
 
 **The lead over dense-12 is there early and does not grow.** Loop minus
 dense-12 on held-out solutions, mean of three seeds: -0.011 at step 2000,
 -0.014 at 4000, and between -0.013 and -0.016 from there to the end. Seed 1
 is within 0.008 of dense-12 until step 3500 and 0.014 ahead at the end; the
-other two lead by 0.01-0.05 from the first 500 steps. Against dense-24 the loop is level
-until step 8000 (+0.0015) and falls behind after, to +0.0071: the extra
-parameters pay late.
+other two lead by 0.01-0.05 from the first 500 steps. Against dense-24 the
+loop is level until step 8000 (+0.0015) and falls behind after, to +0.0071:
+the extra parameters pay late.
 
 ![from scratch](figures/fig10_from_scratch.png)
 
@@ -1092,8 +1096,8 @@ parameters pay late.
 with one seed's interval excluding zero. At 1,319 problems and accuracies near
 a quarter a paired interval is about 0.025 either side, where the loss on
 3,000 held-out solutions resolves 0.0015. The 3,000 held-out problems are
-drawn from the training distribution and GSM8K's test set is not, and the
-ordering is the same on both: dense-24, loop, dense-12.
+drawn from the training distribution and GSM8K's test set is not; the
+ordering in the mean is the same on both, dense-24, loop, dense-12.
 
 **What it costs.** Twice the training and decode compute of dense-12 per
 token, and the same as dense-24. The dense-12 model trained on the loop's
@@ -1104,9 +1108,10 @@ the equal-parameter comparison are being rerun at half and at double it.
 Where the repeat sits, and more of it: adjacent-12x2, mid-12, and 8 layers
 three times and 6 layers four times against dense models with as many
 parameters are running. And it is 71M-113M parameters and 393M tokens of
-GSM8K-style word problems. The direction here is the synthetic task's, depth
-that costs parameters and not the serial kind, at a scale where the dense
-models are small enough that a second pass is worth 0.015 nats.
+GSM8K-style word problems. The direction is the synthetic task's: a shared
+second pass supplies depth that would otherwise cost parameters. How much of
+a doubled stack it supplies at a size where the dense model is not this small
+is the open question.
 
 ## What this does and does not show
 
@@ -1237,8 +1242,8 @@ loop count unusable at any other depth. Both have known fixes:
    `code_bench.py` generates and runs tests, `eval_gsm_vllm.py` scores math in
    minutes, `retrofit2.py` builds the loop.
 
-Two things the last two sections showed have to be fixed before a loop could
-show anything on math or code:
+Three things sections 12-16 showed have to be fixed before a retrofit loop
+could show anything on math or code:
 
 3. **Math needs a benchmark with headroom.** The base model solves 86.7% of
    GSM8K at an 8192-token cap, so a gain of a point or two is invisible. A set
@@ -1253,10 +1258,20 @@ show anything on math or code:
    maths share near a half, or a short format-recovery phase at the end, each
    cost one 500-step pre-check scored in both formats before a four-hour run.
 
-Open question this repository cannot answer: whether looping pays when the
-parameter budget, not the FLOP budget, is the binding constraint. That needs
-a model large enough, on a task hard enough, that the extra pass has something
-to find.
+6. **The from-scratch comparison needs to be repeated where it could matter.**
+   Section 17 is 71M-113M parameters and 393M tokens of GSM8K-style word
+   problems. A stack with a real depth requirement (OpenMathInstruct-2's MATH
+   half, or code), a few hundred million parameters and more tokens, each arm
+   at its own rate, would say whether the two thirds of a doubled stack that
+   the second pass recovers here holds where the dense models are not this
+   small.
+
+Open question this repository narrows and cannot answer: whether looping pays
+when the parameter budget, not the FLOP budget, is the binding constraint. At
+71M-113M parameters on word problems it does (section 17): 12 layers run twice
+recover two thirds of what 24 layers add. Whether that survives a model large
+enough, on a task hard enough, that the extra pass has more to find is not
+shown.
 
 ## Measured throughput (2026-12-02, node5)
 
