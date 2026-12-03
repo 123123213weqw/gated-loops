@@ -1271,31 +1271,35 @@ the pool. Three further sets, none of them in the pool
 
 | arm | parameters | passes | GSM8K | GSM-Plus | GSM-Symbolic | GSM1k |
 |---|---|---|---|---|---|---|
-| dense-24 | 84.9M | 24 | 0.271 | 0.1550 | 0.1534 | 0.2025 |
-| **mid-12** | 42.5M | 20 | 0.254 | **0.1666** | **0.1692** | **0.2133** |
-| loop-12x2 | 42.5M | 24 | 0.241 | 0.1483 | 0.1646 | 0.2100 |
-| adjacent-12x2 | 42.5M | 24 | 0.255 | 0.1515 | 0.1570 | 0.1975 |
-| dense-12 | 42.5M | 12 | 0.253 | 0.1397 | 0.1308 | 0.1900 |
+| dense-24 | 84.9M | 24 | 0.274 | 0.155 | 0.155 | 0.203 |
+| mid-12 | 42.5M | 20 | 0.260 | **0.160** | 0.162 | **0.213** |
+| loop-12x2 | 42.5M | 24 | 0.247 | 0.148 | **0.162** | 0.201 |
+| adjacent-12x2 | 42.5M | 24 | 0.255 | 0.152 | 0.157 | 0.198 |
+| dense-12 | 42.5M | 12 | 0.236 | 0.135 | 0.121 | 0.189 |
 
-GSM-Symbolic is the harder set, 13-17% against 24-27% on GSM8K, and it
-resolves the difference the equal-parameter comparison turns on: mid-12 is
-+0.0158 on dense-24, which has twice its parameters (432/353 discordant,
-p = 0.005), and +0.0384 on dense-12 (468/276, p < 0.001); loop-12x2 is +0.0112
-on dense-24 (377/321, p = 0.037) and +0.0338 on dense-12 (438/269). On GSM1k
-the same order holds but with too few problems, 1,205, to settle it: mid-12
-+0.0108 over dense-24 (118/105, p = 0.42) and +0.0232 over dense-12 (113/85,
-p = 0.055). The two hard variants are floors for models this size, 4.6-6.6%
-on p1 and 1.2-1.6% on p2, and MATH is 2.5-2.8%, so none of them says anything
-beyond that.
+Means of two seeds, 0 and 1, except the adjacent repeat's single seed;
+GSM8K and GSM-Plus figures for seed 0 are in the tables above. On GSM-Symbolic
+the equal-parameter difference is large and holds on both seeds: loop-12x2 is
++0.0338 on dense-12 and +0.0488 on seed 1 (438/269 and 498/254 discordant,
+p < 0.001 both), mid-12 +0.0384 and +0.0424 (468/276, 464/252, p < 0.001
+both). Against dense-24, which has twice the parameters, the same pairs are
++0.0112 and +0.0028 for the loop (377/321 p = 0.037; 380/366 p = 0.63) and
++0.0158 and -0.0036 for mid-12 (432/353 p = 0.005; 350/368 p = 0.53): level
+on the average of the two seeds, +0.007 and +0.006, with the sign depending
+on the seed. So this set supports the equal-parameter claim and not a claim
+that a 42.5M loop beats dense-24. GSM1k holds the same order at 1,205
+problems, with intervals twice as wide: mid-12 +0.009 over dense-24 and
++0.024 over dense-12 on two seeds, the loop +0.003 and +0.012.
 
-Per template, the gain is not spread evenly: loop-12x2 is ahead on 44 of the
-100 templates and behind on 30 (26 tie), so the mean difference comes from a
-subset of problem types, not from a uniform edge. Two facts about this set
+The two hard variants are floors for models this size, 4.6-6.6% on p1 and
+1.2-1.6% on p2, and MATH is 2.5-2.8%, so none of them says anything beyond
+that. Per template the GSM-Symbolic gain is not spread evenly: loop-12x2 is
+ahead on 44 of the 100 templates and behind on 30 (26 tie) on seed 0, so the
+mean difference comes from a subset of problem types. Two facts about the set
 argue for it nonetheless: each template contributes fifty problems, so the
 clustered interval already accounts for that correlation (+0.026 [+0.005,
-+0.048] for the adjacent repeat against dense-12), and it is the only set on
-which a 42.5M loop is ahead of the 84.9M dense model in three separate arms
-(mid-12, loop-12x2 and the adjacent repeat, the last level with dense-24).
++0.048] for the adjacent repeat against dense-12), and it is the set on which
+the equal-parameter difference is largest and most reproducible.
 
 **Where the loss comes from.** The held-out problems are written in the same
 genre as the training corpus, so a model could lower its loss there by
