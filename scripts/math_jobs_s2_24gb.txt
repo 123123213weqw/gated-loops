@@ -1,0 +1,6 @@
+# From-scratch arms on maths, seed 2. One job a line: tag|arguments for scratch_lm.py.
+# 24k steps of 16 x 1024 tokens: 393M tokens, about one pass through the pool.
+dense24_s2|--arch dense --layers 24 --seed 2 --steps 24000 --bs 16 --micro_bs 8 --eval_bs 8 --compile  --pool /data/wangyue/runs/math_scratch/pool.pt --valid_jsonl /data/wangyue/runs/math_scratch/valid.jsonl --export_dir /data/wangyue/runs/math_scratch/ckpt --out /data/wangyue/runs/math_scratch
+loop12_s2|--arch loop --layers 12 --loops 2 --seed 2 --steps 24000 --bs 16 --micro_bs 8 --eval_bs 8 --compile  --pool /data/wangyue/runs/math_scratch/pool.pt --valid_jsonl /data/wangyue/runs/math_scratch/valid.jsonl --export_dir /data/wangyue/runs/math_scratch/ckpt --out /data/wangyue/runs/math_scratch
+dense12_s2|--arch dense --layers 12 --seed 2 --steps 24000 --bs 16 --micro_bs 8 --eval_bs 8 --compile  --pool /data/wangyue/runs/math_scratch/pool.pt --valid_jsonl /data/wangyue/runs/math_scratch/valid.jsonl --export_dir /data/wangyue/runs/math_scratch/ckpt --out /data/wangyue/runs/math_scratch
+adj12_s2|--arch adjacent --layers 12 --loops 2 --seed 2 --steps 24000 --bs 16 --micro_bs 8 --eval_bs 8 --compile  --pool /data/wangyue/runs/math_scratch/pool.pt --valid_jsonl /data/wangyue/runs/math_scratch/valid.jsonl --export_dir /data/wangyue/runs/math_scratch/ckpt --out /data/wangyue/runs/math_scratch

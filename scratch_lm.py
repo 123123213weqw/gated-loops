@@ -22,6 +22,7 @@ the repeated modules carry their original layer indices.
 """
 
 import argparse
+import copy
 import json
 import math
 import os
@@ -29,7 +30,7 @@ import time
 
 import torch
 import torch.nn.functional as F
-from transformers import AutoConfig, AutoModelForCausalLM
+from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--config", default="/data/wangyue/models/SmolLM-135M", help="shape and tokenizer")
@@ -38,8 +39,10 @@ ap.add_argument("--layers", type=int, default=24, help="distinct layers")
 ap.add_argument("--loops", type=int, default=2)
 ap.add_argument("--loop_start", type=int, default=0)
 ap.add_argument("--loop_end", type=int, default=0, help="0: the last layer")
-ap.add_argument("--pool", default="/data/wangyue/runs/scratch/pool.pt")
-ap.add_argument("--valid", default="/data/wangyue/runs/scratch/valid.pt")
+ap.add_argument("--pool", default="/data/wangyue/runs/math_scratch/pool.pt")
+ap.add_argument("--valid", default="", help="validation blocks, when --valid_jsonl is not given")
+ap.add_argument("--valid_jsonl", default="/data/wangyue/runs/math_scratch/valid.jsonl",
+                help="held-out samples with prompt, solution and answer apart: the loss is taken on the solution")
 ap.add_argument("--score_blocks", type=int, default=1024, help="the last blocks of the validation file")
 ap.add_argument("--steps", type=int, default=20000)
 ap.add_argument("--bs", type=int, default=32)
@@ -54,6 +57,7 @@ ap.add_argument("--eval_bs", type=int, default=32)
 ap.add_argument("--seed", type=int, default=0)
 ap.add_argument("--compile", action="store_true")
 ap.add_argument("--grad_ckpt", action="store_true")
+ap.add_argument("--export_dir", default="", help="write the trained stack as a plain checkpoint here")
 ap.add_argument("--out", default="/data/wangyue/runs/scratch")
 ap.add_argument("--tag", default="run")
 ap.add_argument("--device", default="cuda", help="cpu for a smoke test of the code path")
@@ -115,7 +119,13 @@ if args.grad_ckpt:
     model.enable_input_require_grads()
 
 pool = torch.load(args.pool, mmap=True)
-valid = torch.load(args.valid, mmap=True)[-args.score_blocks:].to(dev)
+tok = AutoTokenizer.from_pretrained(args.config)
+eos = tok.eos_token_id
+# held-out samples as (prompt tokens, solution tokens and the end of text)
+rows = [json.loads(l) for l in open(args.valid_jsonl)] if args.valid_jsonl else None
+enc = [(tok(r["prompt"])["input_ids"], tok(r["solution"])["input_ids"] + [eos]) for r in rows] if rows else None
+by_len = sorted(range(len(enc)), key=lambda i: len(enc[i][0]) + len(enc[i][1])) if enc else None
+valid = None if enc else torch.load(args.valid, mmap=True)[-args.score_blocks:].to(dev)
 gen = torch.Generator().manual_seed(args.seed)
 order, cursor = torch.randperm(pool.size(0), generator=gen), 0
 logf = open(os.path.join(args.out, f"{args.tag}.jsonl"), "w")
@@ -128,7 +138,23 @@ def log(obj):
 
 @torch.no_grad()
 def evaluate():
+    """per-block losses, or per-sample mean losses over the solution tokens"""
     model.eval()
+    if enc:
+        per = [0.0] * len(enc)
+        for i in range(0, len(by_len), args.eval_bs):
+            idx = by_len[i:i + args.eval_bs]
+            seqs = [[eos] + enc[j][0] + enc[j][1] for j in idx]
+            x = torch.full((len(seqs), max(len(q) for q in seqs)), eos, dtype=torch.long, device=dev)
+            for k, q in enumerate(seqs):
+                x[k, :len(q)] = torch.tensor(q, device=dev)
+            with torch.autocast(dev, dtype=torch.bfloat16):
+                logits = fwd(x[:, :-1], use_cache=False).logits
+            for k, j in enumerate(idx):
+                n, start = len(enc[j][1]), len(enc[j][0]) + 1     # the first solution token's place in x
+                per[j] = F.cross_entropy(logits[k, start - 1:start - 1 + n].float(), x[k, start:start + n]).item()
+        model.train()
+        return per
     per = []
     for i in range(0, len(valid), args.eval_bs):
         b = valid[i:i + args.eval_bs]
@@ -143,10 +169,17 @@ def evaluate():
 def record(step, train_loss, t0):
     bl = evaluate()
     rec = {"step": step, "loss": train_loss, "min": round((time.time() - t0) / 60, 2),
-           "val": {"n1": round(sum(bl) / len(bl), 4)}, "blocks": {"n1": bl}}
+           "val": {"n1": round(sum(bl) / len(bl), 4)}}
+    if enc:
+        rec["samples"] = [round(x, 4) for x in bl]
+        tok_nll = sum(x * (len(enc[j][1])) for j, x in enumerate(bl)) / sum(len(enc[j][1]) for j in range(len(bl)))
+        rec["val_tokens"] = round(tok_nll, 4)
+    else:
+        rec["blocks"] = {"n1": bl}
     log(rec)
     tr = f"{train_loss:.4f}" if train_loss is not None else "   --"
-    print(f"  step {step:6d} train {tr} n=1 {rec['val']['n1']:.4f} {rec['min']}min", flush=True)
+    extra = f" per token {rec['val_tokens']:.4f}" if enc else ""
+    print(f"  step {step:6d} train {tr} n=1 {rec['val']['n1']:.4f}{extra} {rec['min']}min", flush=True)
 
 
 log({"config": vars(args), "passes": passes, "params_body": n_body, "params_all": n_all})
@@ -159,7 +192,7 @@ for step in range(1, args.steps + 1):
     for _ in range(0, args.bs, pieces):
         if cursor + pieces > pool.size(0):
             order, cursor = torch.randperm(pool.size(0), generator=gen), 0
-        b = pool[order[cursor:cursor + pieces]].to(dev)
+        b = pool[order[cursor:cursor + pieces]].to(dev, torch.long)
         cursor += pieces
         with torch.autocast(dev, dtype=torch.bfloat16):
             logits = fwd(b, use_cache=False).logits
@@ -178,6 +211,17 @@ for step in range(1, args.steps + 1):
         record(step, run / seen, t0)
         run, seen = 0.0, 0
 logf.close()
+if args.export_dir:
+    # a plain file with one copy of the stack per pass, so that any engine can
+    # load it and generate: the shared layers carry one layer index each
+    cfg2 = copy.deepcopy(model.config)
+    cfg2.num_hidden_layers, cfg2.use_cache = passes, True
+    out = AutoModelForCausalLM.from_config(cfg2, dtype=torch.bfloat16)
+    out.load_state_dict(model.state_dict())
+    path = os.path.join(args.export_dir, args.tag)
+    out.save_pretrained(path)
+    tok.save_pretrained(path)
+    print(f"  exported {path}", flush=True)
 if args.compile:
     from torch._dynamo.utils import counters
     print(f"[{args.tag}] dynamo graphs {dict(counters['stats'])} frames {dict(counters['frames'])}", flush=True)

@@ -1,0 +1,100 @@
+"""The from-scratch arms against each other: loss on held-out solutions, and answers.
+
+Every arm of scratch_lm.py is read at its last step for each seed. The loss is
+the mean over the solution tokens of the held-out problems, paired over
+problems within a seed; the answers are those scratch_eval.py scored on the
+GSM8K test set, paired over problems. Mean and sd are over seeds. Loss of the
+first named minus the second, so negative is better; accuracy likewise, where
+positive is better.
+
+    python3 scripts/scratch_compare.py --results results/math_scratch
+"""
+
+import argparse
+import json
+import os
+import random
+
+ARMS = [("dense-24", "dense24_s"), ("loop-12x2", "loop12_s"), ("adjacent-12x2", "adj12_s"),
+        ("dense-12", "dense12_s")]
+CONTRASTS = [("loop-12x2", "dense-12"), ("loop-12x2", "dense-24"), ("adjacent-12x2", "dense-12"),
+             ("adjacent-12x2", "dense-24"), ("dense-12", "dense-24"), ("adjacent-12x2", "loop-12x2")]
+
+
+def boot(d, n=4000):
+    rng = random.Random(0)
+    N = len(d)
+    means = sorted(sum(d[rng.randrange(N)] for _ in range(N)) / N for _ in range(n))
+    return sum(d) / N, means[int(0.025 * n)], means[int(0.975 * n)]
+
+
+def rows(results, tag):
+    p = os.path.join(results, f"{tag}.jsonl")
+    if not os.path.exists(p):
+        return []
+    return [r for r in map(json.loads, open(p)) if "samples" in r]
+
+
+def planned(results, tag):
+    p = os.path.join(results, f"{tag}.jsonl")
+    with open(p) as f:
+        return json.loads(f.readline())["config"]["steps"]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--results", default="results/math_scratch")
+    ap.add_argument("--seeds", type=int, nargs="*", default=[0, 1, 2])
+    ap.add_argument("--bench", default="gsm8k_test", help="which scored problem file to read")
+    args = ap.parse_args()
+    res = args.results
+    loss, acc, okv, done = {}, {}, {}, {}
+    print(f"{'arm':14s}" + "".join(f"{'seed' + str(s):>22s}" for s in args.seeds) + f"{'mean':>16s}")
+    for name, tag in ARMS:
+        cells, ls, acls = [], [], []
+        for s in args.seeds:
+            t = f"{tag}{s}"
+            rs = rows(res, t)
+            if not rs or rs[-1]["step"] < planned(res, t):
+                cells.append(f"{'running':>22s}")
+                continue
+            sp = rs[-1]["samples"]
+            done[t] = sp
+            ev = os.path.join(res, "eval", f"{t}.{args.bench}.score.json")
+            if os.path.exists(ev):
+                e = json.load(open(ev))
+                acc[t] = e["acc"]
+                okv[t] = [json.loads(l)["ok"] for l in open(os.path.join(res, "eval", f"{t}.{args.bench}.jsonl"))]
+                cells.append(f"{sum(sp) / len(sp):9.4f}  {e['acc']:.3f} ({e['capped']:3d})".rjust(22))
+                acls.append(e["acc"])
+            else:
+                cells.append(f"{sum(sp) / len(sp):9.4f}  {'--':>9s}".rjust(22))
+            ls.append(sum(sp) / len(sp))
+        m = f"{sum(ls) / len(ls):9.4f}  {sum(acls) / len(acls):.3f}" if ls and len(acls) == len(ls) else ""
+        print(f"{name:14s}" + "".join(cells) + m.rjust(16))
+
+    for what, title in (("loss", "loss on held-out solutions, first minus second (negative is better)"),
+                        ("acc", f"accuracy on {args.bench}, first minus second (positive is better)")):
+        print(f"\n{title}:")
+        for a, b in CONTRASTS:
+            ta, tb = dict(ARMS)[a], dict(ARMS)[b]
+            per = []
+            for s in args.seeds:
+                if what == "loss":
+                    if f"{ta}{s}" in done and f"{tb}{s}" in done:
+                        per.append(boot([x - y for x, y in zip(done[f"{ta}{s}"], done[f"{tb}{s}"])]))
+                elif f"{ta}{s}" in okv and f"{tb}{s}" in okv:
+                    per.append(boot([x - y for x, y in zip(okv[f"{ta}{s}"], okv[f"{tb}{s}"])]))
+            if not per:
+                continue
+            mu = sum(p[0] for p in per) / len(per)
+            sd = (sum((p[0] - mu) ** 2 for p in per) / max(1, len(per) - 1)) ** 0.5
+            excl = sum(p[1] * p[2] > 0 for p in per)
+            w, p_ = (".4f", ".4f") if what == "loss" else (".3f", ".3f")
+            cells = [f"s{i} {m:+{w}} [{lo:+{w}},{hi:+{w}}]" for i, (m, lo, hi) in zip(args.seeds, per)]
+            print(f"  {a:14s} minus {b:14s} " + "  ".join(cells)
+                  + f"   mean {mu:+{p_}} sd {sd:{p_}}   {excl}/{len(per)} exclude 0")
+
+
+if __name__ == "__main__":
+    main()
