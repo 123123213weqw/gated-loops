@@ -18,3 +18,37 @@
   step   8000 train 0.8472 n=1 0.5534 per token 0.6113 30.96min
   step   8500 train 0.8240 n=1 0.5450 per token 0.6024 32.88min
   step   9000 train 0.8129 n=1 0.5423 per token 0.5975 34.8min
+  step   9500 train 0.7998 n=1 0.5319 per token 0.5881 36.72min
+  step  10000 train 0.7864 n=1 0.5254 per token 0.5816 38.65min
+  step  10500 train 0.7702 n=1 0.5230 per token 0.5780 40.58min
+  step  11000 train 0.7638 n=1 0.5186 per token 0.5738 42.51min
+  step  11500 train 0.7504 n=1 0.5085 per token 0.5640 44.45min
+  step  12000 train 0.7346 n=1 0.5063 per token 0.5607 46.35min
+  step  12500 train 0.7259 n=1 0.4991 per token 0.5528 48.26min
+  step  13000 train 0.7144 n=1 0.4930 per token 0.5462 50.19min
+  step  13500 train 0.7034 n=1 0.4866 per token 0.5396 52.12min
+  step  14000 train 0.6947 n=1 0.4834 per token 0.5354 54.15min
+  step  14500 train 0.6813 n=1 0.4756 per token 0.5283 56.06min
+  step  15000 train 0.6667 n=1 0.4701 per token 0.5229 58.0min
+  step  15500 train 0.6596 n=1 0.4667 per token 0.5179 60.01min
+  step  16000 train 0.6459 n=1 0.4652 per token 0.5164 61.95min
+  step  16500 train 0.6375 n=1 0.4567 per token 0.5070 63.9min
+  step  17000 train 0.6261 n=1 0.4518 per token 0.5011 65.91min
+  step  17500 train 0.6015 n=1 0.4481 per token 0.4975 67.85min
+  step  18000 train 0.5834 n=1 0.4453 per token 0.4948 69.78min
+  step  18500 train 0.5799 n=1 0.4421 per token 0.4911 71.72min
+  step  19000 train 0.5729 n=1 0.4373 per token 0.4861 73.74min
+  step  19500 train 0.5608 n=1 0.4338 per token 0.4818 75.68min
+  step  20000 train 0.5624 n=1 0.4295 per token 0.4773 77.61min
+  step  20500 train 0.5490 n=1 0.4273 per token 0.4754 79.62min
+  step  21000 train 0.5428 n=1 0.4240 per token 0.4718 81.56min
+  step  21500 train 0.5379 n=1 0.4221 per token 0.4699 83.5min
+  step  22000 train 0.5402 n=1 0.4187 per token 0.4661 85.5min
+  step  22500 train 0.5318 n=1 0.4181 per token 0.4653 87.44min
+  step  23000 train 0.5277 n=1 0.4168 per token 0.4633 89.38min
+  step  23500 train 0.5262 n=1 0.4153 per token 0.4616 91.4min
+  step  24000 train 0.5278 n=1 0.4147 per token 0.4609 93.34min
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:02<00:00,  2.41s/it]Writing model shards: 100%|██████████| 1/1 [00:02<00:00,  2.41s/it]
+  exported /data/wangyue/runs/math_scratch/ckpt/loop12_l20_s1
+[loop12_l20_s1] dynamo graphs {'calls_captured': 4475, 'unique_graphs': 3} frames {'total': 3, 'ok': 3}
+[loop12_l20_s1] done

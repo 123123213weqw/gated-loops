@@ -1,0 +1,12 @@
+usage: scratch_lm.py [-h] [--config CONFIG]
+                     [--arch {dense,loop,adjacent,block}] [--layers LAYERS]
+                     [--loops LOOPS] [--loop_start LOOP_START]
+                     [--loop_end LOOP_END] [--pool POOL] [--valid VALID]
+                     [--valid_jsonl VALID_JSONL] [--score_blocks SCORE_BLOCKS]
+                     [--steps STEPS] [--bs BS] [--micro_bs MICRO_BS] [--lr LR]
+                     [--wd WD] [--warmup WARMUP] [--min_lr_ratio MIN_LR_RATIO]
+                     [--clip CLIP] [--eval_every EVAL_EVERY]
+                     [--eval_bs EVAL_BS] [--seed SEED] [--compile]
+                     [--grad_ckpt] [--export_dir EXPORT_DIR] [--out OUT]
+                     [--tag TAG] [--device DEVICE]
+scratch_lm.py: error: unrecognized arguments: 0

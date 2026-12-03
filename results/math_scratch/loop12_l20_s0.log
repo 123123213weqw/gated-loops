@@ -21,3 +21,34 @@
   step   9500 train 0.7975 n=1 0.5330 per token 0.5893 44.35min
   step  10000 train 0.7858 n=1 0.5264 per token 0.5831 46.65min
   step  10500 train 0.7696 n=1 0.5204 per token 0.5760 48.96min
+  step  11000 train 0.7612 n=1 0.5120 per token 0.5666 51.28min
+  step  11500 train 0.7519 n=1 0.5114 per token 0.5660 53.59min
+  step  12000 train 0.7331 n=1 0.5052 per token 0.5582 55.9min
+  step  12500 train 0.7237 n=1 0.5000 per token 0.5529 58.21min
+  step  13000 train 0.7112 n=1 0.4921 per token 0.5451 60.52min
+  step  13500 train 0.7024 n=1 0.4859 per token 0.5387 62.84min
+  step  14000 train 0.6882 n=1 0.4812 per token 0.5329 65.16min
+  step  14500 train 0.6796 n=1 0.4748 per token 0.5269 67.48min
+  step  15000 train 0.6667 n=1 0.4704 per token 0.5223 69.78min
+  step  15500 train 0.6541 n=1 0.4657 per token 0.5163 72.1min
+  step  16000 train 0.6448 n=1 0.4609 per token 0.5112 74.42min
+  step  16500 train 0.6363 n=1 0.4558 per token 0.5054 76.74min
+  step  17000 train 0.6267 n=1 0.4500 per token 0.4994 79.05min
+  step  17500 train 0.6003 n=1 0.4466 per token 0.4957 81.35min
+  step  18000 train 0.5839 n=1 0.4433 per token 0.4927 83.65min
+  step  18500 train 0.5719 n=1 0.4396 per token 0.4883 85.95min
+  step  19000 train 0.5687 n=1 0.4346 per token 0.4828 88.27min
+  step  19500 train 0.5662 n=1 0.4309 per token 0.4789 90.58min
+  step  20000 train 0.5538 n=1 0.4265 per token 0.4740 92.9min
+  step  20500 train 0.5476 n=1 0.4242 per token 0.4710 95.21min
+  step  21000 train 0.5414 n=1 0.4211 per token 0.4678 97.51min
+  step  21500 train 0.5381 n=1 0.4194 per token 0.4659 99.84min
+  step  22000 train 0.5342 n=1 0.4164 per token 0.4630 102.16min
+  step  22500 train 0.5262 n=1 0.4137 per token 0.4600 104.48min
+  step  23000 train 0.5255 n=1 0.4118 per token 0.4578 106.81min
+  step  23500 train 0.5204 n=1 0.4116 per token 0.4578 109.14min
+  step  24000 train 0.5199 n=1 0.4112 per token 0.4568 111.45min
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  9.49it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  9.47it/s]
+  exported /data/wangyue/runs/math_scratch/ckpt/loop12_l20_s0
+[loop12_l20_s0] dynamo graphs {'calls_captured': 5966, 'unique_graphs': 4} frames {'total': 5, 'ok': 5}
+[loop12_l20_s0] done

@@ -1,2 +1,27 @@
 [mid12x3_s0] arch block x3: 12 distinct layers, 28 passes; 42.5M parameters in the body, 70.8M with the embeddings
   step      0 train    -- n=1 10.8006 per token 10.7946 2.24min
+  step    500 train 3.7225 n=1 1.6909 per token 1.7639 6.5min
+  step   1000 train 1.7783 n=1 0.9959 per token 1.0694 9.08min
+  step   1500 train 1.3766 n=1 0.8224 per token 0.8922 11.64min
+  step   2000 train 1.2228 n=1 0.7405 per token 0.8076 14.2min
+  step   2500 train 1.1325 n=1 0.6943 per token 0.7590 16.77min
+  step   3000 train 1.0666 n=1 0.6531 per token 0.7168 19.33min
+  step   3500 train 1.0174 n=1 0.6287 per token 0.6910 21.91min
+  step   4000 train 0.9722 n=1 0.6089 per token 0.6704 24.47min
+  step   4500 train 0.9374 n=1 0.5941 per token 0.6538 27.05min
+  step   5000 train 0.9035 n=1 0.5809 per token 0.6404 29.64min
+  step   5500 train 0.8821 n=1 0.5673 per token 0.6271 32.22min
+  step   6000 train 0.8561 n=1 0.5540 per token 0.6120 34.77min
+  step   6500 train 0.8378 n=1 0.5473 per token 0.6051 37.31min
+  step   7000 train 0.8195 n=1 0.5376 per token 0.5942 39.84min
+  step   7500 train 0.8051 n=1 0.5319 per token 0.5877 42.4min
+  step   8000 train 0.7877 n=1 0.5207 per token 0.5764 44.95min
+  step   8500 train 0.7736 n=1 0.5174 per token 0.5722 47.51min
+  step   9000 train 0.7558 n=1 0.5081 per token 0.5628 50.06min
+  step   9500 train 0.7440 n=1 0.5025 per token 0.5572 52.62min
+  step  10000 train 0.7326 n=1 0.4967 per token 0.5511 55.17min
+  step  10500 train 0.7175 n=1 0.4913 per token 0.5443 57.73min
+  step  11000 train 0.7092 n=1 0.4863 per token 0.5394 60.28min
+  step  11500 train 0.7010 n=1 0.4821 per token 0.5341 62.84min
+  step  12000 train 0.6820 n=1 0.4752 per token 0.5263 65.41min
+  step  12500 train 0.6741 n=1 0.4718 per token 0.5231 67.99min

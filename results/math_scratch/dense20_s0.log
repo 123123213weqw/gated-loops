@@ -1,0 +1,12 @@
+[dense20_s0] arch dense x2: 20 distinct layers, 20 passes; 70.8M parameters in the body, 99.1M with the embeddings
+  step      0 train    -- n=1 10.9532 per token 10.9519 1.63min
+  step    500 train 3.7214 n=1 1.7328 per token 1.8050 4.87min
+  step   1000 train 1.8180 n=1 1.0468 per token 1.1232 6.88min
+  step   1500 train 1.4115 n=1 0.8605 per token 0.9314 8.91min
+  step   2000 train 1.2529 n=1 0.7681 per token 0.8364 10.95min
+  step   2500 train 1.1571 n=1 0.7164 per token 0.7837 13.0min
+  step   3000 train 1.0875 n=1 0.6771 per token 0.7415 15.04min
+  step   3500 train 1.0356 n=1 0.6474 per token 0.7110 17.1min
+  step   4000 train 0.9880 n=1 0.6265 per token 0.6894 19.14min
+  step   4500 train 0.9520 n=1 0.6097 per token 0.6701 21.19min
+  step   5000 train 0.9165 n=1 0.5940 per token 0.6546 23.23min

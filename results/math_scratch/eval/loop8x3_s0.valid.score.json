@@ -1,0 +1,1 @@
+{"model": "loop8x3_s0", "file": "valid.jsonl", "n": 3000, "acc": 0.4227, "capped": 37, "acc_finished": 0.4279, "mean_tokens": 185.8}

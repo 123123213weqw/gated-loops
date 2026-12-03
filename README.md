@@ -1148,10 +1148,25 @@ of 1,000 and 1,483 of 2,159, and the rest is too few to resolve anything.
 token, and the same as dense-24. The dense-12 model trained on the loop's
 compute, 48,000 steps, is running.
 
-**What this does not settle.** One rate, 1e-3, for every arm; the two arms of
-the equal-parameter comparison are being rerun at half and at double it. How
-many layers to leave unshared, a third pass through the middle, and 8 layers
-three times and 6 layers four times against dense models with as many
+**The rate does not change the sign.** The two arms of the equal-parameter
+comparison at half and at double 1e-3, two seeds each (a third is running):
+
+| rate | dense-12 | loop-12x2 | loop - dense | whose best rate |
+|---|---|---|---|---|
+| 5e-4 | 0.4283 | 0.4167 | -0.0116 +- 0.0028 | dense-12's, within 0.0004 of its best |
+| 1e-3 | 0.4279 | 0.4131 | -0.0148 +- 0.0017 | both, within 0.0001 |
+| 2e-3 | 0.4318 | 0.4130 | -0.0188 +- 0.0029 | the loop's, within 0.0000 |
+
+The dense model is flat from 5e-4 to 1e-3 (+0.0004) and 0.0039 worse at 2e-3;
+the loop is best at 1e-3 and at 2e-3, 0.0042 worse at 5e-4. So each arm is
+read at a rate at or next to its own best, and the loop is ahead by 0.012 there
+and by 0.019 where the rate is too high for the dense model. The sign does not
+reverse: the loop's advantage is largest where the dense model is worst, which
+is the direction section 16 found, but here it never goes below zero.
+
+**What this does not settle.** A third seed at each of the two other rates.
+How many layers to leave unshared, a third pass through the middle, and 8
+layers three times and 6 layers four times against dense models with as many
 parameters are running. And it is 71M-113M parameters and 393M tokens of
 GSM8K-style word problems. The direction is the synthetic task's: a shared
 second pass supplies depth that would otherwise cost parameters. How much of

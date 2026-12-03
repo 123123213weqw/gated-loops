@@ -1,0 +1,1 @@
+{"model": "dense6_s0", "file": "valid.jsonl", "n": 3000, "acc": 0.2843, "capped": 28, "acc_finished": 0.287, "mean_tokens": 175.0}

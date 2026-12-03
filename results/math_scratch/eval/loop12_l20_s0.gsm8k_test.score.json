@@ -1,0 +1,1 @@
+{"model": "loop12_l20_s0", "file": "gsm8k_test.jsonl", "n": 1319, "acc": 0.2638, "capped": 25, "acc_finished": 0.2689, "mean_tokens": 184.6}
