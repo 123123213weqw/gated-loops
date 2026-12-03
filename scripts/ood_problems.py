@@ -111,7 +111,9 @@ for path, stem in zip(args.gsmsym.split(","), ("gsmsym", "gsmsym_p1", "gsmsym_p2
         ans = str(r["answer"]).rsplit("####", 1)[-1].strip().replace(",", "")
         if not re.match(r"^-?\d+(\.\d+)?$", ans):
             continue
-        records.append({"prompt": PROMPT.format(r["question"].strip()), "answer": num(ans)})
+        # every fifty lines share a template: the cluster a bootstrap should resample
+        records.append({"prompt": PROMPT.format(r["question"].strip()), "answer": num(ans),
+                        "template": r["original_id"]})
     write(stem, records)
 
 # GSM1k: an independent set of GSM8K-style problems, arrow format

@@ -47,11 +47,29 @@ GROUPS = {
 ARMS, CONTRASTS = GROUPS["main"]
 
 
-def boot(d, n=4000):
+def boot(d, n=4000, groups=None):
+    """paired bootstrap over problems, or over clusters of them when groups is given
+
+    Problems that come from one template are not independent: GSM-Symbolic's
+    fifty renumberings of a question are fifty chances to fail the same way.
+    Resampling templates rather than problems is what makes an interval on
+    that set honest."""
     rng = random.Random(0)
-    N = len(d)
-    means = sorted(sum(d[rng.randrange(N)] for _ in range(N)) / N for _ in range(n))
-    return sum(d) / N, means[int(0.025 * n)], means[int(0.975 * n)]
+    if groups is None:
+        N = len(d)
+        means = sorted(sum(d[rng.randrange(N)] for _ in range(N)) / N for _ in range(n))
+    else:
+        by = {}
+        for g, v in zip(groups, d):
+            by.setdefault(g, []).append(v)
+        keys = list(by)
+        means = []
+        for _ in range(n):
+            pick = [by[keys[rng.randrange(len(keys))]] for _ in keys]
+            flat = [v for c in pick for v in c]
+            means.append(sum(flat) / len(flat))
+        means.sort()
+    return sum(d) / len(d), means[int(0.025 * n)], means[int(0.975 * n)]
 
 
 def rows(results, tag):
@@ -75,6 +93,7 @@ def main():
     ap.add_argument("--bench", default="gsm8k_test", help="which scored problem file to read")
     ap.add_argument("--trace", nargs=2, metavar=("TAG", "TAG"), help="also print this contrast at every evaluation step, by tag prefix")
     ap.add_argument("--group", default="main", choices=sorted(GROUPS), help="which arms to compare")
+    ap.add_argument("--cluster", default="", help="bootstrap over this field of problems/<bench>.jsonl instead of over problems")
     ap.add_argument("--only_unseen", action="store_true",
                     help="score only the problems of the file that are not in the training pool (problems/<bench>.jsonl has a seen field)")
     ap.add_argument("--type", default="", help="score only the problems of one type (the type field of problems/<bench>.jsonl)")
@@ -83,6 +102,10 @@ def main():
     res = args.results
     loss, acc, okv, done = {}, {}, {}, {}
     keep = None          # which problems of the scored file count, when a subset is asked for
+    clusters = None
+    if args.cluster:
+        probs = [json.loads(l) for l in open(os.path.join(res, "problems", f"{args.bench}.jsonl"))]
+        clusters = [p[args.cluster] for p in probs]
     if args.only_unseen or args.type:
         probs = [json.loads(l) for l in open(os.path.join(res, "problems", f"{args.bench}.jsonl"))]
         keep = [(not p.get("seen", False) or not args.only_unseen) and (p.get("type") == args.type or not args.type)
@@ -106,7 +129,7 @@ def main():
                 if keep:
                     assert len(keep) == len(okv[t]), "the score file and the problem file differ in length"
                     okv[t] = [x for x, k in zip(okv[t], keep) if k]
-                    acc[t] = sum(okv[t]) / len(okv[t])
+                    acc[t] = sum(okv[t]) / max(1, len(okv[t]))
                 cells.append(f"{sum(sp) / len(sp):9.4f}  {acc[t]:.3f} ({e['capped']:3d})".rjust(22))
                 acls.append(e["acc"])
             else:
@@ -127,7 +150,7 @@ def main():
                     if f"{ta}{s}" in done and f"{tb}{s}" in done:
                         per.append((s,) + boot([x - y for x, y in zip(done[f"{ta}{s}"], done[f"{tb}{s}"])]))
                 elif f"{ta}{s}" in okv and f"{tb}{s}" in okv:
-                    per.append((s,) + boot([x - y for x, y in zip(okv[f"{ta}{s}"], okv[f"{tb}{s}"])]))
+                    per.append((s,) + boot([x - y for x, y in zip(okv[f"{ta}{s}"], okv[f"{tb}{s}"])], groups=clusters))
             if not per:
                 continue
             mu = sum(p[1] for p in per) / len(per)
