@@ -1227,7 +1227,7 @@ samples do not favour the loop there either; it stays 1.6 points behind
 dense-24 (1.2 behind greedy) and 3.0 ahead of dense-12.
 
 **The rate does not change the sign.** The two arms of the equal-parameter
-comparison at half and at double 1e-3, two seeds each (a third is running):
+comparison at half and at double 1e-3, three seeds each:
 
 | rate | seeds | dense-12 | loop-12x2 | loop - dense | whose best rate |
 |---|---|---|---|---|---|
@@ -1381,7 +1381,8 @@ the genre is far from the training corpus, so every arm reads 2.46-2.68 rather
 than 0.41.
 
 **What this does not settle.** Five passes through the middle. Whether the lead survives at twice
-the parameter count: the 360M-shape arms are running. And whether it survives
+the parameter count: the 360M-shape arms are done and repeat it. And whether
+it survives
 a corpus whose solutions are not this formulaic — every set here is GSM8K
 word problems or a variant of them. And it is 71M-113M parameters and 393M tokens of
 GSM8K-style word problems. The direction is the synthetic task's: a shared
