@@ -1,0 +1,33 @@
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:   0%|          | 1/311 [00:00<01:21,  3.82it/s]Loading weights:  34%|███▍      | 105/311 [00:00<00:00, 367.86it/s]Loading weights:  57%|█████▋    | 178/311 [00:00<00:00, 482.39it/s]Loading weights:  79%|███████▉  | 246/311 [00:00<00:00, 544.25it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 479.54it/s]
+[load_blocks] /data/wangyue/runs/cache/cache_mix_train_512.pt holds the whole corpus, 157676 blocks; 160000 were asked for
+[c12_ctrl_s1] layers=28 middle=11:21 loops=2 passes=28 (+0%) gates=off
+  step     0 val n=1 2.7055
+  step   500 train 2.4643 n=1 2.3620 5.97min
+  step  1000 train 2.3729 n=1 2.3566 11.9min
+  step  1500 train 2.4118 n=1 2.3521 17.84min
+  step  2000 train 2.4294 n=1 2.3494 23.81min
+  step  2500 train 2.4252 n=1 2.3499 29.8min
+  step  3000 train 2.3980 n=1 2.3471 35.77min
+  step  3500 train 2.3942 n=1 2.3453 41.75min
+  step  4000 train 2.4070 n=1 2.3438 47.67min
+  step  4500 train 2.3877 n=1 2.3447 53.57min
+  step  5000 train 2.3762 n=1 2.3439 59.48min
+  step  5500 train 2.3846 n=1 2.3427 65.44min
+  step  6000 train 2.3949 n=1 2.3404 71.43min
+  step  6500 train 2.3882 n=1 2.3388 77.41min
+  step  7000 train 2.4102 n=1 2.3385 83.39min
+  step  7500 train 2.3821 n=1 2.3361 89.37min
+  step  8000 train 2.3759 n=1 2.3351 95.4min
+  step  8500 train 2.3874 n=1 2.3341 101.41min
+  step  9000 train 2.3861 n=1 2.3326 107.34min
+  step  9500 train 2.3811 n=1 2.3324 113.29min
+  step 10000 train 2.3734 n=1 2.3313 119.25min
+  step 10500 train 2.3982 n=1 2.3300 125.22min
+  step 11000 train 2.3451 n=1 2.3288 131.15min
+  step 11500 train 2.3940 n=1 2.3287 137.06min
+  step 12000 train 2.3635 n=1 2.3275 142.96min
+  step 12207 train 0.9781 n=1 2.3273 145.46min
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:02<00:00,  2.03s/it]Writing model shards: 100%|██████████| 1/1 [00:02<00:00,  2.04s/it]
+  exported /data/wangyue/runs/mech_l40/ckpt/c12_ctrl_s1_s12207
+[c12_ctrl_s1] dynamo graphs {'calls_captured': 4198, 'unique_graphs': 2} frames {'total': 3, 'ok': 3}
+[c12_ctrl_s1] done

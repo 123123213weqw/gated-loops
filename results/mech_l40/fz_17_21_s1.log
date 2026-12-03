@@ -1,0 +1,17 @@
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:   0%|          | 1/311 [00:00<00:57,  5.43it/s]Loading weights:  37%|███▋      | 114/311 [00:00<00:00, 489.22it/s]Loading weights:  61%|██████▏   | 191/311 [00:00<00:00, 592.30it/s]Loading weights:  84%|████████▍ | 261/311 [00:00<00:00, 557.23it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 485.77it/s]
+[load_blocks] /data/wangyue/runs/cache/cache_mix_train_512.pt holds the whole corpus, 157676 blocks; 160000 were asked for
+[fz_17_21_s1] layers=28 middle=17:21 loops=2 passes=32 (+14%) gates=off
+  step     0 val n=2 2.7053
+  step   500 train 2.4644 n=2 2.3619 gates 0.0000-0.0000 6.28min
+  step  1000 train 2.3728 n=2 2.3568 gates 0.0000-0.0000 12.5min
+  step  1500 train 2.4118 n=2 2.3532 gates 0.0000-0.0000 18.74min
+  step  2000 train 2.4293 n=2 2.3497 gates 0.0000-0.0000 25.0min
+  step  2500 train 2.4251 n=2 2.3505 gates 0.0000-0.0000 31.27min
+  step  3000 train 2.3980 n=2 2.3478 gates 0.0000-0.0000 37.5min
+  step  3500 train 2.3942 n=2 2.3452 gates 0.0000-0.0000 43.71min
+  step  4000 train 2.4070 n=2 2.3445 gates 0.0000-0.0000 49.91min
+  step  4500 train 2.3877 n=2 2.3447 gates 0.0000-0.0000 56.11min
+  step  5000 train 2.3762 n=2 2.3439 gates 0.0000-0.0000 62.35min
+  step  5500 train 2.3845 n=2 2.3424 gates 0.0000-0.0000 68.58min
+  step  6000 train 2.3948 n=2 2.3402 gates 0.0000-0.0000 74.83min
+  step  6500 train 2.3881 n=2 2.3390 gates 0.0000-0.0000 81.08min

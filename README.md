@@ -849,9 +849,16 @@ table above says which difference: the lead is largest where the rate is worst,
 which is where a 12% shorter schedule buys most. The loop arm's cosine schedule
 is 12% shorter, so at equal steps it runs at a lower rate, 0.585 against 0.670
 of peak at step 6000. The gate gradients are not it: they are 0.3% of the
-clipped norm (`scripts/diag_clip.py`). A dense control on the loop's own
-schedule, 12,207 steps, and the loop with its gate frozen at zero settle it
-(`scripts/run46.sh`).
+clipped norm (`scripts/diag_clip.py`). It is the schedule. A dense control
+trained on the loop's own schedule, 12,207 steps with the same cosine
+(`scripts/run46.sh`), ends at 2.3273 against the loop's 2.3276 on seed 1:
++0.0002 [-0.0004, +0.0009] at the last step, and between -0.0001 and +0.0006
+at every evaluation from step 1000 on, with the training losses equal to
+0.0001. That dense model is 0.0039 [-0.0050, -0.0027] better than the control
+on the long schedule, which is the loop's whole lead. And the loop with its
+gate frozen at zero, the dense model in the loop's code path, tracks the dense
+arm to within 0.0004. The looped model of this section is a dense model that
+was given a shorter schedule.
 
 **A gate that depends on the input buys nothing.** The constant vector can say
 only "a little more of this pass". One computed from the hidden state,

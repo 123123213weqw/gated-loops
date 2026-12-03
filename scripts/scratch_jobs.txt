@@ -1,0 +1,11 @@
+# From-scratch arms, one job a line: tag|arguments for scratch_lm.py.
+# 24k steps of 32 x 512 tokens: 393M tokens, about 0.85 of the pool.
+# Seeds in order of what they settle: dense-24 against the loop first.
+dense24_s0|--arch dense --layers 24 --seed 0 --steps 24000
+loop12_s0|--arch loop --layers 12 --loops 2 --seed 0 --steps 24000
+dense12_s0|--arch dense --layers 12 --seed 0 --steps 24000
+adj12_s0|--arch adjacent --layers 12 --loops 2 --seed 0 --steps 24000
+dense24_s1|--arch dense --layers 24 --seed 1 --steps 24000
+loop12_s1|--arch loop --layers 12 --loops 2 --seed 1 --steps 24000
+dense12_s1|--arch dense --layers 12 --seed 1 --steps 24000
+adj12_s1|--arch adjacent --layers 12 --loops 2 --seed 1 --steps 24000
