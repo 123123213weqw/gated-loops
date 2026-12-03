@@ -1,0 +1,2 @@
+# L40 card 1, free while the queue waits: the 360M dense-24 arm, the key reference
+d360_24_s0|--arch dense --layers 24 --seed 0 --config /data/wangyue/models/SmolLM2-360M --steps 24000 --pool /data/wangyue/runs/math_scratch/pool.pt --valid_jsonl /data/wangyue/runs/math_scratch/valid.jsonl --export_dir /data/wangyue/runs/math_scratch/ckpt360 --out /data/wangyue/runs/math_scratch --bs 16 --micro_bs 4 --eval_bs 8 --compile

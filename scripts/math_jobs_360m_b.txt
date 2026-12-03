@@ -1,0 +1,3 @@
+# L40 cards 2, 3 and 7 as they free: the other two 360M arms
+d360_12_s0|--arch dense --layers 12 --seed 0 --config /data/wangyue/models/SmolLM2-360M --steps 24000 --pool /data/wangyue/runs/math_scratch/pool.pt --valid_jsonl /data/wangyue/runs/math_scratch/valid.jsonl --export_dir /data/wangyue/runs/math_scratch/ckpt360 --out /data/wangyue/runs/math_scratch --bs 16 --micro_bs 4 --eval_bs 8 --compile
+loop360_12x2_s0|--arch loop --layers 12 --loops 2 --seed 0 --config /data/wangyue/models/SmolLM2-360M --steps 24000 --pool /data/wangyue/runs/math_scratch/pool.pt --valid_jsonl /data/wangyue/runs/math_scratch/valid.jsonl --export_dir /data/wangyue/runs/math_scratch/ckpt360 --out /data/wangyue/runs/math_scratch --bs 16 --micro_bs 4 --eval_bs 8 --compile
