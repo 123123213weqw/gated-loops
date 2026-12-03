@@ -1239,7 +1239,7 @@ dense-12 on foreign solutions, though 0.01-0.03 ahead of it on held-out ones.
 So their advantage is fit to the genre they trained on, and whether it is
 reasoning has to come from the accuracy on GSM-Symbolic and GSM1k, which is
 running. Absolute losses here are not comparable with the column beside them:
-the genre is far from the training corpus, so every arm reads 2.5-2.7 rather
+the genre is far from the training corpus, so every arm reads 2.46-2.68 rather
 than 0.41.
 
 **What this does not settle.** A third seed at each of the two other rates,
