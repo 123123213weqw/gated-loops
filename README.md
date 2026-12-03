@@ -936,6 +936,16 @@ duplication cost at step 0. The pass pays for its own insertion and adds
 nothing on top: without it the 28 layers it was inserted into are 0.037 behind
 the control (2.3235 against 2.2866), with it the whole loop is 0.022 behind.
 
+**At 2e-5 the whole lead is the schedule, measured directly.** The rate table
+above reads the loop's lead off the two arms' own schedules. The dense model
+trained on the loop's own 12,207-step cosine at 2e-5 (`scripts/run48.sh`,
+seed 1) ends at 2.3807 against the loop's 2.3804: -0.0004 [-0.0011, +0.0004],
+level, in the rate where the lead was largest. The dense model on its own
+13,950-step schedule ends at 2.3907, so the schedule alone is worth -0.0099
+[-0.0115, -0.0083], against the loop's apparent lead of -0.0103: at 2e-5 the
+loop's whole advantage is the 12% shorter cosine. The same control at 5e-6 is
+the second run of that script and was still training.
+
 **The pass itself is worth 0.0002 nats.** The gates fold into the output
 projections of the exported checkpoint, so the file holds a plain 32-layer
 stack in which the second pass is four layers with scaled-down weights. Take
