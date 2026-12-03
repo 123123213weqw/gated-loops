@@ -1221,6 +1221,11 @@ dense-24, which has twice its parameters, by +0.0116 greedy (752/645,
 p = 0.005) and +0.0095 under the vote (724/637, p = 0.020), and its votes
 agree as often as dense-24's, 2.54 against 2.51 of 8 against dense-12's 2.35.
 
+At 360M the same holds: dense-24 0.1924 to 0.2395, loop-12x2 0.1806 to
+0.2237, dense-12 0.1494 to 0.1935, gains of 4.7, 4.3 and 4.4 points. Eight
+samples do not favour the loop there either; it stays 1.6 points behind
+dense-24 (1.2 behind greedy) and 3.0 ahead of dense-12.
+
 **The rate does not change the sign.** The two arms of the equal-parameter
 comparison at half and at double 1e-3, two seeds each (a third is running):
 
