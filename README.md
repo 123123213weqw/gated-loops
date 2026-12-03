@@ -1165,29 +1165,35 @@ reverse: the loop's advantage is largest where the dense model is worst, which
 is the direction section 16 found, but here it never goes below zero.
 
 **More sharing buys more, per parameter.** Sharing fewer layers more times,
-24 passes each, two seeds of the 8-layer stack and the first of the 6-layer
-one so far:
+24 passes each:
 
-| loop | parameters | passes | its dense arm | loss | the dense arm |
+| loop | parameters | passes | its dense arm | loop | dense arm |
 |---|---|---|---|---|---|
-| loop-12x2 | 42.5M | 24 | dense-12 | 0.4131 | 0.4279 |
+| loop-12x2 | 42.5M | 24 | dense-12 | 0.4131 (3 seeds) | 0.4279 (3) |
 | loop-8x3 | 28.3M | 24 | dense-8 | 0.4175, 0.4202 | 0.4460 (seed 1) |
-| loop-6x4 | 21.2M | 24 | dense-6 | running | 0.4639 |
+| loop-6x4 | 21.2M | 24 | dense-6 | 0.4298 | 0.4639 |
 
 loop-8x3 is 0.0259 nats ahead of dense-8 on seed 1 (interval [-0.0275,
 -0.0242]), where the 12-layer loop is 0.0141 ahead of dense-12 on the same
 seed: the smaller the shared block, the more the pass is worth, as on the
-synthetic task. The 8-layer stack starts further behind, though, 0.0409 nats
-from dense-24 on seed 1 against dense-12's 0.0223, and ends 0.012-0.015 from
-it. And
-28.3M parameters with 24 passes is 0.0090 +- 0.0026 ahead of the 42.5M dense
-model with 12 on two seeds. The price is real: loop-8x3 is
-0.006-0.007 behind loop-12x2, so three passes of eight layers do not quite
-buy what two passes of twelve do at the same pass count. The 12-layer loop
-remains the best of the three on loss, and 8 layers three times is the
-cheapest stack that beats a dense model with half again its parameters.
+synthetic task. Six layers four times is 0.0341 [-0.0358, -0.0324] ahead of
+dense-6 on its seed, and on that seed it is level with dense-12, +0.0014
+[-0.0001, +0.0030], at half its parameters. So the pass buys more, but the
+stacks it buys it for start further behind: dense-8 is 0.0409 from dense-24
+on seed 1 where dense-12 is 0.0223, and loop-8x3 ends 0.012-0.015 from it.
+Among the three loops the order at 24 passes is 12 layers twice, 8 layers
+three times, 6 layers four times. A given pass count is spent best on the
+twelve-layer block, and the deepest saving is the eight-layer one: 28.3M
+parameters with 24 passes is 0.0090 +- 0.0026 ahead of the 42.5M dense model
+with 12 on two seeds, and six layers four times matches that model on its
+seed.
 
 ![loss against parameters](figures/fig11_params.png)
+
+Loss against parameters: the dense models are a curve and every loop sits
+below it, the same loss for fewer parameters at two to four times the passes.
+Each loop is plotted at the seeds its own dense arm has finished, so 8 layers
+three times and 6 layers four times are one seed each and the rest three.
 
 **What this does not settle.** A third seed at each of the two other rates.
 How many layers to leave unshared (1 and 4 at each end are running), a third

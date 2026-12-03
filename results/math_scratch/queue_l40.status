@@ -89,3 +89,5 @@ EVAL loop12_l20_s0 {"model": "loop12_l20_s0", "file": "gsm8k_test.jsonl", "n": 1
 ALL DONE 17:13:24
 START dense16_s0 gpu2 17:14:03
 QUEUE START 17:14:25, 1 jobs, cards 0 1 2 3 7
+DONE loop6x4_s0 17:22:30   step  24000 train 0.5508 n=1 0.4298 per token 0.4777 116.3min
+EVAL loop6x4_s0 {"model": "loop6x4_s0", "file": "gsm8k_test.jsonl", "n": 1319, "acc": 0.2426, "capped": 26, "acc_finished": 0.2475, "mean_tokens": 184.8} (0.1 min) {"model": "loop6x4_s0", "file": "valid.jsonl", "n": 3000, "acc": 0.386, "capped": 28, "acc_finished": 0.3896, "mean_tokens": 180.8} (0.3 min) 
