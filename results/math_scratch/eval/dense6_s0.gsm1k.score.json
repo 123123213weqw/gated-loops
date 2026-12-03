@@ -1,0 +1,1 @@
+{"model": "dense6_s0", "file": "gsm1k.jsonl", "n": 1205, "acc": 0.1237, "capped": 45, "acc_finished": 0.1284, "mean_tokens": 218.1}
