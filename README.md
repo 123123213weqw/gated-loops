@@ -1148,7 +1148,13 @@ dense-24 (-0.0062, -0.0052), which has twice the parameters and four fewer
 passes. On GSM8K it reads 0.2949 and 0.2782 against dense-24's 0.2707 and
 0.2767: +2.4 points on the first seed (152/120, p = 0.06) and +0.2 on the
 second (150/148, p = 0.95), so the accuracy does not confirm the loss
-difference on one seed of two. So two passes is not an optimum, it is the
+difference on one seed of two. GSM-Plus does, on the one seed scored: 0.1816
+against dense-24's 0.1550 (838/593 discordant, p < 0.001) and mid-12's 0.1666
+(795/657, p < 0.001), the best of every arm on that set. So does
+GSM-Symbolic: 0.1856 against 0.1534 (473/312, p < 0.001) and mid-12's 0.1692
+(455/373, p = 0.005), and level with the equal-compute dense model of the next
+paragraph, 0.1790 (418/385, p = 0.26), at 1.17 times its passes. So two
+passes is not an optimum, it is the
 number every earlier run happened to use: the middle block can be run three
 times and the model gets better at a linear cost in compute. A fourth and
 fifth pass are not measured.
