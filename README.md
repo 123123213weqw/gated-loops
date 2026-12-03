@@ -1175,8 +1175,9 @@ The dense-12 model trained on the loop's compute, 48,000 steps — the same
 **0.3974**, against loop-12x2's 0.4116 and dense-24's 0.4053 on the same
 compute. At equal compute the dense model is ahead of both, by 0.014 on the
 loop and 0.008 on the deeper model: the tokens are worth more than the
-passes. mid-12, at 480,000 passes, is level with
-dense-12 at 40,000 steps (0.4095 against 0.4097-0.4104); a third pass through
+passes. Its answers are ahead too, 0.508 of the held-out problems and 0.273
+of GSM8K against the loop's 0.455 and 0.241. mid-12, at 480,000 passes, is level with
+dense-12 at 40,000 steps (0.4095 against 0.4104); a third pass through
 the middle costs 672,000 passes, and no dense model at that compute was run.
 So the loop buys parameters, not compute: at equal parameters it wins, at
 equal compute it does not, and which of those matters is the user's
