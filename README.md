@@ -1338,11 +1338,11 @@ running. Absolute losses here are not comparable with the column beside them:
 the genre is far from the training corpus, so every arm reads 2.46-2.68 rather
 than 0.41.
 
-**What this does not settle.** A third seed at each of the two other rates,
-and a second seed of the three-pass middle. How many layers to leave unshared:
-one and four at each end are running. Five passes through the middle, a
-bigger model (the 360M-shape arms are running), and whether the lead survives
-a corpus whose solutions are not this formulaic. And it is 71M-113M parameters and 393M tokens of
+**What this does not settle.** A third seed at 2e-3, the one rate still on
+two seeds. Five passes through the middle. Whether the lead survives at twice
+the parameter count: the 360M-shape arms are running. And whether it survives
+a corpus whose solutions are not this formulaic — every set here is GSM8K
+word problems or a variant of them. And it is 71M-113M parameters and 393M tokens of
 GSM8K-style word problems. The direction is the synthetic task's: a shared
 second pass supplies depth that would otherwise cost parameters. How much of
 a doubled stack it supplies at a size where the dense model is not this small
