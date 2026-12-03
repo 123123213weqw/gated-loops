@@ -6,3 +6,7 @@ __pycache__/
 results/**/cache_*
 .DS_Store
 scripts/pt_prompts.jsonl
+results/**/pool.pt
+results/**/.pool.pt.*
+results/**/ckpt/
+results/**/ckpt360/
