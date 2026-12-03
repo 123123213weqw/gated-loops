@@ -1,0 +1,10 @@
+START 05:17:24
+DONE k_17_21_a20 07:51:09
+PT k_17_21_a20 {"model": "k_17_21_a20_s12207", "n": 1319, "acc": 0.1092, "mean_tokens": 49.6, "capped": 0}
+DONE k_17_21_a5 07:54:35
+PT k_17_21_a5 {"model": "k_17_21_a5_s12207", "n": 1319, "acc": 0.113, "mean_tokens": 50.1, "capped": 2}
+DONE k_ctrl_a5 07:59:43
+PT k_ctrl_a5 {"model": "k_ctrl_a5_s13950", "n": 1319, "acc": 0.1183, "mean_tokens": 50.4, "capped": 1}
+DONE k_ctrl_a20 08:01:30
+PT k_ctrl_a20 {"model": "k_ctrl_a20_s13950", "n": 1319, "acc": 0.1274, "mean_tokens": 51.0, "capped": 0}
+ALL DONE 08:02:44

@@ -804,8 +804,27 @@ closes: the Adafactor control keeps falling (2.2989 at 9000, 2.2860 at the end)
 where the AdamW control had nearly flattened (2.3377, 2.3307), and the loop
 does not keep up with it. What the loop adds is worth less than what a better
 optimizer adds to the dense model, and under that optimizer it is worth
-nothing at equal steps. No rate was tuned for any arm; whether the rate can
-move the contrast is the next check (`scripts/run44.sh`, `scripts/run45.sh`).
+nothing at equal steps.
+
+**The rate decides.** Both arms at half and at double the rate under AdamW,
+seed 1, the configuration of run41 (`scripts/run44.sh`):
+
+| AdamW, seed 1 | control | loop | equal steps | equal FLOPs | gate |
+|---|---|---|---|---|---|
+| lr 5e-6 | 2.3116 | 2.3119 | -0.0003 [-0.0011, +0.0005] | +0.0003 [-0.0006, +0.0012] | 0.008-0.010 |
+| lr 1e-5 | 2.3312 | 2.3276 | -0.0049 [-0.0059, -0.0038] | -0.0036 [-0.0047, -0.0025] | 0.013-0.017 |
+| lr 2e-5 | 2.3907 | 2.3804 | -0.0131 [-0.0146, -0.0117] | -0.0103 [-0.0120, -0.0086] | 0.023-0.030 |
+
+The rate moves the control by 0.079 nats and the loop by 0.069: twenty-two
+times the loop's lead at 1e-5. And the loop's lead is a function of the
+rate: nothing at 5e-6, the best of the three for the control; 0.0036 at 1e-5;
+0.0103 at 2e-5, where the rate is too high for either arm. The worse the dense
+model is trained, the more the loop appears to add. A loop arm takes 12% fewer
+steps on a schedule of its own length, which above the best rate is worth
+about what 12% less rate is: on the control's own response that is 0.005 at
+1e-5 and 0.014 at 2e-5, against 0.0036 and 0.0103 observed. 5e-6 is the lowest
+rate tried so far, so the end is not bracketed: `scripts/run47.sh` runs both
+arms at 2.5e-6, and `scripts/run45.sh` the Adafactor arms at 5e-6 and 2e-5.
 
 **The pass itself is worth 0.0002 nats.** The gates fold into the output
 projections of the exported checkpoint, so the file holds a plain 32-layer
@@ -825,14 +844,14 @@ and on the block at 2:6 it is the same (2.3278 against 2.3281, 2.3280 against
 2.3281, the control 2.3310). The 0.003 lead is still there once the pass is
 gone: it sits in the 28 layers that both arms have. So the loop's advantage
 under AdamW is not computation bought with the extra pass. It is a difference
-in how the base layers trained next to a pass they barely use. Two things
-could make it. The loop arm's cosine schedule is 12% shorter, so at equal
-steps it runs at a lower rate, 0.585 against 0.670 of peak at step 6000, and
-AdamW's loss is sensitive to the rate in that phase. Or the nearly closed pass
-changes how the layers learn. The gate gradients are not it: they are 0.3% of
-the clipped norm (`scripts/diag_clip.py`). A dense control on the loop's own
-schedule, 12,207 steps, and the loop with its gate frozen at zero separate the
-two (`scripts/run46.sh`).
+in how the base layers trained next to a pass they barely use, and the rate
+table above says which difference: the lead is largest where the rate is worst,
+which is where a 12% shorter schedule buys most. The loop arm's cosine schedule
+is 12% shorter, so at equal steps it runs at a lower rate, 0.585 against 0.670
+of peak at step 6000. The gate gradients are not it: they are 0.3% of the
+clipped norm (`scripts/diag_clip.py`). A dense control on the loop's own
+schedule, 12,207 steps, and the loop with its gate frozen at zero settle it
+(`scripts/run46.sh`).
 
 **A gate that depends on the input buys nothing.** The constant vector can say
 only "a little more of this pass". One computed from the hidden state,

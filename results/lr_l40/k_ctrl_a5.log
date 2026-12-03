@@ -1,0 +1,36 @@
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:   0%|          | 1/311 [00:00<02:59,  1.73it/s]Loading weights:  21%|██        | 65/311 [00:00<00:01, 127.53it/s]Loading weights:  36%|███▌      | 112/311 [00:00<00:00, 201.77it/s]Loading weights:  49%|████▉     | 153/311 [00:00<00:00, 241.30it/s]Loading weights:  68%|██████▊   | 211/311 [00:01<00:00, 322.78it/s]Loading weights:  92%|█████████▏| 287/311 [00:01<00:00, 434.09it/s]Loading weights: 100%|██████████| 311/311 [00:01<00:00, 274.91it/s]
+[load_blocks] /data/wangyue/runs/cache/cache_mix_train_512.pt holds the whole corpus, 157676 blocks; 160000 were asked for
+[k_ctrl_a5] layers=28 middle=11:21 loops=2 passes=28 (+0%) gates=off
+  step     0 val n=1 2.7055
+  step   500 train 2.4880 n=1 2.3619 5.83min
+  step  1000 train 2.3689 n=1 2.3487 11.62min
+  step  1500 train 2.4036 n=1 2.3419 17.42min
+  step  2000 train 2.4187 n=1 2.3376 23.2min
+  step  2500 train 2.4129 n=1 2.3358 28.97min
+  step  3000 train 2.3849 n=1 2.3321 34.74min
+  step  3500 train 2.3801 n=1 2.3296 40.51min
+  step  4000 train 2.3920 n=1 2.3276 46.28min
+  step  4500 train 2.3722 n=1 2.3264 52.06min
+  step  5000 train 2.3602 n=1 2.3263 57.85min
+  step  5500 train 2.3684 n=1 2.3248 63.65min
+  step  6000 train 2.3787 n=1 2.3229 69.44min
+  step  6500 train 2.3721 n=1 2.3213 75.23min
+  step  7000 train 2.3937 n=1 2.3214 81.0min
+  step  7500 train 2.3661 n=1 2.3192 86.76min
+  step  8000 train 2.3604 n=1 2.3184 92.52min
+  step  8500 train 2.3723 n=1 2.3173 98.32min
+  step  9000 train 2.3711 n=1 2.3161 104.12min
+  step  9500 train 2.3662 n=1 2.3166 109.91min
+  step 10000 train 2.3589 n=1 2.3155 115.7min
+  step 10500 train 2.3841 n=1 2.3144 121.45min
+  step 11000 train 2.3318 n=1 2.3134 127.2min
+  step 11500 train 2.3803 n=1 2.3136 132.96min
+  step 12000 train 2.3498 n=1 2.3122 138.73min
+  step 12500 train 2.3581 n=1 2.3127 144.54min
+  step 13000 train 2.3468 n=1 2.3119 150.33min
+  step 13500 train 2.3696 n=1 2.3120 156.14min
+  step 13950 train 2.1392 n=1 2.3116 161.37min
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:01<00:00,  1.41s/it]Writing model shards: 100%|██████████| 1/1 [00:01<00:00,  1.41s/it]
+  exported /data/wangyue/runs/lr_l40/ckpt/k_ctrl_a5_s13950
+[k_ctrl_a5] dynamo graphs {'calls_captured': 4198, 'unique_graphs': 2} frames {'total': 3, 'ok': 3}
+[k_ctrl_a5] done

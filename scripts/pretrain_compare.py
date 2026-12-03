@@ -55,7 +55,8 @@ POOLED = {
     "ada": [(0, "rep4090", "r4_ctrl_s0", "r4_17_21_s0"), (1, "rep4090", "r4_ctrl_s1", "r4_17_21_s1")],
 }
 # one seed of each rate, for the response curves: (optimizer, lr, directory, control, loop)
-RATES = [("AdamW", "5e-6", "lr_l40", "k_ctrl_a5", "k_17_21_a5"),
+RATES = [("AdamW", "2.5e-6", "lr_l40", "k_ctrl_a25", "k_17_21_a25"),
+         ("AdamW", "5e-6", "lr_l40", "k_ctrl_a5", "k_17_21_a5"),
          ("AdamW", "1e-5", "rep_l40", "l_ctrl_s1", "l_17_21_s1"),
          ("AdamW", "2e-5", "lr_l40", "k_ctrl_a20", "k_17_21_a20"),
          ("Adafactor", "5e-6", "rep4090", "r4_ctrl_d5", "r4_17_21_d5"),
