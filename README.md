@@ -1227,9 +1227,12 @@ seed.
 
 Loss against parameters: the dense models are a curve and every loop sits
 below it, the same loss for fewer parameters at two to four times the passes.
-Each loop is plotted at the seeds its own dense arm has finished: three for
-12 layers twice and mid-12, two for 8 layers three times, one for 6 layers
-four times, the adjacent repeat and dense-6.
+Read off the curve on seed 0, where every arm finished, 42.5M parameters with
+12 layers twice are worth a 65M dense model, mid-12 68M, and the adjacent
+repeat 52M; with a third pass through the middle the 42.5M model is below
+dense-24 and the curve would have to go past 85M to reach it. The curve is
+flat after 20 layers, 0.4074 to 0.4053 for 14M more parameters, so the last
+step of the loop's advantage is small in nats and costs 1.7 times the compute.
 
 **Where the loss comes from.** The held-out problems are written in the same
 genre as the training corpus, so a model could lower its loss there by
