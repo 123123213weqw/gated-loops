@@ -1170,12 +1170,12 @@ is the direction section 16 found, but here it never goes below zero.
 | loop | parameters | passes | its dense arm | loop | dense arm |
 |---|---|---|---|---|---|
 | loop-12x2 | 42.5M | 24 | dense-12 | 0.4131 (3 seeds) | 0.4279 (3) |
-| loop-8x3 | 28.3M | 24 | dense-8 | 0.4175, 0.4202 | 0.4460 (seed 1) |
+| loop-8x3 | 28.3M | 24 | dense-8 | 0.4175, 0.4202 | 0.4511, 0.4460 |
 | loop-6x4 | 21.2M | 24 | dense-6 | 0.4298 | 0.4639 |
 
-loop-8x3 is 0.0259 nats ahead of dense-8 on seed 1 (interval [-0.0275,
--0.0242]), where the 12-layer loop is 0.0141 ahead of dense-12 on the same
-seed: the smaller the shared block, the more the pass is worth, as on the
+loop-8x3 is 0.0298 +- 0.0054 nats ahead of dense-8 on two seeds (-0.0336 and
+-0.0259), where the 12-layer loop is 0.0154 +- 0.0018 ahead of dense-12 on the
+same two: the smaller the shared block, the more the pass is worth, as on the
 synthetic task. Six layers four times is 0.0341 [-0.0358, -0.0324] ahead of
 dense-6 on its seed, and on that seed it is level with dense-12, +0.0014
 [-0.0001, +0.0030], at half its parameters. So the pass buys more, but the
@@ -1194,6 +1194,35 @@ Loss against parameters: the dense models are a curve and every loop sits
 below it, the same loss for fewer parameters at two to four times the passes.
 Each loop is plotted at the seeds its own dense arm has finished, so 8 layers
 three times and 6 layers four times are one seed each and the rest three.
+
+**Where the loss comes from.** The held-out problems are written in the same
+genre as the training corpus, so a model could lower its loss there by
+matching the corpus's phrasing as much as its reasoning. The check is the
+same measurement on solution text from another collection: GSM-Plus's own
+worked solutions, terse and annotated with its calculator's intermediate
+results, on the same 9,205 problems (`scripts/eval_nll.py`; seed 0):
+
+| arm | held-out solutions | GSM-Plus's own solutions |
+|---|---|---|
+| dense-24 | 0.4053 | 2.5478 |
+| mid-12 | 0.4095 | **2.4571** |
+| loop-12x2 | 0.4116 | 2.5591 |
+| dense-12 | 0.4284 | 2.5763 |
+| adjacent-12x2 | 0.4213 | 2.5180 |
+| loop-8x3 | 0.4175 | 2.6811 |
+| loop-6x4 | 0.4298 | 2.6702 |
+
+The two arms the section leads with hold up off-distribution: loop-12x2 is
+0.0172 [-0.0206, -0.0138] ahead of dense-12 on foreign solutions, the same
+gap as on held-out ones, and mid-12 is 0.1193 [-0.1227, -0.1157] ahead,
+further than on its own distribution. The two small-block loops do not: 8
+layers three times and 6 layers four times are 0.09-0.10 nats *behind*
+dense-12 on foreign solutions, though 0.01-0.03 ahead of it on held-out ones.
+So their advantage is fit to the genre they trained on, and whether it is
+reasoning has to come from the accuracy on GSM-Symbolic and GSM1k, which is
+running. Absolute losses here are not comparable with the column beside them:
+the genre is far from the training corpus, so every arm reads 2.5-2.7 rather
+than 0.41.
 
 **What this does not settle.** A third seed at each of the two other rates.
 How many layers to leave unshared (1 and 4 at each end are running), a third
