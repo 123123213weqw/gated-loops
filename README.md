@@ -1174,11 +1174,13 @@ one so far:
 | loop-8x3 | 28.3M | 24 | dense-8 | 0.4175, 0.4202 | 0.4460 (seed 1) |
 | loop-6x4 | 21.2M | 24 | dense-6 | running | 0.4639 |
 
-loop-8x3 is 0.0259 +- 0.0017 nats ahead of dense-8 on seed 1, where the
-12-layer loop is 0.0141 ahead of dense-12 on the same seed: the gain from a
-second pass grows as the shared block gets smaller, as the synthetic task's
-does. And 28.3M parameters with 24 passes is 0.0090 +- 0.0026 ahead of the
-42.5M dense model with 12 on two seeds. The price is real: loop-8x3 is
+loop-8x3 is 0.0259 nats ahead of dense-8 on seed 1 (interval [-0.0275,
+-0.0242]), where the 12-layer loop is 0.0141 ahead of dense-12 on the same
+seed: the smaller the shared block, the more the pass is worth, as on the
+synthetic task. The 8-layer stack starts further behind, though, 0.0460 nats
+from dense-24 against dense-12's 0.0230, and ends 0.012-0.015 from it. And
+28.3M parameters with 24 passes is 0.0090 +- 0.0026 ahead of the 42.5M dense
+model with 12 on two seeds. The price is real: loop-8x3 is
 0.006-0.007 behind loop-12x2, so three passes of eight layers do not quite
 buy what two passes of twelve do at the same pass count. The 12-layer loop
 remains the best of the three on loss, and 8 layers three times is the
