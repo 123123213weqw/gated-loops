@@ -1136,7 +1136,9 @@ measured, seed 0: with one layer of its own at each end (layers 1 to 10 run
 twice, 22 passes) the model reads 0.4106; with two (20 passes) 0.4095; with
 four (layers 4 to 7 twice, 16 passes) 0.4177. One layer is not better than
 two and costs two more passes; four repeats too little of the stack, and the
-difference is mostly the four passes it does not make.
+difference is mostly the four passes it does not make. GSM-Plus agrees:
+0.1552 with one layer against 0.1666 with two (637/742 discordant, p = 0.005),
+and 0.1515 for the adjacent repeat.
 
 **A third pass through the middle keeps paying, and at three the 42.5M model
 is ahead of dense-24.** mid-12x3 runs layers 2 to 9 three times, 28 passes,
