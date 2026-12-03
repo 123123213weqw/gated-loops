@@ -1319,6 +1319,28 @@ clustered interval already accounts for that correlation (+0.026 [+0.005,
 +0.048] for the adjacent repeat against dense-12), and it is the set on which
 the equal-parameter difference is largest and most reproducible.
 
+**At 2.7 times the parameters it replicates, and the loop closes more of the
+gap.** The same three arms at SmolLM2-360M's shape (hidden 960, 15 heads, 5 of
+them for keys and values, intermediate 2,560, 2.7 times the parameters per
+layer), 24,000 steps on the same pool and the same tokenizer, seed 0
+(`scripts/math_jobs_360m.txt`):
+
+| arm | parameters in the body | passes | held-out loss | held-out accuracy | GSM8K |
+|---|---|---|---|---|---|
+| dense-24 | 235.9M | 24 | 0.3749 | 0.553 | 0.304 |
+| loop-12x2 | 118.0M | 24 | 0.3788 | **0.573** | **0.306** |
+| dense-12 | 118.0M | 12 | 0.3952 | 0.459 | 0.271 |
+
+At equal parameters the loop is 0.0164 nats and 11.4 points of held-out
+accuracy ahead of dense-12 (559/216 discordant, p < 0.001) and 3.6 points of
+GSM8K (157/110, p = 0.005); at 135M the same numbers were 0.0148, 5.9 and
+1.0. At equal passes it is 0.0039 nats behind dense-24, less than the 0.0071
+it was behind at 135M, and ahead of it on answers: +2.0 points of held-out
+accuracy (409/348, p = 0.029) and level on GSM8K (151/148, p = 0.91). Read
+off the two dense arms, its 0.3788 is worth a 213M dense model, 1.8 times its
+size, against 1.55 at 135M. So the parameter saving grows a little with scale
+and the loss gap to the equal-pass model shrinks.
+
 **Where the loss comes from.** The held-out problems are written in the same
 genre as the training corpus, so a model could lower its loss there by
 matching the corpus's phrasing as much as its reasoning. The check is the
