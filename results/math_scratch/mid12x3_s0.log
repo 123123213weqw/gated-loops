@@ -39,3 +39,16 @@
   step  18500 train 0.5367 n=1 0.4204 per token 0.4677 98.89min
   step  19000 train 0.5349 n=1 0.4160 per token 0.4629 101.46min
   step  19500 train 0.5346 n=1 0.4138 per token 0.4604 104.02min
+  step  20000 train 0.5246 n=1 0.4107 per token 0.4573 106.59min
+  step  20500 train 0.5211 n=1 0.4091 per token 0.4548 109.15min
+  step  21000 train 0.5163 n=1 0.4078 per token 0.4534 111.72min
+  step  21500 train 0.5145 n=1 0.4063 per token 0.4516 114.28min
+  step  22000 train 0.5128 n=1 0.4041 per token 0.4497 116.85min
+  step  22500 train 0.5060 n=1 0.4018 per token 0.4474 119.42min
+  step  23000 train 0.5056 n=1 0.4000 per token 0.4450 121.99min
+  step  23500 train 0.5009 n=1 0.3994 per token 0.4446 124.54min
+  step  24000 train 0.5007 n=1 0.3991 per token 0.4442 127.1min
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  8.18it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  8.15it/s]
+  exported /data/wangyue/runs/math_scratch/ckpt/mid12x3_s0
+[mid12x3_s0] dynamo graphs {'calls_captured': 6926, 'unique_graphs': 4} frames {'total': 5, 'ok': 5}
+[mid12x3_s0] done

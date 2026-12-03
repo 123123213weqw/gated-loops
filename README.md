@@ -1129,9 +1129,18 @@ pair of layers twice in a row, has loop-12x2's parameters and its passes and
 a third of its gain: -0.0071 against dense-12 and +0.0096 against loop-12x2
 on its one seed, and 0.040 behind it on held-out accuracy. So the first two
 and last two layers are better left unshared, and the shared block wants to
-be whole rather than a pair of neighbours. Two is not a tuned number here:
-one layer and four layers left unshared at each end, and a third pass through
-the middle, are running.
+be whole rather than a pair of neighbours.
+
+**A third pass through the middle keeps paying, and at three the 42.5M model
+is ahead of dense-24.** mid-12x3 runs layers 2 to 9 three times, 28 passes,
+seed 0: 0.3991 on held-out solutions, 0.0105 [-0.0119, -0.0090] better than
+the same block twice, and 0.0063 [-0.0077, -0.0048] better than dense-24,
+which has twice the parameters and four fewer passes. On GSM8K it reads
+0.2949 against mid-12's 0.2540 (+4.1 points, 172/118 discordant, p = 0.002)
+and dense-24's 0.2707 (+2.4, 152/120, p = 0.06). So two passes is not an
+optimum, it is the number every earlier run happened to use: the middle block
+can be run three times and the model gets better at a linear cost in compute.
+One seed, and a fourth and fifth pass are not measured.
 
 **On perturbed problems the equal-parameter difference is resolved, and mid-12
 is level with dense-24.** GSM8K gives +0.010 +- 0.020 for the loop against
@@ -1231,10 +1240,11 @@ running. Absolute losses here are not comparable with the column beside them:
 the genre is far from the training corpus, so every arm reads 2.5-2.7 rather
 than 0.41.
 
-**What this does not settle.** A third seed at each of the two other rates.
-How many layers to leave unshared (1 and 4 at each end are running), a third
-pass through the middle, and the dense references between 12 and 24 layers
-are running. And it is 71M-113M parameters and 393M tokens of
+**What this does not settle.** A third seed at each of the two other rates,
+and a second seed of the three-pass middle. How many layers to leave unshared:
+one and four at each end are running. Five passes through the middle, a
+bigger model (the 360M-shape arms are running), and whether the lead survives
+a corpus whose solutions are not this formulaic. And it is 71M-113M parameters and 393M tokens of
 GSM8K-style word problems. The direction is the synthetic task's: a shared
 second pass supplies depth that would otherwise cost parameters. How much of
 a doubled stack it supplies at a size where the dense model is not this small

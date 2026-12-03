@@ -1,0 +1,1 @@
+{"model": "dense24_s0", "file": "gsmsym.jsonl", "n": 5000, "acc": 0.1534, "capped": 129, "acc_finished": 0.1575, "mean_tokens": 213.4}
