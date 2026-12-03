@@ -1,0 +1,34 @@
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:   0%|          | 1/311 [00:00<00:56,  5.53it/s]Loading weights:  26%|██▌       | 80/311 [00:00<00:00, 351.22it/s]Loading weights:  49%|████▊     | 151/311 [00:00<00:00, 488.82it/s]Loading weights:  76%|███████▌  | 235/311 [00:00<00:00, 600.74it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 549.61it/s]
+[load_blocks] /data/wangyue/runs/cache/cache_mix_train_512.pt holds the whole corpus, 157676 blocks; 160000 were asked for
+[c12_ctrl_a5_s1] layers=28 middle=11:21 loops=2 passes=28 (+0%) gates=off
+  step     0 val n=1 2.7055
+  step   500 train 2.4880 n=1 2.3618 5.85min
+  step  1000 train 2.3690 n=1 2.3490 11.79min
+  step  1500 train 2.4036 n=1 2.3423 17.72min
+  step  2000 train 2.4187 n=1 2.3375 23.66min
+  step  2500 train 2.4129 n=1 2.3355 29.55min
+  step  3000 train 2.3848 n=1 2.3323 35.47min
+  step  3500 train 2.3799 n=1 2.3292 41.4min
+  step  4000 train 2.3917 n=1 2.3276 47.33min
+  step  4500 train 2.3717 n=1 2.3257 53.26min
+  step  5000 train 2.3597 n=1 2.3258 59.2min
+  step  5500 train 2.3678 n=1 2.3241 65.1min
+  step  6000 train 2.3779 n=1 2.3219 71.02min
+  step  6500 train 2.3713 n=1 2.3202 76.95min
+ 75.89min
+  step  7000 train 2.3927 n=1 2.3200 81.75min
+  step  7500 train 2.3651 n=1 2.3181 87.6min
+  step  8000 train 2.3593 n=1 2.3163 93.42min
+  step  8500 train 2.3712 n=1 2.3160 99.21min
+  step  9000 train 2.3702 n=1 2.3149 105.01min
+  step  9500 train 2.3653 n=1 2.3148 110.83min
+  step 10000 train 2.3581 n=1 2.3145 116.67min
+  step 10500 train 2.3836 n=1 2.3138 122.52min
+  step 11000 train 2.3315 n=1 2.3122 128.37min
+  step 11500 train 2.3801 n=1 2.3123 134.14min
+  step 12000 train 2.3498 n=1 2.3118 139.94min
+  step 12207 train 0.9726 n=1 2.3122 142.4min
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:01<00:00,  1.43s/it]Writing model shards: 100%|██████████| 1/1 [00:01<00:00,  1.43s/it]
+  exported /data/wangyue/runs/mech_l40/ckpt/c12_ctrl_a5_s1_s12207
+[c12_ctrl_a5_s1] dynamo graphs {'calls_captured': 4198, 'unique_graphs': 2} frames {'total': 3, 'ok': 3}
+[c12_ctrl_a5_s1] done

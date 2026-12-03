@@ -943,8 +943,12 @@ seed 1) ends at 2.3807 against the loop's 2.3804: -0.0004 [-0.0011, +0.0004],
 level, in the rate where the lead was largest. The dense model on its own
 13,950-step schedule ends at 2.3907, so the schedule alone is worth -0.0099
 [-0.0115, -0.0083], against the loop's apparent lead of -0.0103: at 2e-5 the
-loop's whole advantage is the 12% shorter cosine. The same control at 5e-6 is
-the second run of that script and was still training.
+loop's whole advantage is the 12% shorter cosine. At 5e-6, the rate where the
+dense model is best, the same control ends at 2.3122 against the loop's
+2.3119: -0.0003 [-0.0009, +0.0003], level, and the shorter schedule now costs
+0.0006 [-0.0004, +0.0015] instead of gaining 0.0099. The schedule term changes
+sign with the rate, and the loop's contrast follows it: 0.010 where the
+shorter cosine is worth 0.010, nothing where it is worth nothing.
 
 **The pass itself is worth 0.0002 nats.** The gates fold into the output
 projections of the exported checkpoint, so the file holds a plain 32-layer
